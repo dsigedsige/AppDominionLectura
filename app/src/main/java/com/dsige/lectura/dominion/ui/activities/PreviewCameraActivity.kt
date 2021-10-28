@@ -35,14 +35,13 @@ class PreviewCameraActivity : AppCompatActivity(), View.OnClickListener {
         Looper.myLooper()?.let {
             Handler(it).postDelayed({
                 val f = File(Util.getFolder(this), nameImg)
-                Picasso.get().load(f)
-                    .fit()
+                Picasso.get()
+                    .load(f)
                     .into(imageView, object : Callback {
+                        override fun onError(e: Exception?) {}
                         override fun onSuccess() {
                             progressBar.visibility = View.GONE
                         }
-
-                        override fun onError(e: Exception?) {}
                     })
             }, 800)
         }

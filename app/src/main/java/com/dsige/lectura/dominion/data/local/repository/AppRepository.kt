@@ -53,7 +53,7 @@ interface AppRepository {
     fun saveOperarioGps(e: OperarioGps): Observable<Mensaje>
     fun updateEnabledGps(t: Mensaje): Completable
 
-    //batterry
+    //battery
     fun insertBattery(e: OperarioBattery): Completable
     fun getSendBattery(): Observable<List<OperarioBattery>>
     fun saveOperarioBattery(e: OperarioBattery): Observable<Mensaje>
@@ -109,7 +109,7 @@ interface AppRepository {
     fun getSuministroCorteById(id: Int): LiveData<SuministroCortes>
     fun getSuministroReconexionById(id: Int): LiveData<SuministroReconexion>
 
-    //Nuevo recuperacion de fotos
+    //Nuevo recuperación de fotos
     fun getRecoveredPhotos(): Observable<List<Photo>>
     fun getAllPhotos(context: Context): Observable<ArrayList<String>>
 

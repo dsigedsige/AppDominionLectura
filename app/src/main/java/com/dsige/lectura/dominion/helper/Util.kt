@@ -368,8 +368,8 @@ object Util {
         var actualWidth = options.outWidth
 
 //      max Height and width values of the compressed image is taken as 816x612
-        val maxHeight = 816.0f
-        val maxWidth = 612.0f
+        val maxHeight = 720.0f //qhd 540.0f  hd -> 720.0f   sd ->816.0f
+        val maxWidth = 1280.0f //qhd 960.0f   hd -> 1280.0f  sd -> 612.0f
         var imgRatio = (actualWidth / actualHeight).toFloat()
         val maxRatio = maxWidth / maxHeight
 

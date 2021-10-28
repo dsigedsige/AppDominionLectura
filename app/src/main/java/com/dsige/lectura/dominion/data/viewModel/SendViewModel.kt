@@ -31,7 +31,6 @@ internal constructor(private val roomRepository: AppRepository, private val retr
 
     val mensajeError = MutableLiveData<String>()
     val mensajeSuccess = MutableLiveData<String>()
-    val servicios: MutableLiveData<List<Servicio>> = MutableLiveData()
 
     fun setError(s: String) {
         mensajeError.value = s

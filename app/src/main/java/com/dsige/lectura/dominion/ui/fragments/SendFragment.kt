@@ -41,7 +41,7 @@ class SendFragment : DaggerFragment(), View.OnClickListener {
 
     @Inject
     lateinit var viewModelFactory: ViewModelFactory
-    lateinit var sendViewModel: SendViewModel
+    private lateinit var sendViewModel: SendViewModel
     lateinit var builder: AlertDialog.Builder
     private var dialog: AlertDialog? = null
 

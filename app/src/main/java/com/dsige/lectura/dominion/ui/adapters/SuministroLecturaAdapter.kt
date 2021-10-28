@@ -1,10 +1,12 @@
 package com.dsige.lectura.dominion.ui.adapters
 
+import android.annotation.SuppressLint
 import androidx.recyclerview.widget.RecyclerView
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Filter
+import androidx.core.content.ContextCompat
 import com.dsige.lectura.dominion.R
 import com.dsige.lectura.dominion.data.local.model.SuministroLectura
 import com.dsige.lectura.dominion.helper.Util
@@ -12,11 +14,13 @@ import com.dsige.lectura.dominion.ui.listeners.OnItemClickListener
 import kotlinx.android.synthetic.main.cardview_suministro.view.*
 import java.util.*
 
-class SuministroLecturaAdapter(private var listener: OnItemClickListener.LecturaListener) : RecyclerView.Adapter<SuministroLecturaAdapter.ViewHolder>() {
+class SuministroLecturaAdapter(private var listener: OnItemClickListener.LecturaListener) :
+    RecyclerView.Adapter<SuministroLecturaAdapter.ViewHolder>() {
 
     private var suministros = emptyList<SuministroLectura>()
     private var suministrosList: ArrayList<SuministroLectura> = ArrayList()
 
+    @SuppressLint("NotifyDataSetChanged")
     fun addItems(list: List<SuministroLectura>) {
         suministros = list
         suministrosList = ArrayList(list)
@@ -24,12 +28,13 @@ class SuministroLecturaAdapter(private var listener: OnItemClickListener.Lectura
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
-        val v = LayoutInflater.from(parent.context).inflate(R.layout.cardview_suministro, parent, false)
-        return ViewHolder(v!!)
+        return ViewHolder(
+            LayoutInflater.from(parent.context).inflate(R.layout.cardview_suministro, parent, false)
+        )
     }
 
     override fun onBindViewHolder(holder: ViewHolder, position: Int) {
-        holder.bind(Objects.requireNonNull(suministrosList[position]), listener)
+        holder.bind(suministrosList[position], listener)
     }
 
     override fun getItemCount(): Int {
@@ -37,17 +42,34 @@ class SuministroLecturaAdapter(private var listener: OnItemClickListener.Lectura
     }
 
     inner class ViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
-        internal fun bind(s: SuministroLectura, listener: OnItemClickListener.LecturaListener) = with(itemView) {
-            textViewOrden.text = String.format("Orden : %s", s.orden)
-            textViewContrato.text = String.format("C : %s", s.suministro_Numero)
-            textViewMedidor.text = String.format("M : %s", s.suministro_Medidor)
-            textViewCliente.text = s.suministro_Cliente
-            textViewTelefono.text = String.format("Telf : %s", s.telefono)
-            textViewNota.text = s.nota
-            textViewDireccion.text = s.suministro_Direccion
-            itemView.setOnClickListener { v -> listener.onItemClick(s, v, adapterPosition) }
-            imageViewMap.setOnClickListener { v -> listener.onItemClick(s, v, adapterPosition) }
-        }
+        internal fun bind(s: SuministroLectura, listener: OnItemClickListener.LecturaListener) =
+            with(itemView) {
+                if (s.estado == 1 && s.tipoCliente == 1) {
+                    textViewCliente.setTextColor(
+                        ContextCompat.getColor(itemView.context, R.color.colorPrimary)
+                    )
+                    textViewDireccion.setTextColor(
+                        ContextCompat.getColor(itemView.context, R.color.colorPrimary)
+                    )
+                }
+                textViewOrden.text = String.format("Orden : %s", s.orden)
+                textViewContrato.text = String.format("C : %s", s.suministro_Numero)
+                textViewMedidor.text = String.format("M : %s", s.suministro_Medidor)
+                textViewCliente.text = s.suministro_Cliente
+                textViewTelefono.text = String.format("Telf : %s", s.telefono)
+                textViewNota.text = s.nota
+                textViewDireccion.text = s.suministro_Direccion
+                itemView.setOnClickListener { v ->
+                    listener.onItemClick(
+                        s, v, bindingAdapterPosition
+                    )
+                }
+                imageViewMap.setOnClickListener { v ->
+                    listener.onItemClick(
+                        s, v, bindingAdapterPosition
+                    )
+                }
+            }
     }
 
     fun getFilter(): Filter {
@@ -56,6 +78,7 @@ class SuministroLecturaAdapter(private var listener: OnItemClickListener.Lectura
                 return FilterResults()
             }
 
+            @SuppressLint("NotifyDataSetChanged")
             override fun publishResults(charSequence: CharSequence, filterResults: FilterResults) {
                 suministrosList.clear()
                 val keyword = charSequence.toString()
@@ -64,10 +87,13 @@ class SuministroLecturaAdapter(private var listener: OnItemClickListener.Lectura
                 } else {
                     val filteredList = ArrayList<SuministroLectura>()
                     for (suministro: SuministroLectura in suministros) {
-                        if (suministro.suministro_Numero.toLowerCase(Util.locale).contains(keyword) ||
-                                suministro.suministro_Cliente.toLowerCase(Util.locale).contains(keyword) ||
-                                suministro.suministro_Direccion.toLowerCase(Util.locale).contains(keyword) ||
-                                suministro.suministro_Medidor.contains(keyword)) {
+                        if (suministro.suministro_Numero.lowercase(Util.locale).contains(keyword) ||
+                            suministro.suministro_Cliente.lowercase(Util.locale)
+                                .contains(keyword) ||
+                            suministro.suministro_Direccion.lowercase(Util.locale)
+                                .contains(keyword) ||
+                            suministro.suministro_Medidor.contains(keyword)
+                        ) {
                             filteredList.add(suministro)
                         }
                     }

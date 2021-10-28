@@ -76,7 +76,9 @@
             android:label="@string/title_activity_maps" />
         <activity android:name=".ui.activities.SuministroActivity" />
         <activity android:name=".ui.activities.LoginActivity" />
-        <activity android:name=".ui.activities.MainActivity">
+        <activity
+            android:name=".ui.activities.MainActivity"
+            android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
 

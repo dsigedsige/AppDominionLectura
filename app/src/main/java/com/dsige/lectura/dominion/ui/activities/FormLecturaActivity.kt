@@ -10,6 +10,7 @@ import android.view.View
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.view.ContextThemeWrapper
+import androidx.core.content.ContextCompat
 import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.DividerItemDecoration
@@ -511,6 +512,10 @@ class FormLecturaActivity : DaggerAppCompatActivity(), View.OnClickListener {
     }
 
     private fun showSuministro(it: SuministroLectura) {
+        if (it.estado == 1 && it.tipoCliente == 1) {
+            textViewCliente.setTextColor(ContextCompat.getColor(this, R.color.colorPrimary))
+            textViewDireccion.setTextColor(ContextCompat.getColor(this, R.color.colorPrimary))
+        }
 
         lecturaMax = it.suministro_LecturaMaxima.toDouble()
         lecturaMin = it.suministro_LecturaMinima.toDouble()
