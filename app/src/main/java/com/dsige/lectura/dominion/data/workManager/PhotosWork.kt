@@ -5,11 +5,11 @@ import androidx.work.ListenableWorker
 import androidx.work.Worker
 import androidx.work.WorkerParameters
 import com.dsige.lectura.dominion.data.local.repository.AppRepository
-import io.reactivex.Observable
-import io.reactivex.Observer
-import io.reactivex.android.schedulers.AndroidSchedulers
-import io.reactivex.disposables.Disposable
-import io.reactivex.schedulers.Schedulers
+import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
+import io.reactivex.rxjava3.core.Observable
+import io.reactivex.rxjava3.core.Observer
+import io.reactivex.rxjava3.disposables.Disposable
+import io.reactivex.rxjava3.schedulers.Schedulers
 import okhttp3.MediaType
 import okhttp3.MultipartBody
 import okhttp3.RequestBody
@@ -34,7 +34,7 @@ internal constructor(
         }
     }
 
-    fun sendPhoto(context: Context) {
+    private fun sendPhoto(context: Context) {
         val photos = roomRepository.getAllPhotos(context)
         photos.flatMap { observable ->
             Observable.fromIterable(observable).flatMap { i ->

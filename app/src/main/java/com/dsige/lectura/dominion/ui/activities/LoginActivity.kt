@@ -80,8 +80,8 @@ class LoginActivity : DaggerAppCompatActivity(), View.OnClickListener {
 
     @Inject
     lateinit var viewModelFactory: ViewModelFactory
-    lateinit var usuarioViewModel: UsuarioViewModel
-    lateinit var builder: AlertDialog.Builder
+    private lateinit var usuarioViewModel: UsuarioViewModel
+    private lateinit var builder: AlertDialog.Builder
     private var dialog: AlertDialog? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -100,13 +100,11 @@ class LoginActivity : DaggerAppCompatActivity(), View.OnClickListener {
 
     private fun bindUI() {
         usuarioViewModel =
-            ViewModelProvider(this, viewModelFactory).get(UsuarioViewModel::class.java)
+            ViewModelProvider(this, viewModelFactory)[UsuarioViewModel::class.java]
         textViewVersion.text = String.format("Versión %s", Util.getVersion(this))
         buttonEnviar.setOnClickListener(this)
 
-        if (Build.VERSION.SDK_INT >= 23) {
-            permision()
-        }
+        permision()
 
         usuarioViewModel.mensajeError.observe(this, {
             if (it != null) {

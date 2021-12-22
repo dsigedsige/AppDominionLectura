@@ -4,7 +4,6 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
-import android.location.Location
 import android.location.LocationManager
 import android.os.BatteryManager
 import android.provider.Settings
@@ -15,12 +14,12 @@ import com.dsige.lectura.dominion.data.local.model.OperarioBattery
 import com.dsige.lectura.dominion.data.local.repository.AppRepository
 import com.dsige.lectura.dominion.helper.Mensaje
 import com.dsige.lectura.dominion.helper.Util
-import io.reactivex.CompletableObserver
-import io.reactivex.Observable
-import io.reactivex.Observer
-import io.reactivex.android.schedulers.AndroidSchedulers
-import io.reactivex.disposables.Disposable
-import io.reactivex.schedulers.Schedulers
+import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
+import io.reactivex.rxjava3.core.CompletableObserver
+import io.reactivex.rxjava3.core.Observable
+import io.reactivex.rxjava3.core.Observer
+import io.reactivex.rxjava3.disposables.Disposable
+import io.reactivex.rxjava3.schedulers.Schedulers
 import javax.inject.Inject
 import javax.inject.Provider
 
@@ -56,13 +55,13 @@ internal constructor(
                 override fun onComplete() {}
                 override fun onError(e: Throwable) {}
                 override fun onNext(t: Int) {
-                    saveBatery(t)
+                    saveBattery(t)
                 }
             })
     }
 
 
-    private fun saveBatery(operarioId: Int) {
+    private fun saveBattery(operarioId: Int) {
         val ifilter = IntentFilter(Intent.ACTION_BATTERY_CHANGED)
         val batteryStatus: Intent = context.registerReceiver(null, ifilter)!!
         val level: Int = batteryStatus.getIntExtra(BatteryManager.EXTRA_LEVEL, -1)

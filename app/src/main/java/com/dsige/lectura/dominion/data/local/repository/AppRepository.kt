@@ -4,8 +4,8 @@ import android.content.Context
 import androidx.lifecycle.LiveData
 import com.dsige.lectura.dominion.data.local.model.*
 import com.dsige.lectura.dominion.helper.Mensaje
-import io.reactivex.Completable
-import io.reactivex.Observable
+import io.reactivex.rxjava3.core.Completable
+import io.reactivex.rxjava3.core.Observable
 import okhttp3.RequestBody
 
 interface AppRepository {

@@ -41,7 +41,7 @@ class SuministroActivity : DaggerAppCompatActivity(), View.OnClickListener {
 
     @Inject
     lateinit var viewModelFactory: ViewModelFactory
-    lateinit var suministroViewModel: SuministroViewModel
+    private lateinit var suministroViewModel: SuministroViewModel
 
     private lateinit var lecturaAdapter: SuministroLecturaAdapter
     private lateinit var corteAdapter: SuministroCortesAdapter
@@ -66,7 +66,7 @@ class SuministroActivity : DaggerAppCompatActivity(), View.OnClickListener {
 
     private fun bindUI() {
         suministroViewModel =
-            ViewModelProvider(this, viewModelFactory).get(SuministroViewModel::class.java)
+            ViewModelProvider(this, viewModelFactory)[SuministroViewModel::class.java]
 
         setSupportActionBar(toolbar)
         supportActionBar!!.title = nombre

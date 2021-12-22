@@ -15,7 +15,9 @@ import android.text.TextUtils
 import android.view.View
 import android.view.inputmethod.InputMethodManager
 import android.widget.EditText
+import android.widget.TextView
 import android.widget.Toast
+import androidx.annotation.ColorRes
 import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import androidx.exifinterface.media.ExifInterface
@@ -32,8 +34,9 @@ import com.dsige.lectura.dominion.data.workManager.LecturaWork
 import com.dsige.lectura.dominion.data.workManager.PhotosWork
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.snackbar.Snackbar
-import io.reactivex.Completable
-import io.reactivex.Observable
+import io.reactivex.rxjava3.core.Completable
+import io.reactivex.rxjava3.core.Observable
+import kotlinx.android.synthetic.main.cardview_suministro.view.*
 import java.io.*
 import java.nio.channels.FileChannel
 import java.text.SimpleDateFormat
@@ -178,6 +181,14 @@ object Util {
         }
     }
 
+    fun setMultiTextColor(textView: List<TextView>, context: Context,color: Int) {
+        textView.map {
+            it.apply {
+                setTextColor(ContextCompat.getColor(context, color))
+            }
+        }
+    }
+
     fun getFolderAdjunto(
         titleImg: String, context: Context, data: Intent
     ): Observable<String> {
@@ -216,7 +227,7 @@ object Util {
     ): Observable<Photo> {
         return Observable.create {
             val f = File(getFolder(context), "$nameImg.jpg")
-            if (f.exists()) {
+//            if (f.exists()) {
                 val coordenadas = "Latitud : $latitud  Longitud: $longitud"
                 compressImage(context, f.absolutePath, fechaAsignacion, direccion, coordenadas)
                 val photo = Photo()
@@ -230,10 +241,10 @@ object Util {
                 photo.fecha = getFecha()
                 it.onNext(photo)
                 it.onComplete()
-                return@create
-            }
-            it.onError(Throwable("No se encontro la foto fisica favor de volver a tomar foto"))
-            it.onComplete()
+//                return@create
+//            }
+//            it.onError(Throwable("No se encontro la foto fisica favor de volver a tomar foto"))
+//            it.onComplete()
         }
     }
 
@@ -334,7 +345,6 @@ object Util {
     }
 
     fun createImageFile(name: String, context: Context): File {
-
         return File(getFolder(context), "$name.jpg").apply {
             absolutePath
         }

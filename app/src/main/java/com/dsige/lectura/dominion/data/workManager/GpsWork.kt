@@ -11,12 +11,12 @@ import com.dsige.lectura.dominion.data.local.repository.AppRepository
 import com.dsige.lectura.dominion.helper.Mensaje
 import com.dsige.lectura.dominion.helper.Util
 import com.google.android.gms.location.LocationServices
-import io.reactivex.CompletableObserver
-import io.reactivex.Observable
-import io.reactivex.Observer
-import io.reactivex.android.schedulers.AndroidSchedulers
-import io.reactivex.disposables.Disposable
-import io.reactivex.schedulers.Schedulers
+import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
+import io.reactivex.rxjava3.core.CompletableObserver
+import io.reactivex.rxjava3.core.Observable
+import io.reactivex.rxjava3.core.Observer
+import io.reactivex.rxjava3.disposables.Disposable
+import io.reactivex.rxjava3.schedulers.Schedulers
 import javax.inject.Inject
 import javax.inject.Provider
 
@@ -96,10 +96,7 @@ internal constructor(
             .subscribe(object : Observer<Mensaje> {
                 override fun onComplete() {}
                 override fun onSubscribe(d: Disposable) {}
-                override fun onError(t: Throwable) {
-//                    Log.i("TAG", t.toString())
-                }
-
+                override fun onError(t: Throwable) {}
                 override fun onNext(t: Mensaje) {
                     updateEnabledGps(t)
                 }

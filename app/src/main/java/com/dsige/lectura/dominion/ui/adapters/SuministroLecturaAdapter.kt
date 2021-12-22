@@ -45,11 +45,22 @@ class SuministroLecturaAdapter(private var listener: OnItemClickListener.Lectura
         internal fun bind(s: SuministroLectura, listener: OnItemClickListener.LecturaListener) =
             with(itemView) {
                 if (s.estado == 1 && s.tipoCliente == 1) {
-                    textViewCliente.setTextColor(
-                        ContextCompat.getColor(itemView.context, R.color.colorPrimary)
+                    Util.setMultiTextColor(
+                        arrayListOf(
+                            textViewContrato,
+                            textViewMedidor,
+                            textViewCliente,
+                            textViewDireccion
+                        ), itemView.context, R.color.colorRed
                     )
-                    textViewDireccion.setTextColor(
-                        ContextCompat.getColor(itemView.context, R.color.colorPrimary)
+                } else {
+                     Util.setMultiTextColor(
+                        arrayListOf(
+                            textViewContrato,
+                            textViewMedidor,
+                            textViewCliente,
+                            textViewDireccion
+                        ), itemView.context, R.color.colorPrimary
                     )
                 }
                 textViewOrden.text = String.format("Orden : %s", s.orden)

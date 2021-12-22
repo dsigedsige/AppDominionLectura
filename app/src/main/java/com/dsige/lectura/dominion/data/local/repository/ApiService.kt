@@ -2,7 +2,7 @@ package com.dsige.lectura.dominion.data.local.repository
 
 import com.dsige.lectura.dominion.data.local.model.*
 import com.dsige.lectura.dominion.helper.Mensaje
-import io.reactivex.Observable
+import io.reactivex.rxjava3.core.Observable
 import okhttp3.RequestBody
 import retrofit2.http.*
 

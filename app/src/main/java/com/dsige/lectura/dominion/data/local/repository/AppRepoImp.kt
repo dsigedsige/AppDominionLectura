@@ -7,8 +7,8 @@ import com.dsige.lectura.dominion.data.local.model.*
 import com.dsige.lectura.dominion.helper.Mensaje
 import com.dsige.lectura.dominion.helper.Util
 import com.google.gson.Gson
-import io.reactivex.Completable
-import io.reactivex.Observable
+import io.reactivex.rxjava3.core.Completable
+import io.reactivex.rxjava3.core.Observable
 import okhttp3.MediaType
 import okhttp3.RequestBody
 import java.io.File

@@ -29,10 +29,10 @@ import com.dsige.lectura.dominion.helper.Util
 import com.dsige.lectura.dominion.ui.adapters.PhotoAdapter
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import dagger.android.support.DaggerAppCompatActivity
-import io.reactivex.Observer
-import io.reactivex.android.schedulers.AndroidSchedulers
-import io.reactivex.disposables.Disposable
-import io.reactivex.schedulers.Schedulers
+import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
+import io.reactivex.rxjava3.core.Observer
+import io.reactivex.rxjava3.disposables.Disposable
+import io.reactivex.rxjava3.schedulers.Schedulers
 import kotlinx.android.synthetic.main.activity_photo.*
 import java.io.File
 import java.io.IOException
@@ -120,8 +120,8 @@ class PhotoActivity : DaggerAppCompatActivity(), View.OnClickListener {
 
     @Inject
     lateinit var viewModelFactory: ViewModelFactory
-    lateinit var suministroViewModel: SuministroViewModel
-    lateinit var builder: AlertDialog.Builder
+    private lateinit var suministroViewModel: SuministroViewModel
+    private lateinit var builder: AlertDialog.Builder
     private var dialog: AlertDialog? = null
 
     private var receive: Int = 0
@@ -172,7 +172,7 @@ class PhotoActivity : DaggerAppCompatActivity(), View.OnClickListener {
 
     private fun bindUI(id: Int, tipo: Int) {
         suministroViewModel =
-            ViewModelProvider(this, viewModelFactory).get(SuministroViewModel::class.java)
+            ViewModelProvider(this, viewModelFactory)[SuministroViewModel::class.java]
 
         setSupportActionBar(toolbar)
         supportActionBar!!.title = "Ingresar Foto"

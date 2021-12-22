@@ -186,8 +186,6 @@
                             app:layout_constraintBottom_toBottomOf="parent"
                             app:layout_constraintEnd_toEndOf="parent"
                             app:layout_constraintTop_toBottomOf="@+id/textViewDireccion" />
-
-
                     </androidx.constraintlayout.widget.ConstraintLayout>
 
                     <com.google.android.material.textfield.TextInputLayout
@@ -195,6 +193,7 @@
                         style="@style/TextInputLayoutColor"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
                         android:hint="@string/lectura">
 
                         <com.google.android.material.textfield.TextInputEditText

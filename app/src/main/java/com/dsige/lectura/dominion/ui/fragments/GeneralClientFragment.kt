@@ -37,13 +37,11 @@ import com.dsige.lectura.dominion.ui.adapters.MenuItemAdapter
 import com.dsige.lectura.dominion.ui.listeners.OnItemClickListener
 import com.google.android.material.button.MaterialButton
 import dagger.android.support.DaggerFragment
-import io.reactivex.Completable
-import io.reactivex.CompletableObserver
-import io.reactivex.Observable
-import io.reactivex.Observer
-import io.reactivex.android.schedulers.AndroidSchedulers
-import io.reactivex.disposables.Disposable
-import io.reactivex.schedulers.Schedulers
+import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
+import io.reactivex.rxjava3.core.CompletableObserver
+import io.reactivex.rxjava3.core.Observer
+import io.reactivex.rxjava3.disposables.Disposable
+import io.reactivex.rxjava3.schedulers.Schedulers
 import kotlinx.android.synthetic.main.fragment_general_client.*
 import java.io.File
 import java.util.ArrayList
@@ -123,15 +121,15 @@ class GeneralClientFragment : DaggerFragment(), View.OnClickListener, TextWatche
     private var viewPager: ViewPager? = null
     private var clienteId: Int = 0
 
-    lateinit var builder: AlertDialog.Builder
+    private lateinit var builder: AlertDialog.Builder
     private var dialog: AlertDialog? = null
 
-    lateinit var folder: File
+    private lateinit var folder: File
     private lateinit var image: File
     private var nameImg: String = ""
     private var direction: String = ""
 
-    lateinit var c: GrandesClientes
+    private lateinit var c: GrandesClientes
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -154,7 +152,7 @@ class GeneralClientFragment : DaggerFragment(), View.OnClickListener, TextWatche
 
     private fun bindUI() {
         clienteViewModel =
-            ViewModelProvider(this, viewModelFactory).get(ClienteViewModel::class.java)
+            ViewModelProvider(this, viewModelFactory)[ClienteViewModel::class.java]
 
         viewPager = requireActivity().findViewById(R.id.viewPager)
         clienteViewModel.getClienteById(clienteId).observe(viewLifecycleOwner) {

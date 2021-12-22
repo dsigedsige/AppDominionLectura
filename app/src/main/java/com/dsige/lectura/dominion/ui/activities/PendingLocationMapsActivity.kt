@@ -37,9 +37,9 @@ class PendingLocationMapsActivity : DaggerAppCompatActivity(), OnMapReadyCallbac
 
     @Inject
     lateinit var viewModelFactory: ViewModelFactory
-    lateinit var suministroViewModel: SuministroViewModel
-    lateinit var mMap: GoogleMap
-    lateinit var locationManager: LocationManager
+    private lateinit var suministroViewModel: SuministroViewModel
+    private lateinit var mMap: GoogleMap
+    private lateinit var locationManager: LocationManager
 
     private var estado: Int = 0
     private var isFirstTime: Boolean = true
@@ -56,7 +56,7 @@ class PendingLocationMapsActivity : DaggerAppCompatActivity(), OnMapReadyCallbac
 
     private fun bindUI() {
         suministroViewModel =
-            ViewModelProvider(this, viewModelFactory).get(SuministroViewModel::class.java)
+            ViewModelProvider(this, viewModelFactory)[SuministroViewModel::class.java]
         val mapFragment = supportFragmentManager
             .findFragmentById(R.id.map) as SupportMapFragment
         mapFragment.getMapAsync(this)

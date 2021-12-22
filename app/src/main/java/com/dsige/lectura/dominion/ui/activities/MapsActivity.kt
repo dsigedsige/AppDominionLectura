@@ -28,12 +28,12 @@ import com.google.android.gms.maps.model.*
 
 class MapsActivity : AppCompatActivity(), OnMapReadyCallback, LocationListener, TaskLoadedCallback {
 
-    lateinit var camera: CameraPosition
+    private lateinit var camera: CameraPosition
     private lateinit var mMap: GoogleMap
     private var mapView: View? = null
     private lateinit var place1: MarkerOptions
     private lateinit var place2: MarkerOptions
-    lateinit var locationManager: LocationManager
+    private lateinit var locationManager: LocationManager
 
     private var isFirstTime: Boolean = true
     private var minDistanceChangeForUpdates: Int = 10
@@ -42,7 +42,6 @@ class MapsActivity : AppCompatActivity(), OnMapReadyCallback, LocationListener, 
     private var latitud: String = ""
     private var longitud: String = ""
     private var title: String = ""
-
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

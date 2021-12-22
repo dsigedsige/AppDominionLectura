@@ -1,5 +1,6 @@
 package com.dsige.lectura.dominion.ui.adapters
 
+import android.annotation.SuppressLint
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -14,6 +15,7 @@ class DetalleGrupoAdapter(private val listener: OnItemClickListener.DetalleGrupo
 
     private var detalleGrupo = emptyList<DetalleGrupo>()
 
+    @SuppressLint("NotifyDataSetChanged")
     fun addItems(list: List<DetalleGrupo>) {
         detalleGrupo = list
         notifyDataSetChanged()
@@ -35,7 +37,7 @@ class DetalleGrupoAdapter(private val listener: OnItemClickListener.DetalleGrupo
     inner class ViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
         fun bind(d: DetalleGrupo, listener: OnItemClickListener.DetalleGrupoListener) = with(itemView) {
             textViewNombre.text = d.descripcion
-            itemView.setOnClickListener { view -> listener.onItemClick(d, view, adapterPosition) }
+            itemView.setOnClickListener { view -> listener.onItemClick(d, view, bindingAdapterPosition) }
         }
     }
 }

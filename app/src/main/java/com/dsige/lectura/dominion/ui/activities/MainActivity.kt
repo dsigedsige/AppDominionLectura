@@ -35,7 +35,6 @@ import com.google.android.material.navigation.NavigationView
 
 import com.google.firebase.ktx.Firebase
 import com.google.firebase.remoteconfig.FirebaseRemoteConfig
-import com.google.firebase.remoteconfig.ktx.get
 import com.google.firebase.remoteconfig.ktx.remoteConfig
 import com.google.firebase.remoteconfig.ktx.remoteConfigSettings
 
@@ -51,7 +50,7 @@ class MainActivity : DaggerAppCompatActivity(), NavigationView.OnNavigationItemS
 
     @Inject
     lateinit var viewModelFactory: ViewModelFactory
-    lateinit var usuarioViewModel: UsuarioViewModel
+    private lateinit var usuarioViewModel: UsuarioViewModel
     private lateinit var remoteConfig: FirebaseRemoteConfig
 
 
@@ -70,7 +69,7 @@ class MainActivity : DaggerAppCompatActivity(), NavigationView.OnNavigationItemS
 
     private fun bindUI() {
         usuarioViewModel =
-            ViewModelProvider(this, viewModelFactory).get(UsuarioViewModel::class.java)
+            ViewModelProvider(this, viewModelFactory)[UsuarioViewModel::class.java]
         usuarioViewModel.user.observe(this, { u ->
             if (u != null) {
                 getUser(u)
@@ -317,7 +316,7 @@ class MainActivity : DaggerAppCompatActivity(), NavigationView.OnNavigationItemS
 //        if (Build.VERSION.SDK_INT <= 25) {
 //            val downloadId = dm.enqueue(r)
 //            val onComplete = object : BroadcastReceiver() {
-//                override fun onReceive(ctxt: Context, intent: Intent) {
+//                override fun onReceive(txt: Context, intent: Intent) {
 //                    val uri = Uri.fromFile(File(Environment.getExternalStorageDirectory() , name))
 //                    val install = Intent(Intent.ACTION_VIEW)
 //                    install.flags = Intent.FLAG_ACTIVITY_CLEAR_TOP

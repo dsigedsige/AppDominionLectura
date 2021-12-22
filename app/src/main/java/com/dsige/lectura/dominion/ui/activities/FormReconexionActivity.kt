@@ -26,10 +26,10 @@ import com.dsige.lectura.dominion.ui.adapters.MenuItemAdapter
 import com.dsige.lectura.dominion.ui.adapters.MotivoAdapter
 import com.dsige.lectura.dominion.ui.listeners.OnItemClickListener
 import dagger.android.support.DaggerAppCompatActivity
-import io.reactivex.Observer
-import io.reactivex.android.schedulers.AndroidSchedulers
-import io.reactivex.disposables.Disposable
-import io.reactivex.schedulers.Schedulers
+import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
+import io.reactivex.rxjava3.core.Observer
+import io.reactivex.rxjava3.disposables.Disposable
+import io.reactivex.rxjava3.schedulers.Schedulers
 import kotlinx.android.synthetic.main.activity_form_reconexion.*
 import javax.inject.Inject
 
@@ -51,7 +51,7 @@ class FormReconexionActivity : DaggerAppCompatActivity(), View.OnClickListener {
                         Intent(this@FormReconexionActivity, MapsActivity::class.java)
                             .putExtra("latitud", latitud)
                             .putExtra("longitud", longitud)
-                            .putExtra("title", suministro_Numero)
+                            .putExtra("title", suministroNumero)
                     )
                 } else {
                     Util.toastMensaje(
@@ -80,7 +80,7 @@ class FormReconexionActivity : DaggerAppCompatActivity(), View.OnClickListener {
 
     @Inject
     lateinit var viewModelFactory: ViewModelFactory
-    lateinit var suministroViewModel: SuministroViewModel
+    private lateinit var suministroViewModel: SuministroViewModel
 
     private var orden: Int = 0
     private var ordenOperario: Int = 0
@@ -106,10 +106,10 @@ class FormReconexionActivity : DaggerAppCompatActivity(), View.OnClickListener {
 
     private var latitud = ""
     private var longitud = ""
-    private var suministro_Numero = ""
+    private var suministroNumero = ""
 
 
-    lateinit var r: Registro
+    private lateinit var r: Registro
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -129,7 +129,7 @@ class FormReconexionActivity : DaggerAppCompatActivity(), View.OnClickListener {
 
     private fun bindUI() {
         suministroViewModel =
-            ViewModelProvider(this, viewModelFactory).get(SuministroViewModel::class.java)
+            ViewModelProvider(this, viewModelFactory)[SuministroViewModel::class.java]
 
         setSupportActionBar(toolbar)
         supportActionBar!!.title = titulo
@@ -286,7 +286,7 @@ class FormReconexionActivity : DaggerAppCompatActivity(), View.OnClickListener {
 
         latitud = it.latitud
         longitud = it.longitud
-        suministro_Numero = it.suministro_Numero
+        suministroNumero = it.suministro_Numero
 
         suministroViewModel.getRegistroBySuministroTask(it.iD_Suministro)
             .subscribeOn(Schedulers.io())

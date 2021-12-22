@@ -22,10 +22,10 @@ import com.dsige.lectura.dominion.ui.adapters.FirmAdapter
 import com.dsige.lectura.dominion.ui.listeners.OnItemClickListener
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import dagger.android.support.DaggerAppCompatActivity
-import io.reactivex.Observer
-import io.reactivex.android.schedulers.AndroidSchedulers
-import io.reactivex.disposables.Disposable
-import io.reactivex.schedulers.Schedulers
+import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
+import io.reactivex.rxjava3.core.Observer
+import io.reactivex.rxjava3.disposables.Disposable
+import io.reactivex.rxjava3.schedulers.Schedulers
 import kotlinx.android.synthetic.main.activity_reconexion_firm.*
 import javax.inject.Inject
 
@@ -44,20 +44,18 @@ class ReconexionFirmActivity : DaggerAppCompatActivity(), View.OnClickListener {
                         .putExtra("suministro", suministro)
                         .putExtra("tipoFirma", tipoFirma)
                 )
-            R.id.fabSend -> {
-                if (online == 1) {
-                    confirmSend()
-                } else {
-                    suministroViewModel.updateRegistro(receive, tipo, 1)
-                }
+            R.id.fabSend -> if (online == 1) {
+                confirmSend()
+            } else {
+                suministroViewModel.updateRegistro(receive, tipo, 1)
             }
         }
     }
 
     @Inject
     lateinit var viewModelFactory: ViewModelFactory
-    lateinit var suministroViewModel: SuministroViewModel
-    lateinit var builder: AlertDialog.Builder
+    private lateinit var suministroViewModel: SuministroViewModel
+    private lateinit var builder: AlertDialog.Builder
     private var dialog: AlertDialog? = null
 
     private var tipo: Int = 0
@@ -97,7 +95,7 @@ class ReconexionFirmActivity : DaggerAppCompatActivity(), View.OnClickListener {
 
     private fun bindUI() {
         suministroViewModel =
-            ViewModelProvider(this, viewModelFactory).get(SuministroViewModel::class.java)
+            ViewModelProvider(this, viewModelFactory)[SuministroViewModel::class.java]
         setSupportActionBar(toolbar)
         supportActionBar!!.title = "Reconexión de Firmas"
         supportActionBar!!.setDisplayHomeAsUpEnabled(true)
@@ -125,7 +123,7 @@ class ReconexionFirmActivity : DaggerAppCompatActivity(), View.OnClickListener {
         val layoutManager = LinearLayoutManager(this)
         val firmAdapter = FirmAdapter(object : OnItemClickListener.PhotoListener {
             override fun onItemClick(f: Photo, view: View, position: Int) {
-                showPopupMenu(f,view)
+                showPopupMenu(f, view)
             }
         })
         recyclerView.itemAnimator = DefaultItemAnimator()
@@ -288,7 +286,8 @@ class ReconexionFirmActivity : DaggerAppCompatActivity(), View.OnClickListener {
         popupMenu.setOnMenuItemClickListener { item ->
             when (item.itemId) {
                 1 -> {
-                    val intent = Intent(this@ReconexionFirmActivity, PreviewCameraActivity::class.java)
+                    val intent =
+                        Intent(this@ReconexionFirmActivity, PreviewCameraActivity::class.java)
                     intent.putExtra("nameImg", p.rutaFoto)
                     startActivity(intent)
                 }

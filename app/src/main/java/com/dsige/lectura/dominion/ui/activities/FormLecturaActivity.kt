@@ -10,7 +10,6 @@ import android.view.View
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.view.ContextThemeWrapper
-import androidx.core.content.ContextCompat
 import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.DividerItemDecoration
@@ -28,10 +27,10 @@ import com.dsige.lectura.dominion.ui.adapters.MotivoAdapter
 import com.dsige.lectura.dominion.ui.listeners.OnItemClickListener
 import com.google.android.material.button.MaterialButton
 import dagger.android.support.DaggerAppCompatActivity
-import io.reactivex.Observer
-import io.reactivex.android.schedulers.AndroidSchedulers
-import io.reactivex.disposables.Disposable
-import io.reactivex.schedulers.Schedulers
+import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
+import io.reactivex.rxjava3.core.Observer
+import io.reactivex.rxjava3.disposables.Disposable
+import io.reactivex.rxjava3.schedulers.Schedulers
 import kotlinx.android.synthetic.main.activity_form_lectura.*
 import javax.inject.Inject
 
@@ -52,7 +51,7 @@ class FormLecturaActivity : DaggerAppCompatActivity(), View.OnClickListener {
                         Intent(this@FormLecturaActivity, MapsActivity::class.java)
                             .putExtra("latitud", latitud)
                             .putExtra("longitud", longitud)
-                            .putExtra("title", suministro_Numero)
+                            .putExtra("title", suministroNumero)
                     )
                 } else {
                     Util.toastMensaje(
@@ -108,11 +107,11 @@ class FormLecturaActivity : DaggerAppCompatActivity(), View.OnClickListener {
     private var latitud: String = ""
     private var longitud: String = ""
 
-    private var suministro_Numero = ""
+    private var suministroNumero = ""
     private var tipo: Int = 0
     private var lecturaManual: Int = 0
 
-    lateinit var r: Registro
+    private lateinit var r: Registro
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -132,7 +131,7 @@ class FormLecturaActivity : DaggerAppCompatActivity(), View.OnClickListener {
 
     private fun bindUI() {
         suministroViewModel =
-            ViewModelProvider(this, viewModelFactory).get(SuministroViewModel::class.java)
+            ViewModelProvider(this, viewModelFactory)[SuministroViewModel::class.java]
 
         setSupportActionBar(toolbar)
         supportActionBar!!.title = titulo
@@ -513,8 +512,17 @@ class FormLecturaActivity : DaggerAppCompatActivity(), View.OnClickListener {
 
     private fun showSuministro(it: SuministroLectura) {
         if (it.estado == 1 && it.tipoCliente == 1) {
-            textViewCliente.setTextColor(ContextCompat.getColor(this, R.color.colorPrimary))
-            textViewDireccion.setTextColor(ContextCompat.getColor(this, R.color.colorPrimary))
+            Util.setMultiTextColor(
+                arrayListOf(
+                    textViewCliente, textView7,textViewDireccion, textViewContrato, textViewMedidor
+                ), this, R.color.colorRed
+            )
+        } else {
+            Util.setMultiTextColor(
+                arrayListOf(
+                    textViewCliente, textView7,textViewDireccion, textViewContrato, textViewMedidor
+                ), this, R.color.colorPrimary
+            )
         }
 
         lecturaMax = it.suministro_LecturaMaxima.toDouble()
@@ -546,7 +554,7 @@ class FormLecturaActivity : DaggerAppCompatActivity(), View.OnClickListener {
 
         latitud = it.latitud
         longitud = it.longitud
-        suministro_Numero = it.suministro_Numero
+        suministroNumero = it.suministro_Numero
 
         suministroViewModel.getRegistroBySuministroTask(it.iD_Suministro)
             .subscribeOn(Schedulers.io())

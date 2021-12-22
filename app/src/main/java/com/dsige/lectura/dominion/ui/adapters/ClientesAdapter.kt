@@ -1,5 +1,6 @@
 package com.dsige.lectura.dominion.ui.adapters
 
+import android.annotation.SuppressLint
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -17,6 +18,7 @@ class ClientesAdapter(private var listener: OnItemClickListener.ClientesListener
     private var clientes = emptyList<GrandesClientes>()
     private var clientesList: ArrayList<GrandesClientes> = ArrayList()
 
+    @SuppressLint("NotifyDataSetChanged")
     fun addItems(list: List<GrandesClientes>) {
         clientes = list
         clientesList = ArrayList(list)
@@ -42,7 +44,7 @@ class ClientesAdapter(private var listener: OnItemClickListener.ClientesListener
             textViewCodigoEMR.text = String.format("EMR : %s", s.codigoEMR)
             textViewCliente.text = s.nombreCliente
             textViewDireccion.text = s.direccion
-            itemView.setOnClickListener { v -> listener.onItemClick(s, v, adapterPosition) }
+            itemView.setOnClickListener { v -> listener.onItemClick(s, v, bindingAdapterPosition) }
         }
     }
 
@@ -52,6 +54,7 @@ class ClientesAdapter(private var listener: OnItemClickListener.ClientesListener
                 return FilterResults()
             }
 
+            @SuppressLint("NotifyDataSetChanged")
             override fun publishResults(charSequence: CharSequence, filterResults: FilterResults) {
                 clientesList.clear()
                 val keyword = charSequence.toString()
@@ -60,9 +63,9 @@ class ClientesAdapter(private var listener: OnItemClickListener.ClientesListener
                 } else {
                     val filteredList = ArrayList<GrandesClientes>()
                     for (cliente: GrandesClientes in clientes) {
-                        if (cliente.codigoEMR.toLowerCase(Locale.getDefault()).contains(keyword) ||
-                                cliente.nombreCliente.toLowerCase(Util.locale).contains(keyword) ||
-                                cliente.direccion.toLowerCase(Util.locale).contains(keyword)) {
+                        if (cliente.codigoEMR.lowercase(Locale.getDefault()).contains(keyword) ||
+                                cliente.nombreCliente.lowercase(Util.locale).contains(keyword) ||
+                                cliente.direccion.lowercase(Util.locale).contains(keyword)) {
                             filteredList.add(cliente)
                         }
                     }

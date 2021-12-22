@@ -3,11 +3,11 @@ package com.dsige.lectura.dominion.data.module
 import com.dsige.lectura.dominion.data.local.AppDataBase
 import com.dsige.lectura.dominion.data.local.repository.*
 import com.google.gson.GsonBuilder
-import com.jakewharton.retrofit2.adapter.rxjava2.RxJava2CallAdapterFactory
 import dagger.Module
 import dagger.Provides
 import okhttp3.OkHttpClient
 import retrofit2.Retrofit
+import retrofit2.adapter.rxjava3.RxJava3CallAdapterFactory
 import retrofit2.converter.gson.GsonConverterFactory
 import java.util.concurrent.TimeUnit
 
@@ -17,7 +17,7 @@ class RetrofitModule {
     @Provides
     internal fun providesRetrofit(
         gsonFactory: GsonConverterFactory,
-        rxJava: RxJava2CallAdapterFactory,
+        rxJava: RxJava3CallAdapterFactory,
         client: OkHttpClient
     ): Retrofit {
         return Retrofit.Builder().baseUrl(BASE_URL)
@@ -42,8 +42,8 @@ class RetrofitModule {
     }
 
     @Provides
-    internal fun providesRxJavaCallAdapterFactory(): RxJava2CallAdapterFactory {
-        return RxJava2CallAdapterFactory.create()
+    internal fun providesRxJavaCallAdapterFactory(): RxJava3CallAdapterFactory {
+        return RxJava3CallAdapterFactory.create()
     }
 
     @Provides

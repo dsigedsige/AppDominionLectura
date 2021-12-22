@@ -2,7 +2,6 @@ package com.dsige.lectura.dominion.data
 
 import android.content.ContentProvider
 import android.content.ContentValues
-import android.database.Cursor
 import android.net.Uri
 import androidx.work.Configuration
 import androidx.work.WorkManager

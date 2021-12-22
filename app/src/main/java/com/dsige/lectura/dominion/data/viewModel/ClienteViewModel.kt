@@ -13,16 +13,16 @@ import com.dsige.lectura.dominion.data.local.repository.AppRepository
 import com.dsige.lectura.dominion.helper.Mensaje
 import com.dsige.lectura.dominion.helper.Util
 import com.google.gson.Gson
-import com.jakewharton.retrofit2.adapter.rxjava2.HttpException
-import io.reactivex.CompletableObserver
-import io.reactivex.Observable
-import io.reactivex.Observer
-import io.reactivex.android.schedulers.AndroidSchedulers
-import io.reactivex.disposables.Disposable
-import io.reactivex.schedulers.Schedulers
+import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
+import io.reactivex.rxjava3.core.CompletableObserver
+import io.reactivex.rxjava3.core.Observable
+import io.reactivex.rxjava3.core.Observer
+import io.reactivex.rxjava3.disposables.Disposable
+import io.reactivex.rxjava3.schedulers.Schedulers
 import okhttp3.MediaType
 import okhttp3.MultipartBody
 import okhttp3.RequestBody
+import retrofit2.HttpException
 import java.io.File
 import java.io.IOException
 import javax.inject.Inject
@@ -313,7 +313,7 @@ internal constructor(private val roomRepository: AppRepository, private val retr
 
                 override fun onError(t: Throwable) {
                     if (t is HttpException) {
-                        val body = t.response().errorBody()
+                        val body = t.response()?.errorBody()
                         try {
                             val error = retrofit.errorConverter.convert(body!!)
                             mensajeError.postValue(error!!.Message)
@@ -347,7 +347,7 @@ internal constructor(private val roomRepository: AppRepository, private val retr
                 override fun onNext(t: Mensaje) {}
                 override fun onError(t: Throwable) {
                     if (t is HttpException) {
-                        val body = t.response().errorBody()
+                        val body = t.response()?.errorBody()
                         try {
                             val error = retrofit.errorConverter.convert(body!!)
                             mensajeError.postValue(error!!.Message)
@@ -386,7 +386,7 @@ internal constructor(private val roomRepository: AppRepository, private val retr
 
                 override fun onError(t: Throwable) {
                     if (t is HttpException) {
-                        val body = t.response().errorBody()
+                        val body = t.response()?.errorBody()
                         try {
                             val error = retrofit.errorConverter.convert(body!!)
                             mensajeError.postValue(error!!.Message)

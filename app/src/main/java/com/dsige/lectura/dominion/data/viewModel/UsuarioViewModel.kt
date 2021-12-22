@@ -8,12 +8,12 @@ import com.dsige.lectura.dominion.data.local.model.Sync
 import com.dsige.lectura.dominion.data.local.model.Usuario
 import com.dsige.lectura.dominion.data.local.repository.ApiError
 import com.dsige.lectura.dominion.data.local.repository.AppRepository
-import com.jakewharton.retrofit2.adapter.rxjava2.HttpException
-import io.reactivex.CompletableObserver
-import io.reactivex.Observer
-import io.reactivex.android.schedulers.AndroidSchedulers
-import io.reactivex.disposables.Disposable
-import io.reactivex.schedulers.Schedulers
+import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
+import io.reactivex.rxjava3.core.CompletableObserver
+import io.reactivex.rxjava3.core.Observer
+import io.reactivex.rxjava3.disposables.Disposable
+import io.reactivex.rxjava3.schedulers.Schedulers
+import retrofit2.HttpException
 import java.io.IOException
 import java.util.concurrent.TimeUnit
 import javax.inject.Inject
@@ -119,7 +119,7 @@ internal constructor(private val roomRepository: AppRepository, private val retr
 
                                         override fun onError(e: Throwable) {
                                             if (e is HttpException) {
-                                                val body = e.response().errorBody()
+                                                val body = e.response()?.errorBody()
                                                 try {
                                                     val error =
                                                         retrofit.errorConverter.convert(body!!)

@@ -1,5 +1,6 @@
 package com.dsige.lectura.dominion.ui.adapters
 
+import android.annotation.SuppressLint
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -17,6 +18,7 @@ class FirmAdapter(private val listener: OnItemClickListener.PhotoListener) :
 
     private var firms = emptyList<Photo>()
 
+    @SuppressLint("NotifyDataSetChanged")
     fun addItems(list: List<Photo>) {
         firms = list
         notifyDataSetChanged()
@@ -40,7 +42,7 @@ class FirmAdapter(private val listener: OnItemClickListener.PhotoListener) :
             val f = File(Util.getFolder(itemView.context), p.rutaFoto)
             Picasso.get().load(f).into(imageViewFirm)
             textViewName.text = String.format("%s", p.rutaFoto)
-            itemView.setOnClickListener { view -> listener.onItemClick(p, view, adapterPosition) }
+            itemView.setOnClickListener { view -> listener.onItemClick(p, view, bindingAdapterPosition) }
         }
     }
 }
