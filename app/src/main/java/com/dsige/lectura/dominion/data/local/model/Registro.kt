@@ -39,8 +39,8 @@ open class Registro {
     var motivoId: Int = 0
     var parentId: Int = 0
     var parentIdNombre: String = ""
-    var causaNombre :String = ""
-    var artefactoNombre :String = ""
+    var causaNombre: String = ""
+    var artefactoNombre: String = ""
     var motivoNombre: String = ""
 
     @Ignore
@@ -50,5 +50,7 @@ open class Registro {
     //nuevo
     var pidePhoto: String = ""
     var pideLectura: String = ""
+    var nombre: String = ""
+    var dni: String = ""
 
 }

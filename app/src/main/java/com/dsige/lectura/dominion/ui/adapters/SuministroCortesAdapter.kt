@@ -1,5 +1,6 @@
 package com.dsige.lectura.dominion.ui.adapters
 
+import android.annotation.SuppressLint
 import androidx.recyclerview.widget.RecyclerView
 import android.view.LayoutInflater
 import android.view.View
@@ -10,14 +11,16 @@ import com.dsige.lectura.dominion.R
 import com.dsige.lectura.dominion.data.local.model.SuministroCortes
 import com.dsige.lectura.dominion.helper.Util
 import com.dsige.lectura.dominion.ui.listeners.OnItemClickListener
-import kotlinx.android.synthetic.main.cardview_suministro.view.*
+import kotlinx.android.synthetic.main.cardview_suministro_cortes.view.*
 import java.util.*
 
-class SuministroCortesAdapter(private var listener: OnItemClickListener.CorteListener) : RecyclerView.Adapter<SuministroCortesAdapter.ViewHolder>() {
+class SuministroCortesAdapter(private var listener: OnItemClickListener.CorteListener) :
+    RecyclerView.Adapter<SuministroCortesAdapter.ViewHolder>() {
 
     private var suministros = emptyList<SuministroCortes>()
     private var suministrosList: ArrayList<SuministroCortes> = ArrayList()
 
+    @SuppressLint("NotifyDataSetChanged")
     fun addItems(list: List<SuministroCortes>) {
         suministros = list
         suministrosList = ArrayList(list)
@@ -25,12 +28,14 @@ class SuministroCortesAdapter(private var listener: OnItemClickListener.CorteLis
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
-        val v = LayoutInflater.from(parent.context).inflate(R.layout.cardview_suministro, parent, false)
-        return ViewHolder(v!!)
+        return ViewHolder(
+            LayoutInflater.from(parent.context)
+                .inflate(R.layout.cardview_suministro_cortes, parent, false)
+        )
     }
 
     override fun onBindViewHolder(holder: ViewHolder, position: Int) {
-        holder.bind(Objects.requireNonNull(suministrosList[position]), listener)
+        holder.bind(suministrosList[position], listener)
     }
 
     override fun getItemCount(): Int {
@@ -38,30 +43,40 @@ class SuministroCortesAdapter(private var listener: OnItemClickListener.CorteLis
     }
 
     inner class ViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
-        internal fun bind(s: SuministroCortes, listener: OnItemClickListener.CorteListener) = with(itemView) {
-            textViewOrden.text = String.format("Orden : %s", s.orden)
-            textViewContrato.text = String.format("C : %s", s.suministro_Numero)
-            textViewMedidor.text = String.format("M : %s", s.suministro_Medidor)
-            textViewCliente.text = s.suministro_Cliente
-            textViewTelefono.visibility = View.GONE
-            textViewNota.visibility = View.GONE
-            textViewDireccion.text = s.suministro_Direccion
+        internal fun bind(s: SuministroCortes, listener: OnItemClickListener.CorteListener) =
+            with(itemView) {
+                textViewOrden.text = String.format("Orden : %s", s.orden)
+                textViewContrato.text = String.format("C : %s", s.suministro_Numero)
+                textViewMedidor.text = String.format("M : %s", s.suministro_Medidor)
+                textViewCliente.text = s.suministro_Cliente
+                textViewDireccion.text = s.suministro_Direccion
 
-            textViewUnidadLectura.visibility = View.VISIBLE
-            textViewAvisoCorte.visibility = View.VISIBLE
-            textViewUnidadLectura.text = String.format("U.L : %s", s.suministro_UnidadLectura)
-            textViewAvisoCorte.text =  String.format("A.C : %s", s.avisoCorte)
-            itemView.setOnClickListener { v -> listener.onItemClick(s, v, adapterPosition) }
-            imageViewMap.visibility = View.GONE
+                textViewUnidadLectura.visibility = View.VISIBLE
+                textViewAvisoCorte.visibility = View.VISIBLE
+                textViewUnidadLectura.text = String.format("U.L : %s", s.suministro_UnidadLectura)
+                textViewAvisoCorte.text = String.format("A.C : %s", s.avisoCorte)
+                itemView.setOnClickListener { v ->
+                    listener.onItemClick(s, v, bindingAdapterPosition)
+                }
+                imageViewMap.visibility = View.GONE
 
-            if (s.suministro_NoCortar == 1) {
-                cardViewPrincipal.setCardBackgroundColor(ContextCompat.getColor(itemView.context, R.color.colorAccent))
-            } else {
-                cardViewPrincipal.setCardBackgroundColor(ContextCompat.getColor(itemView.context, R.color.colorWhite))
+                if (s.suministro_NoCortar == 1) {
+                    cardViewPrincipal.setCardBackgroundColor(
+                        ContextCompat.getColor(itemView.context, R.color.colorAccent)
+                    )
+                } else {
+                    cardViewPrincipal.setCardBackgroundColor(
+                        ContextCompat.getColor(itemView.context, R.color.colorWhite)
+                    )
+                }
+                textViewFHAviso.text = String.format("%s %s", s.fechaAviso, s.horaAviso)
+                textViewFVencimiento.text = String.format("%s", s.fechaVencimiento)
+                textViewVence.text = String.format("Vence en: %s", s.vence)
+
+                itemView.setOnClickListener { v ->
+                    listener.onItemClick(s, v, bindingAdapterPosition)
+                }
             }
-
-            itemView.setOnClickListener { v -> listener.onItemClick(s, v, adapterPosition) }
-        }
     }
 
 
@@ -71,6 +86,7 @@ class SuministroCortesAdapter(private var listener: OnItemClickListener.CorteLis
                 return FilterResults()
             }
 
+            @SuppressLint("NotifyDataSetChanged")
             override fun publishResults(charSequence: CharSequence, filterResults: FilterResults) {
                 suministrosList.clear()
                 val keyword = charSequence.toString()
@@ -78,12 +94,13 @@ class SuministroCortesAdapter(private var listener: OnItemClickListener.CorteLis
                     suministrosList.addAll(suministros)
                 } else {
                     val filteredList = ArrayList<SuministroCortes>()
-                    for (suministro: SuministroCortes in suministros) {
-                        if (suministro.suministro_Numero.toLowerCase(Util.locale).contains(keyword) ||
-                                suministro.suministro_Cliente.toLowerCase(Util.locale).contains(keyword) ||
-                                suministro.suministro_Direccion.toLowerCase(Util.locale).contains(keyword) ||
-                                suministro.suministro_Medidor.contains(keyword)) {
-                            filteredList.add(suministro)
+                    for (s: SuministroCortes in suministros) {
+                        if (s.suministro_Numero.lowercase(Util.locale).contains(keyword) ||
+                            s.suministro_Cliente.lowercase(Util.locale).contains(keyword) ||
+                            s.suministro_Direccion.lowercase(Util.locale).contains(keyword) ||
+                            s.suministro_Medidor.contains(keyword)
+                        ) {
+                            filteredList.add(s)
                         }
                     }
                     suministrosList = filteredList

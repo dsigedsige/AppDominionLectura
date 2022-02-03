@@ -30,4 +30,10 @@ open class SuministroCortes {
     var nota: String = ""
     var fechaAsignacion: String = ""
     var avisoCorte: String = ""
+    var fechaVencimiento: String = ""
+    var tiempoVencimiento: String = ""
+    var fechaAviso:String = ""
+    var horaAviso:String = ""
+    var codificacion: String = ""
+    var vence: String = ""
 }

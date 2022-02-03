@@ -1,5 +1,6 @@
 package com.dsige.lectura.dominion.ui.adapters
 
+import android.annotation.SuppressLint
 import androidx.recyclerview.widget.RecyclerView
 import android.view.LayoutInflater
 import android.view.View
@@ -9,14 +10,16 @@ import com.dsige.lectura.dominion.R
 import com.dsige.lectura.dominion.data.local.model.SuministroReconexion
 import com.dsige.lectura.dominion.helper.Util
 import com.dsige.lectura.dominion.ui.listeners.OnItemClickListener
-import kotlinx.android.synthetic.main.cardview_suministro.view.*
+import kotlinx.android.synthetic.main.cardview_suministro_reconexion.view.*
 import java.util.*
 
-class SuministroReconexionAdapter(private var listener: OnItemClickListener.ReconexionListener) : RecyclerView.Adapter<SuministroReconexionAdapter.ViewHolder>() {
+class SuministroReconexionAdapter(private var listener: OnItemClickListener.ReconexionListener) :
+    RecyclerView.Adapter<SuministroReconexionAdapter.ViewHolder>() {
 
     private var suministros = emptyList<SuministroReconexion>()
     private var suministrosList: ArrayList<SuministroReconexion> = ArrayList()
 
+    @SuppressLint("NotifyDataSetChanged")
     fun addItems(list: List<SuministroReconexion>) {
         suministros = list
         suministrosList = ArrayList(list)
@@ -24,12 +27,13 @@ class SuministroReconexionAdapter(private var listener: OnItemClickListener.Reco
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
-        val v = LayoutInflater.from(parent.context).inflate(R.layout.cardview_suministro, parent, false)
+        val v = LayoutInflater.from(parent.context)
+            .inflate(R.layout.cardview_suministro_reconexion, parent, false)
         return ViewHolder(v!!)
     }
 
     override fun onBindViewHolder(holder: ViewHolder, position: Int) {
-        holder.bind(Objects.requireNonNull(suministrosList[position]), listener)
+        holder.bind(suministrosList[position], listener)
     }
 
     override fun getItemCount(): Int {
@@ -37,16 +41,24 @@ class SuministroReconexionAdapter(private var listener: OnItemClickListener.Reco
     }
 
     inner class ViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
-        internal fun bind(s: SuministroReconexion, listener: OnItemClickListener.ReconexionListener) = with(itemView) {
-            textViewOrden.text = String.format("Orden : %s", s.orden)
-            textViewContrato.text = String.format("C : %s", s.suministro_Numero)
-            textViewMedidor.text = String.format("M : %s", s.suministro_Medidor)
+        internal fun bind(
+            s: SuministroReconexion, listener: OnItemClickListener.ReconexionListener
+        ) = with(itemView) {
+            textViewOrden.text = String.format("Orden: %s", s.orden)
+            textViewContrato.text = String.format("C: %s", s.suministro_Numero)
+            textViewMedidor.text = String.format("M: %s", s.suministro_Medidor)
             textViewCliente.text = s.suministro_Cliente
-            textViewTelefono.text = String.format("Telf : %s", s.telefono)
-            textViewNota.visibility = View.GONE
+            textViewTelefono.text = s.telefono
             textViewDireccion.text = s.suministro_Direccion
-            itemView.setOnClickListener { v -> listener.onItemClick(s, v, adapterPosition) }
-            imageViewMap.setOnClickListener { v -> listener.onItemClick(s, v, adapterPosition) }
+            textViewFHAviso.text = String.format("%s %s", s.fechaAviso, s.horaAviso)
+            textViewVence.text = String.format("Vence en: %s", s.vence)
+            itemView.setOnClickListener { v -> listener.onItemClick(s, v, bindingAdapterPosition) }
+            imageViewMap.setOnClickListener { v ->
+                listener.onItemClick(s, v, bindingAdapterPosition)
+            }
+            textViewTelefono.setOnClickListener { v ->
+                listener.onItemClick(s, v, bindingAdapterPosition)
+            }
             imageViewMap.visibility = View.GONE
         }
     }
@@ -57,6 +69,7 @@ class SuministroReconexionAdapter(private var listener: OnItemClickListener.Reco
                 return FilterResults()
             }
 
+            @SuppressLint("NotifyDataSetChanged")
             override fun publishResults(charSequence: CharSequence, filterResults: FilterResults) {
                 suministrosList.clear()
                 val keyword = charSequence.toString()
@@ -64,12 +77,13 @@ class SuministroReconexionAdapter(private var listener: OnItemClickListener.Reco
                     suministrosList.addAll(suministros)
                 } else {
                     val filteredList = ArrayList<SuministroReconexion>()
-                    for (suministro: SuministroReconexion in suministros) {
-                        if (suministro.suministro_Numero.toLowerCase(Util.locale).contains(keyword) ||
-                        suministro.suministro_Cliente.toLowerCase(Util.locale).contains(keyword) ||
-                                suministro.suministro_Direccion.toLowerCase(Util.locale).contains(keyword) ||
-                                suministro.suministro_Medidor.contains(keyword)) {
-                            filteredList.add(suministro)
+                    for (s: SuministroReconexion in suministros) {
+                        if (s.suministro_Numero.lowercase(Util.locale).contains(keyword) ||
+                            s.suministro_Cliente.lowercase(Util.locale).contains(keyword) ||
+                            s.suministro_Direccion.lowercase(Util.locale).contains(keyword) ||
+                            s.suministro_Medidor.contains(keyword)
+                        ) {
+                            filteredList.add(s)
                         }
                     }
                     suministrosList = filteredList

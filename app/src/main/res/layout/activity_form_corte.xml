@@ -62,6 +62,19 @@
                             app:srcCompat="@drawable/ic_map" />
 
                         <TextView
+                            android:id="@+id/textViewVence"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginEnd="5sp"
+                            android:ellipsize="end"
+                            android:textColor="@color/colorGreen"
+                            android:textIsSelectable="false"
+                            android:textSize="18sp"
+                            android:textStyle="bold"
+                            app:layout_constraintEnd_toStartOf="@+id/imageViewMap"
+                            app:layout_constraintTop_toTopOf="parent" />
+
+                        <TextView
                             android:id="@+id/textViewOrden"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
@@ -164,6 +177,76 @@
                             app:layout_constraintTop_toBottomOf="@+id/textView7" />
 
                         <TextView
+                            android:id="@+id/textViewFHA"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="4dp"
+                            android:ellipsize="end"
+                            android:text="@string/fecha_y_hora_aviso"
+                            app:layout_constraintStart_toStartOf="parent"
+                            app:layout_constraintTop_toBottomOf="@+id/textViewDireccion" />
+
+                        <TextView
+                            android:id="@+id/textViewFHAviso"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="4dp"
+                            android:layout_marginEnd="5dp"
+                            android:ellipsize="end"
+                            android:textColor="@color/colorPrimary"
+                            android:textStyle="bold"
+                            app:layout_constraintEnd_toEndOf="parent"
+                            app:layout_constraintTop_toBottomOf="@+id/textViewDireccion" />
+
+
+                        <TextView
+                            android:id="@+id/textViewCC"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="4dp"
+                            android:ellipsize="end"
+                            android:text="@string/cod_codificacion"
+                            app:layout_constraintStart_toStartOf="parent"
+                            app:layout_constraintTop_toBottomOf="@+id/textViewFHA" />
+
+
+                        <TextView
+                            android:id="@+id/textViewFV"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="4dp"
+                            android:ellipsize="end"
+                            android:text="@string/fecha_de_vencimiento"
+                            app:layout_constraintStart_toStartOf="parent"
+                            app:layout_constraintTop_toBottomOf="@+id/textViewCC" />
+
+
+                        <TextView
+                            android:id="@+id/textViewCodificacion"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="4dp"
+                            android:layout_marginEnd="5dp"
+                            android:ellipsize="end"
+                            android:textColor="@color/colorPrimary"
+                            android:textStyle="bold"
+                            app:layout_constraintEnd_toEndOf="parent"
+                            app:layout_constraintTop_toBottomOf="@+id/textViewFHAviso" />
+
+
+                        <TextView
+                            android:id="@+id/textViewFVencimiento"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="4dp"
+                            android:layout_marginEnd="5dp"
+                            android:ellipsize="end"
+                            android:textColor="@color/colorPrimary"
+                            android:textStyle="bold"
+                            app:layout_constraintEnd_toEndOf="parent"
+                            app:layout_constraintTop_toBottomOf="@+id/textViewCodificacion" />
+
+                        <TextView
                             android:id="@+id/textViewUnidadLectura"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
@@ -174,7 +257,7 @@
                             android:visibility="gone"
                             app:layout_constraintBottom_toBottomOf="parent"
                             app:layout_constraintStart_toStartOf="parent"
-                            app:layout_constraintTop_toBottomOf="@+id/textViewDireccion" />
+                            app:layout_constraintTop_toBottomOf="@+id/textViewFV" />
 
                         <TextView
                             android:id="@+id/textViewAvisoCorte"
@@ -187,9 +270,7 @@
                             android:visibility="gone"
                             app:layout_constraintBottom_toBottomOf="parent"
                             app:layout_constraintEnd_toEndOf="parent"
-                            app:layout_constraintTop_toBottomOf="@+id/textViewDireccion" />
-
-
+                            app:layout_constraintTop_toBottomOf="@+id/textViewFV" />
                     </androidx.constraintlayout.widget.ConstraintLayout>
 
                     <com.google.android.material.textfield.TextInputLayout

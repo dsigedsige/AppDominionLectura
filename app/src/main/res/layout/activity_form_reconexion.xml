@@ -62,6 +62,19 @@
                             app:srcCompat="@drawable/ic_map" />
 
                         <TextView
+                            android:id="@+id/textViewVence"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginEnd="5sp"
+                            android:ellipsize="end"
+                            android:textColor="@color/colorGreen"
+                            android:textIsSelectable="false"
+                            android:textSize="18sp"
+                            android:textStyle="bold"
+                            app:layout_constraintEnd_toStartOf="@+id/imageViewMap"
+                            app:layout_constraintTop_toTopOf="parent" />
+
+                        <TextView
                             android:id="@+id/textViewOrden"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
@@ -92,7 +105,6 @@
                             android:layout_marginEnd="8dp"
                             android:text="@string/contrato"
                             android:textColor="@color/colorPrimary"
-                            android:visibility="gone"
                             app:layout_constraintEnd_toEndOf="parent"
                             app:layout_constraintStart_toEndOf="@+id/textViewMedidor"
                             app:layout_constraintTop_toBottomOf="@+id/textViewOrden" />
@@ -107,25 +119,27 @@
                             app:layout_constraintStart_toStartOf="parent"
                             app:layout_constraintTop_toBottomOf="@+id/textViewMedidor" />
 
+
                         <TextView
-                            android:id="@+id/textViewTelefono"
+                            android:id="@+id/textViewTitleTelefono"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="4dp"
-                            android:text="@string/telefono"
-                            android:visibility="gone"
+                            android:text="@string/telf"
+                            android:textStyle="bold"
                             app:layout_constraintStart_toStartOf="parent"
                             app:layout_constraintTop_toBottomOf="@+id/textViewCliente" />
 
                         <TextView
-                            android:id="@+id/textViewNota"
+                            android:id="@+id/textViewTelefono"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
+                            android:layout_marginStart="5dp"
                             android:layout_marginTop="4dp"
-                            android:text="@string/telefono"
-                            android:visibility="gone"
-                            app:layout_constraintStart_toStartOf="parent"
-                            app:layout_constraintTop_toBottomOf="@+id/textViewTelefono" />
+                            android:textColor="@color/colorPrimary"
+                            android:textStyle="bold"
+                            app:layout_constraintStart_toEndOf="@+id/textViewTitleTelefono"
+                            app:layout_constraintTop_toBottomOf="@+id/textViewCliente" />
 
                         <TextView
                             android:id="@+id/textView7"
@@ -135,7 +149,7 @@
                             android:text="@string/direccion"
                             android:textStyle="bold"
                             app:layout_constraintStart_toStartOf="parent"
-                            app:layout_constraintTop_toBottomOf="@+id/textViewNota" />
+                            app:layout_constraintTop_toBottomOf="@+id/textViewTelefono" />
 
                         <TextView
                             android:id="@+id/textViewConexion"
@@ -147,7 +161,6 @@
                             android:text="@string/contrato"
                             android:textColor="@color/colorGreen"
                             android:textStyle="bold"
-                            android:visibility="gone"
                             app:layout_constraintEnd_toEndOf="parent"
                             app:layout_constraintStart_toEndOf="@+id/textView7"
                             app:layout_constraintTop_toBottomOf="@+id/textViewCliente" />
@@ -164,32 +177,26 @@
                             app:layout_constraintTop_toBottomOf="@+id/textView7" />
 
                         <TextView
-                            android:id="@+id/textViewUnidadLectura"
+                            android:id="@+id/textViewFHA"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="4dp"
                             android:ellipsize="end"
-                            android:textColor="@color/colorPrimary"
-                            android:textStyle="bold"
-                            android:visibility="gone"
-                            app:layout_constraintBottom_toBottomOf="parent"
+                            android:text="@string/fecha_y_hora_aviso"
                             app:layout_constraintStart_toStartOf="parent"
                             app:layout_constraintTop_toBottomOf="@+id/textViewDireccion" />
 
                         <TextView
-                            android:id="@+id/textViewAvisoCorte"
+                            android:id="@+id/textViewFHAviso"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="4dp"
+                            android:layout_marginEnd="5dp"
                             android:ellipsize="end"
                             android:textColor="@color/colorPrimary"
                             android:textStyle="bold"
-                            android:visibility="gone"
-                            app:layout_constraintBottom_toBottomOf="parent"
                             app:layout_constraintEnd_toEndOf="parent"
                             app:layout_constraintTop_toBottomOf="@+id/textViewDireccion" />
-
-
                     </androidx.constraintlayout.widget.ConstraintLayout>
 
                     <com.google.android.material.textfield.TextInputLayout
@@ -230,8 +237,7 @@
                         android:id="@+id/linearLayout"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:orientation="vertical"
-                        android:visibility="visible">
+                        android:orientation="vertical">
 
                         <com.google.android.material.textfield.TextInputLayout
                             style="@style/TextInputLayoutColor"
@@ -282,8 +288,7 @@
                         android:id="@+id/linearLayoutCorte2"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:orientation="vertical"
-                        android:visibility="visible">
+                        android:orientation="vertical">
 
                         <com.google.android.material.textfield.TextInputLayout
                             android:id="@+id/textInputLayoutArtefacto"
@@ -334,8 +339,7 @@
                         style="@style/TextInputLayoutColor"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:hint="@string/motivo"
-                        android:visibility="gone">
+                        android:hint="@string/motivo">
 
                         <com.google.android.material.textfield.TextInputEditText
                             android:id="@+id/editTextMotivo"
@@ -372,6 +376,41 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:inputType="text" />
+                    </com.google.android.material.textfield.TextInputLayout>
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="2dp"
+                        android:layout_marginTop="4dp"
+                        android:text="@string/autoriza_reconexion"
+                        android:textStyle="bold" />
+
+                    <com.google.android.material.textfield.TextInputLayout
+                        style="@style/TextInputLayoutColor"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:hint="@string/nombre">
+
+                        <com.google.android.material.textfield.TextInputEditText
+                            android:id="@+id/editTextNombre"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:inputType="text" />
+                    </com.google.android.material.textfield.TextInputLayout>
+
+                    <com.google.android.material.textfield.TextInputLayout
+                        style="@style/TextInputLayoutColor"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:hint="@string/title_dni">
+
+                        <com.google.android.material.textfield.TextInputEditText
+                            android:id="@+id/editTextDni"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:inputType="number" />
                     </com.google.android.material.textfield.TextInputLayout>
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>

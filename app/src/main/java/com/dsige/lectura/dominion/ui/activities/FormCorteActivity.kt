@@ -261,16 +261,20 @@ class FormCorteActivity : DaggerAppCompatActivity(), View.OnClickListener {
         lecturaMax = it.suministro_LecturaMaxima.toDouble()
         lecturaMin = it.suministro_LecturaMinima.toDouble()
 
-        textViewContrato.text = String.format("C : %s", it.suministro_Numero)
+        textViewContrato.text = String.format("C: %s", it.suministro_Numero)
         contrato = it.suministro_Numero
         fechaAsignacion = it.fechaAsignacion
-        textViewMedidor.text = String.format("Medidor : %s", it.suministro_Medidor)
+        textViewMedidor.text = String.format("Medidor: %s", it.suministro_Medidor)
         textViewCliente.text = it.suministro_Cliente
         textViewDireccion.text = it.suministro_Direccion
         direccion = it.suministro_Direccion
-        textViewOrden.text = String.format("Orden : %s", it.orden)
-        textViewUnidadLectura.text = String.format("U.L : %s", it.suministro_UnidadLectura)
-        textViewAvisoCorte.text = String.format("A.C : %s", it.avisoCorte)
+        textViewOrden.text = String.format("Orden: %s", it.orden)
+        textViewUnidadLectura.text = String.format("U.L: %s", it.suministro_UnidadLectura)
+        textViewAvisoCorte.text = String.format("A.C: %s", it.avisoCorte)
+        textViewVence.text = String.format("Vence en: %s",it.vence)
+        textViewFHAviso.text = String.format("%s %s", it.fechaAviso, it.horaAviso)
+        textViewCodificacion.text = it.codificacion
+        textViewFVencimiento.text = it.fechaVencimiento
 
         r.iD_Suministro = it.iD_Suministro
         r.registro_TipoProceso = it.suministro_TipoProceso

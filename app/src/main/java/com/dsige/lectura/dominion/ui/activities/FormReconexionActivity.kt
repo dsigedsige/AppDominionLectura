@@ -2,6 +2,7 @@ package com.dsige.lectura.dominion.ui.activities
 
 import android.annotation.SuppressLint
 import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.Menu
@@ -157,11 +158,6 @@ class FormReconexionActivity : DaggerAppCompatActivity(), View.OnClickListener {
             true
         }
 
-        textInputLayoutMotivo.visibility = View.VISIBLE
-        textViewConexion.visibility = View.VISIBLE
-        textViewTelefono.visibility = View.VISIBLE
-        textViewContrato.visibility = View.VISIBLE
-        linearLayoutCorte2.visibility = View.VISIBLE
         linearLayout.visibility = View.GONE
 
         buttonGrabar.setOnClickListener(this)
@@ -253,42 +249,51 @@ class FormReconexionActivity : DaggerAppCompatActivity(), View.OnClickListener {
                 override fun onSubscribe(d: Disposable) {}
                 override fun onError(e: Throwable) {}
                 override fun onNext(s: SuministroReconexion) {
-//                    clearText()
                     showSuministro(s)
                 }
             })
     }
 
-    private fun showSuministro(it: SuministroReconexion) {
-        lecturaMax = it.suministro_LecturaMaxima.toDouble()
-        lecturaMin = it.suministro_LecturaMinima.toDouble()
+    private fun showSuministro(s: SuministroReconexion) {
+        lecturaMax = s.suministro_LecturaMaxima.toDouble()
+        lecturaMin = s.suministro_LecturaMinima.toDouble()
 
-        textViewContrato.text = String.format("C : %s", it.suministro_Numero)
-        contrato = it.suministro_Numero
-        fechaAsignacion = it.fechaAsignacion
-        textViewMedidor.text = String.format("Medidor : %s", it.suministro_Medidor)
-        textViewCliente.text = it.suministro_Cliente
-        textViewDireccion.text = it.suministro_Direccion
-        direccion = it.suministro_Direccion
-        textViewOrden.text = String.format("Orden : %s", it.orden)
-        textViewTelefono.text = String.format("Telf : %s", it.telefono)
-        textViewConexion.text = String.format("Primera Reconexión : %s", it.primeraReconexion)
+        textViewContrato.text = String.format("C : %s", s.suministro_Numero)
+        contrato = s.suministro_Numero
+        fechaAsignacion = s.fechaAsignacion
+        textViewMedidor.text = String.format("Medidor : %s", s.suministro_Medidor)
+        textViewCliente.text = s.suministro_Cliente
+        textViewDireccion.text = s.suministro_Direccion
+        direccion = s.suministro_Direccion
+        textViewOrden.text = String.format("Orden : %s", s.orden)
+        textViewTelefono.text = s.telefono
+        if (s.telefono.isNotEmpty()){
+            textViewTelefono.setOnClickListener{
+                startActivity(
+                    Intent(
+                        Intent.ACTION_DIAL, Uri.parse("tel:" + s.telefono)
+                    )
+                )
+            }
+        }
+        textViewConexion.text = String.format("Primera Reconexión : %s", s.primeraReconexion)
+        textViewVence.text = String.format("Vence en: %s", s.vence)
+        textViewFHAviso.text = String.format("%s %s", s.fechaAviso, s.horaAviso)
 
-
-        r.iD_Suministro = it.iD_Suministro
-        r.registro_TipoProceso = it.suministro_TipoProceso
+        r.iD_Suministro = s.iD_Suministro
+        r.registro_TipoProceso = s.suministro_TipoProceso
         r.fecha_Sincronizacion_Android = Util.getFechaActual()
 
-        r.suministro_Numero = it.suministro_Numero.toInt()
-        orden = it.orden
-        ordenOperario = it.suministroOperario_Orden
+        r.suministro_Numero = s.suministro_Numero.toInt()
+        orden = s.orden
+        ordenOperario = s.suministroOperario_Orden
 
 
-        latitud = it.latitud
-        longitud = it.longitud
-        suministroNumero = it.suministro_Numero
+        latitud = s.latitud
+        longitud = s.longitud
+        suministroNumero = s.suministro_Numero
 
-        suministroViewModel.getRegistroBySuministroTask(it.iD_Suministro)
+        suministroViewModel.getRegistroBySuministroTask(s.iD_Suministro)
             .subscribeOn(Schedulers.io())
             .observeOn(AndroidSchedulers.mainThread())
             .subscribe(object : Observer<Registro> {
@@ -308,6 +313,8 @@ class FormReconexionActivity : DaggerAppCompatActivity(), View.OnClickListener {
                     editTextArtefacto.setText(r.artefactoNombre)
                     editTextCausa.setText(r.causaNombre)
                     editTextMotivo.setText(d.motivoNombre)
+                    editTextNombre.setText(d.nombre)
+                    editTextDni.setText(d.dni)
 
                     when (d.registro_Desplaza) {
                         "1" -> editTextUbicacion.setText(String.format("%s", "Externo"))
@@ -371,7 +378,8 @@ class FormReconexionActivity : DaggerAppCompatActivity(), View.OnClickListener {
                 r.registro_Longitud = gps.getLongitude().toString()
                 r.registro_Lectura = editTextLectura.text.toString()
                 r.registro_Confirmar_Lectura = editTextLectura.text.toString()
-
+                r.nombre = editTextNombre.text.toString()
+                r.dni = editTextDni.text.toString()
                 r.registro_Observacion = if (grupoId == 5) {
                     editTextMedidor.text.toString() + "/" + editTextLectura2.text.toString()
                 } else {
@@ -420,6 +428,17 @@ class FormReconexionActivity : DaggerAppCompatActivity(), View.OnClickListener {
                     if (editTextLectura.text.toString().isEmpty()) {
                         editTextLectura.error = "Ingrese Lectura"
                         editTextLectura.requestFocus()
+                        return
+                    }
+                }
+
+                if (r.codigo_Resultado == "79") {
+                    if (r.nombre.isEmpty()) {
+                        suministroViewModel.setError("Ingrese Nombre")
+                        return
+                    }
+                    if (r.dni.length != 8) {
+                        suministroViewModel.setError("Ingrese DNI 8 digitos")
                         return
                     }
                 }

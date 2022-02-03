@@ -192,4 +192,11 @@
     <string name="recuperacion">Recuperación de Fotos</string>
     <string name="number">19</string>
     <string name="title_file">Reenviar Fotos</string>
+    <string name="fecha_y_hora_aviso">Fecha y Hora Aviso:</string>
+    <string name="fecha_de_vencimiento">Fecha de vencimiento:</string>
+    <string name="cod_codificacion">Código de Codificación:</string>
+    <string name="autoriza_reconexion">Autoriza Reconexión</string>
+    <string name="nombre">Nombre</string>
+    <string name="title_dni">DNI</string>
+    <string name="telf">Telf:</string>
 </resources>

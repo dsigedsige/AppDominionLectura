@@ -30,4 +30,10 @@ open class SuministroReconexion {
     var fechaAsignacion: String = ""
     var primeraReconexion: String = ""
     var avisoCorte: String = ""
+    var fechaVencimiento: String = ""
+    var tiempoVencimiento: String = ""
+    var fechaAviso:String = ""
+    var horaAviso:String = ""
+    var codificacion: String = ""
+    var vence: String = ""
 }

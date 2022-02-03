@@ -1,6 +1,7 @@
 package com.dsige.lectura.dominion.ui.activities
 
 import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import android.view.KeyEvent
 import android.view.Menu
@@ -191,6 +192,13 @@ class SuministroActivity : DaggerAppCompatActivity(), View.OnClickListener {
                                             "Este suministro no cuenta con coordenadas"
                                         )
                                     }
+                                }
+                                R.id.textViewTelefono -> if (s.telefono.isNotEmpty()){
+                                    startActivity(
+                                        Intent(
+                                            Intent.ACTION_DIAL, Uri.parse("tel:" + s.telefono)
+                                        )
+                                    )
                                 }
                                 else -> {
                                     val intent = Intent(

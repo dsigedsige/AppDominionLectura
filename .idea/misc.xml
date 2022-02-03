@@ -8,9 +8,12 @@
   <component name="DesignSurface">
     <option name="filePathToZoomLevelMap">
       <map>
+        <entry key="..\:/Android-MVVM/AppDominionLectura/app/src/main/res/layout/activity_form_corte.xml" value="0.3333333333333333" />
         <entry key="..\:/Android-MVVM/AppDominionLectura/app/src/main/res/layout/activity_form_lectura.xml" value="0.3333333333333333" />
-        <entry key="..\:/Android-MVVM/AppDominionLectura/app/src/main/res/layout/activity_form_reconexion.xml" value="0.22135416666666666" />
+        <entry key="..\:/Android-MVVM/AppDominionLectura/app/src/main/res/layout/activity_form_reconexion.xml" value="0.22" />
         <entry key="..\:/Android-MVVM/AppDominionLectura/app/src/main/res/layout/cardview_suministro.xml" value="0.21743589743589745" />
+        <entry key="..\:/Android-MVVM/AppDominionLectura/app/src/main/res/layout/cardview_suministro_cortes.xml" value="0.3333333333333333" />
+        <entry key="..\:/Android-MVVM/AppDominionLectura/app/src/main/res/layout/cardview_suministro_reconexion.xml" value="0.4008810572687225" />
         <entry key="..\:/Android-MVVM/AppDominionLectura/app/src/main/res/layout/fragment_send.xml" value="0.3080513418903151" />
       </map>
     </option>
