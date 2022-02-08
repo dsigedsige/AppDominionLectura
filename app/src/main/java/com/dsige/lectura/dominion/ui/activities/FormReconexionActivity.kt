@@ -277,7 +277,6 @@ class FormReconexionActivity : DaggerAppCompatActivity(), View.OnClickListener {
             }
         }
         textViewConexion.text = String.format("Primera Reconexión : %s", s.primeraReconexion)
-        textViewVence.text = String.format("Vence en: %s", s.vence)
         textViewFHAviso.text = String.format("%s %s", s.fechaAviso, s.horaAviso)
 
         r.iD_Suministro = s.iD_Suministro

@@ -71,7 +71,16 @@ class SuministroCortesAdapter(private var listener: OnItemClickListener.CorteLis
                 }
                 textViewFHAviso.text = String.format("%s %s", s.fechaAviso, s.horaAviso)
                 textViewFVencimiento.text = String.format("%s", s.fechaVencimiento)
-                textViewVence.text = String.format("Vence en: %s", s.vence)
+                if (s.vence.isNotEmpty()) {
+                    if (s.vence.toInt() > 0) {
+                        textViewVence.visibility = View.VISIBLE
+                        textViewVence.text = String.format("Vence en: %s", s.vence)
+                    } else {
+                        textViewVence.visibility = View.GONE
+                    }
+                } else {
+                    textViewVence.visibility = View.GONE
+                }
 
                 itemView.setOnClickListener { v ->
                     listener.onItemClick(s, v, bindingAdapterPosition)

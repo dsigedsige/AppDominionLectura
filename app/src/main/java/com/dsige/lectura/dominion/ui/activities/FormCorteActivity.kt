@@ -271,7 +271,18 @@ class FormCorteActivity : DaggerAppCompatActivity(), View.OnClickListener {
         textViewOrden.text = String.format("Orden: %s", it.orden)
         textViewUnidadLectura.text = String.format("U.L: %s", it.suministro_UnidadLectura)
         textViewAvisoCorte.text = String.format("A.C: %s", it.avisoCorte)
-        textViewVence.text = String.format("Vence en: %s",it.vence)
+
+        if (it.vence.isNotEmpty()) {
+            if (it.vence.toInt() > 0) {
+                textViewVence.visibility = View.VISIBLE
+                textViewVence.text = String.format("Vence en: %s", it.vence)
+            } else {
+                textViewVence.visibility = View.GONE
+            }
+        } else {
+            textViewVence.visibility = View.GONE
+        }
+
         textViewFHAviso.text = String.format("%s %s", it.fechaAviso, it.horaAviso)
         textViewCodificacion.text = it.codificacion
         textViewFVencimiento.text = it.fechaVencimiento

@@ -51,7 +51,6 @@ class SuministroReconexionAdapter(private var listener: OnItemClickListener.Reco
             textViewTelefono.text = s.telefono
             textViewDireccion.text = s.suministro_Direccion
             textViewFHAviso.text = String.format("%s %s", s.fechaAviso, s.horaAviso)
-            textViewVence.text = String.format("Vence en: %s", s.vence)
             itemView.setOnClickListener { v -> listener.onItemClick(s, v, bindingAdapterPosition) }
             imageViewMap.setOnClickListener { v ->
                 listener.onItemClick(s, v, bindingAdapterPosition)
