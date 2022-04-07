@@ -8,19 +8,7 @@ import com.dsige.lectura.dominion.data.local.model.SuministroLectura
 interface LecturaDao {
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    fun insertSuministroLecturaTask(c: SuministroLectura)
-
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
     fun insertSuministroLecturaListTask(c: List<SuministroLectura>)
-
-    @Update
-    fun updateSuministroLecturaTask(vararg c: SuministroLectura)
-
-    @Delete
-    fun deleteSuministroLecturaTask(c: SuministroLectura)
-
-    @Query("SELECT * FROM SuministroLectura WHERE estado= 1 ")
-    fun getSuministroLecturaTask(): List<SuministroLectura>
 
     @Query("SELECT COUNT(*) FROM SuministroLectura WHERE estado= 1 AND activo = 1")
     fun getSuministroLecturaSize(): Int
@@ -30,7 +18,6 @@ interface LecturaDao {
 
     @Query("DELETE FROM SuministroLectura")
     fun deleteAll()
-
 
     @Query("SELECT COUNT(*) FROM SuministroLectura WHERE estado= 1 AND activo = 1 AND flagObservada = 0  AND suministro_TipoProceso = '1' ")
     fun getSuministroLecturaNormalSize(): Int

@@ -44,6 +44,13 @@ class FormLecturaActivity : DaggerAppCompatActivity(), View.OnClickListener {
             R.id.editTextArtefacto -> dialogSpinner(3)
             R.id.editTextResultado -> dialogSpinner(4)
             R.id.editTextUbicacion -> dialogSpinner(5)
+            R.id.checkBoxUbicacion -> {
+                if (checkBoxUbicacion.isChecked) {
+                    r.registro_Desplaza = "2"
+                } else {
+                    r.registro_Desplaza = "1"
+                }
+            }
             R.id.imageViewMap -> {
                 if (latitud.isNotEmpty() || longitud.isNotEmpty()) {
                     Util.hideKeyboard(this)
@@ -77,10 +84,9 @@ class FormLecturaActivity : DaggerAppCompatActivity(), View.OnClickListener {
         return super.onOptionsItemSelected(item)
     }
 
-
     @Inject
     lateinit var viewModelFactory: ViewModelFactory
-    lateinit var suministroViewModel: SuministroViewModel
+    private lateinit var suministroViewModel: SuministroViewModel
 
     private var orden: Int = 0
     private var ordenOperario: Int = 0
@@ -165,8 +171,10 @@ class FormLecturaActivity : DaggerAppCompatActivity(), View.OnClickListener {
         editTextLectura.setOnEditorActionListener { v, _, _ ->
             if (v.text.toString().isNotEmpty()) {
                 Util.hideKeyboard(this)
-                if (ubicacionId == 1) {
-                    dialogSpinner(5)
+                if (estado != 1) {
+                    if (ubicacionId == 1) {
+                        dialogSpinner(5)
+                    }
                 }
             }
             true
@@ -179,8 +187,14 @@ class FormLecturaActivity : DaggerAppCompatActivity(), View.OnClickListener {
         buttonGrabar.setOnClickListener(this)
         editTextMotivo.setOnClickListener(this)
         editTextUbicacion.setOnClickListener(this)
+        checkBoxUbicacion.setOnClickListener(this)
         imageViewMap.setOnClickListener(this)
         editTextDialogObservacion.setOnClickListener(this)
+
+        if (estado == 1) {
+            checkBoxUbicacion.visibility = View.VISIBLE
+            layoutUbicacion.visibility = View.GONE
+        }
 
         suministroViewModel.mensajeSuccess.observe(this) {
             if (it == "photo") {
@@ -263,13 +277,23 @@ class FormLecturaActivity : DaggerAppCompatActivity(), View.OnClickListener {
                                 editTextLectura.isEnabled = true
                             }
 
-                            if (d.ubicaMedidor != 0) {
-                                r.registro_Desplaza = d.ubicaMedidor.toString()
-                                when (d.ubicaMedidor) {
-                                    1 -> editTextUbicacion.setText(String.format("%s", "Externo"))
-                                    2 -> editTextUbicacion.setText(String.format("%s", "Interno"))
-                                    3 -> editTextUbicacion.setText(String.format("%s", "Sotano"))
-                                    4 -> editTextUbicacion.setText(String.format("%s", "Azotea"))
+                            if (estado != 1) {
+                                if (d.ubicaMedidor != 0) {
+                                    r.registro_Desplaza = d.ubicaMedidor.toString()
+                                    when (d.ubicaMedidor) {
+                                        1 -> editTextUbicacion.setText(
+                                            String.format("%s", "Externo")
+                                        )
+                                        2 -> editTextUbicacion.setText(
+                                            String.format("%s", "Interno")
+                                        )
+                                        3 -> editTextUbicacion.setText(
+                                            String.format("%s", "Sotano")
+                                        )
+                                        4 -> editTextUbicacion.setText(
+                                            String.format("%s", "Azotea")
+                                        )
+                                    }
                                 }
                             }
 
@@ -514,13 +538,13 @@ class FormLecturaActivity : DaggerAppCompatActivity(), View.OnClickListener {
         if (it.estado == 1 && it.tipoCliente == 1) {
             Util.setMultiTextColor(
                 arrayListOf(
-                    textViewCliente, textView7,textViewDireccion, textViewContrato, textViewMedidor
+                    textViewCliente, textView7, textViewDireccion, textViewContrato, textViewMedidor
                 ), this, R.color.colorRed
             )
         } else {
             Util.setMultiTextColor(
                 arrayListOf(
-                    textViewCliente, textView7,textViewDireccion, textViewContrato, textViewMedidor
+                    textViewCliente, textView7, textViewDireccion, textViewContrato, textViewMedidor
                 ), this, R.color.colorPrimary
             )
         }
@@ -570,11 +594,17 @@ class FormLecturaActivity : DaggerAppCompatActivity(), View.OnClickListener {
                     r = d
                     editTextMotivo.setText(d.motivoNombre)
 
-                    when (d.registro_Desplaza) {
-                        "1" -> editTextUbicacion.setText(String.format("%s", "Externo"))
-                        "2" -> editTextUbicacion.setText(String.format("%s", "Interno"))
-                        "3" -> editTextUbicacion.setText(String.format("%s", "Sotano"))
-                        "4" -> editTextUbicacion.setText(String.format("%s", "Azotea"))
+                    if (estado == 1) {
+                        if (d.registro_Desplaza == "2") {
+                            checkBoxUbicacion.isChecked = true
+                        }
+                    } else {
+                        when (d.registro_Desplaza) {
+                            "1" -> editTextUbicacion.setText(String.format("%s", "Externo"))
+                            "2" -> editTextUbicacion.setText(String.format("%s", "Interno"))
+                            "3" -> editTextUbicacion.setText(String.format("%s", "Sotano"))
+                            "4" -> editTextUbicacion.setText(String.format("%s", "Azotea"))
+                        }
                     }
 
                     grupoId = d.grupo_Incidencia_Codigo.toInt()
@@ -604,6 +634,9 @@ class FormLecturaActivity : DaggerAppCompatActivity(), View.OnClickListener {
     }
 
     private fun getComboObservacion() {
+        if (estado == 1) {
+            r.registro_Desplaza = "1"
+        }
         val lecturaEstado =
             if (estado == 1 || estado == 7 || estado == 6 || estado == 9 || estado == 10) 1 else estado
 

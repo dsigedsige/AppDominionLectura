@@ -7,20 +7,11 @@ import com.dsige.lectura.dominion.data.local.model.GrandesClientes
 @Dao
 interface GrandesClientesDao {
 
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
-    fun insertGrandesClientesTask(c: GrandesClientes)
-
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
+@Insert(onConflict = OnConflictStrategy.REPLACE)
     fun insertGrandesClientesListTask(c: List<GrandesClientes>)
 
     @Update
     fun updateGrandesClientesTask(vararg c: GrandesClientes)
-
-    @Delete
-    fun deleteGrandesClientesTask(c: GrandesClientes)
-
-    @Query("SELECT * FROM GrandesClientes WHERE estado= 1 ")
-    fun getGrandesClientesTask(): List<GrandesClientes>
 
     @Query("DELETE FROM GrandesClientes")
     fun deleteAll()

@@ -8,19 +8,7 @@ import com.dsige.lectura.dominion.data.local.model.DetalleGrupo
 interface DetalleGrupoDao {
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    fun insertDetalleGrupoTask(c: DetalleGrupo)
-
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
     fun insertDetalleGrupoListTask(c: List<DetalleGrupo>)
-
-    @Update
-    fun updateDetalleGrupoTask(vararg c: DetalleGrupo)
-
-    @Delete
-    fun deleteDetalleGrupoTask(c: DetalleGrupo)
-
-    @Query("SELECT * FROM DetalleGrupo")
-    fun getDetalleGrupo(): LiveData<List<DetalleGrupo>>
 
     @Query("DELETE FROM DetalleGrupo")
     fun deleteAll()

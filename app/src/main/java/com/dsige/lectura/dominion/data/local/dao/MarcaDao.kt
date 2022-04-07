@@ -8,16 +8,7 @@ import com.dsige.lectura.dominion.data.local.model.Marca
 interface MarcaDao {
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    fun insertMarcaTask(c: Marca)
-
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
     fun insertMarcaListTask(c: List<Marca>)
-
-    @Update
-    fun updateMarcaTask(vararg c: Marca)
-
-    @Delete
-    fun deleteMarcaTask(c: Marca)
 
     @Query("SELECT * FROM Marca")
     fun getMarcas(): LiveData<List<Marca>>

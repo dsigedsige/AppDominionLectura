@@ -8,19 +8,7 @@ import com.dsige.lectura.dominion.data.local.model.SuministroCortes
 interface CorteDao {
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    fun insertSuministroCortesTask(c: SuministroCortes)
-
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
     fun insertSuministroCortesListTask(c: List<SuministroCortes>)
-
-    @Update
-    fun updateSuministroCortesTask(vararg c: SuministroCortes)
-
-    @Delete
-    fun deleteSuministroCortesTask(c: SuministroCortes)
-
-    @Query("SELECT * FROM SuministroCortes WHERE estado= 1 ")
-    fun getSuministroCortesTask(): List<SuministroCortes>
 
     @Query("DELETE FROM SuministroCortes")
     fun deleteAll()

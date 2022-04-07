@@ -52,10 +52,10 @@ internal constructor(private val roomRepository: AppRepository, private val retr
                 }
                 val body = b.build()
                 Observable.zip(
-                    Observable.just(i), roomRepository.sendPhotos(body),
-                    { _, t ->
-                        t
-                    })
+                    Observable.just(i), roomRepository.sendPhotos(body)
+                ) { _, t ->
+                    t
+                }
             }
         }.subscribeOn(Schedulers.computation())
             .delay(600, TimeUnit.MILLISECONDS)
@@ -100,10 +100,10 @@ internal constructor(private val roomRepository: AppRepository, private val retr
                 }
                 val body = b.build()
                 Observable.zip(
-                    Observable.just(a), roomRepository.sendPhotos(body),
-                    { _, t ->
-                        t
-                    })
+                    Observable.just(a), roomRepository.sendPhotos(body)
+                ) { _, t ->
+                    t
+                }
             }
         }.subscribeOn(Schedulers.io())
             .observeOn(AndroidSchedulers.mainThread())
@@ -134,7 +134,8 @@ internal constructor(private val roomRepository: AppRepository, private val retr
                     RequestBody.create(MediaType.parse("application/json; charset=utf-8"), json)
                 Observable.zip(
                     Observable.just(a),
-                    roomRepository.sendRegistro(body), { _, m -> m })
+                    roomRepository.sendRegistro(body)
+                ) { _, m -> m }
             }.subscribeOn(Schedulers.io())
                 .observeOn(AndroidSchedulers.mainThread())
         }.subscribeOn(Schedulers.io())

@@ -182,14 +182,6 @@ class AppRepoImp(private val apiService: ApiService, private val dataBase: AppDa
         return dataBase.lecturaDao().getSuministroReclamos(e, i)
     }
 
-    override fun getRegistro(orden: Int, tipo: Int, recuperada: Int): LiveData<Registro> {
-        return if (recuperada == 10) {
-            dataBase.registroDao().getRegistroByOrden(orden, recuperada)
-        } else {
-            dataBase.registroDao().getRegistroByOrden(orden, tipo)
-        }
-    }
-
     override fun getMotivos(): LiveData<List<Motivo>> {
         return dataBase.motivoDao().getMotivos()
     }

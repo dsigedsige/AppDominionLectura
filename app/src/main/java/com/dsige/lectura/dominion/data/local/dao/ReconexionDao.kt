@@ -9,19 +9,7 @@ import com.dsige.lectura.dominion.data.local.model.SuministroReconexion
 interface ReconexionDao {
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    fun insertSuministroReconexionTask(c: SuministroReconexion)
-
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
     fun insertSuministroReconexionListTask(c: List<SuministroReconexion>)
-
-    @Update
-    fun updateSuministroReconexionTask(vararg c: SuministroReconexion)
-
-    @Delete
-    fun deleteSuministroReconexionTask(c: SuministroReconexion)
-
-    @Query("SELECT * FROM SuministroReconexion WHERE estado= 1 ")
-    fun getSuministroReconexionTask(): List<SuministroReconexion>
 
     @Query("DELETE FROM SuministroReconexion")
     fun deleteAll()

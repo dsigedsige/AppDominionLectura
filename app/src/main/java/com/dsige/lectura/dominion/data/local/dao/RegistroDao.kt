@@ -10,14 +10,8 @@ interface RegistroDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     fun insertRegistroTask(c: Registro)
 
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
-    fun insertRegistroListTask(c: List<Registro>)
-
     @Update
     fun updateRegistroTask(vararg c: Registro)
-
-    @Delete
-    fun deleteRegistroTask(c: Registro)
 
     @Query("SELECT * FROM Registro WHERE estado= 1 ")
     fun getRegistroTask(): List<Registro>
@@ -48,6 +42,5 @@ interface RegistroDao {
 
     @Query("UPDATE Registro  SET estado = :e WHERE iD_Suministro=:id")
     fun updateRegistroActive(id: Int, e: Int)
-
 
 }

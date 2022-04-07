@@ -36,13 +36,12 @@ class SendFragment : DaggerFragment(), View.OnClickListener {
                 confirmSend(2)
             }
         }
-
     }
 
     @Inject
     lateinit var viewModelFactory: ViewModelFactory
     private lateinit var sendViewModel: SendViewModel
-    lateinit var builder: AlertDialog.Builder
+    private lateinit var builder: AlertDialog.Builder
     private var dialog: AlertDialog? = null
 
     private var param1: String? = null
@@ -69,7 +68,7 @@ class SendFragment : DaggerFragment(), View.OnClickListener {
 
     private fun bindUI() {
         sendViewModel =
-            ViewModelProvider(this, viewModelFactory).get(SendViewModel::class.java)
+            ViewModelProvider(this, viewModelFactory)[SendViewModel::class.java]
 
         sendViewModel.getRegistros().observe(viewLifecycleOwner) {
             if (it != null) {

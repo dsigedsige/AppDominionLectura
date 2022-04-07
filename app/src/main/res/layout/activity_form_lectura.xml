@@ -342,6 +342,14 @@
                             android:focusable="false" />
                     </com.google.android.material.textfield.TextInputLayout>
 
+                    <CheckBox
+                        android:id="@+id/checkBoxUbicacion"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:visibility="gone"
+                        android:text="@string/interno"
+                        android:textColor="@color/colorPrimary" />
+
                     <com.google.android.material.textfield.TextInputLayout
                         android:id="@+id/layoutUbicacion"
                         style="@style/TextInputLayoutColor"

@@ -120,10 +120,6 @@ internal constructor(private val roomRepository: AppRepository, private val retr
         return roomRepository.getSuministroReclamos(e, i)
     }
 
-    fun getRegistro(orden: Int, tipo: Int, recuperada: Int): LiveData<Registro> {
-        return roomRepository.getRegistro(orden, tipo, recuperada)
-    }
-
     fun getMotivos(): LiveData<List<Motivo>> {
         return roomRepository.getMotivos()
     }
@@ -323,10 +319,10 @@ internal constructor(private val roomRepository: AppRepository, private val retr
                 }
                 val body = b.build()
                 Observable.zip(
-                    Observable.just(a), roomRepository.sendPhotos(body),
-                    { _, t ->
-                        t
-                    })
+                    Observable.just(a), roomRepository.sendPhotos(body)
+                ) { _, t ->
+                    t
+                }
 
             }
         }.subscribeOn(Schedulers.io())
@@ -362,7 +358,8 @@ internal constructor(private val roomRepository: AppRepository, private val retr
             val body = RequestBody.create(MediaType.parse("application/json; charset=utf-8"), json)
             Observable.zip(
                 Observable.just(a),
-                roomRepository.sendRegistro(body), { _, m -> m })
+                roomRepository.sendRegistro(body)
+            ) { _, m -> m }
         }.subscribeOn(Schedulers.io())
             .observeOn(AndroidSchedulers.mainThread())
             .subscribe(object : Observer<Mensaje> {

@@ -38,7 +38,6 @@ interface AppRepository {
     fun getSuministroReconexion(estado: Int, i: Int): LiveData<List<SuministroReconexion>>
     fun getSuministroReclamos(e: String, i: Int): LiveData<List<SuministroLectura>>
 
-    fun getRegistro(orden: Int, tipo: Int, recuperada: Int): LiveData<Registro>
     fun getMotivos(): LiveData<List<Motivo>>
     fun getDetalleGrupoByLectura(estado: Int): LiveData<List<DetalleGrupo>>
     fun getDetalleGrupoByFirstLectura(lecturaEstado: Int): Observable<DetalleGrupo>
@@ -97,7 +96,7 @@ interface AppRepository {
     fun getRegistroByIdTask(id: Int): Observable<Registro>
     fun sendRegistro(body: RequestBody): Observable<Mensaje>
     fun updateEnableRegistro(t: Mensaje): Completable
-    fun getPhotoTaskFiles(context:Context): Observable<List<Photo>>
+    fun getPhotoTaskFiles(context: Context): Observable<List<Photo>>
     fun getRegistrosTask(): Observable<List<Registro>>
     fun getRegistrosLecturasTask(): Observable<List<Registro>>
     fun getRegistros(): LiveData<List<Registro>>

@@ -10,12 +10,6 @@ interface PhotoDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     fun insertPhotoTask(c: Photo)
 
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
-    fun insertPhotoListTask(c: List<Photo>)
-
-    @Update
-    fun updatePhotoTask(vararg c: Photo)
-
     @Delete
     fun deletePhotoTask(c: Photo)
 
