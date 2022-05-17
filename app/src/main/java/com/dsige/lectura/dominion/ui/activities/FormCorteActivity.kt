@@ -76,7 +76,7 @@ class FormCorteActivity : DaggerAppCompatActivity(), View.OnClickListener {
 
     @Inject
     lateinit var viewModelFactory: ViewModelFactory
-    lateinit var suministroViewModel: SuministroViewModel
+    private lateinit var suministroViewModel: SuministroViewModel
 
     private var orden: Int = 0
     private var ordenOperario: Int = 0
@@ -207,15 +207,13 @@ class FormCorteActivity : DaggerAppCompatActivity(), View.OnClickListener {
             })
     }
 
-    private fun clearView() {
-
-    }
+//    private fun clearView() {}
 
     /**
      * estado = Tipo de Servicio
      * */
     private fun beforeOrAfterSuministro(estado: Int, type: String) {
-        clearView()
+        //clearView()
         when (type) {
             "Before" -> suministroViewModel.getSuministroLeft(estado, orden, ordenOperario)
                 .subscribeOn(Schedulers.io())

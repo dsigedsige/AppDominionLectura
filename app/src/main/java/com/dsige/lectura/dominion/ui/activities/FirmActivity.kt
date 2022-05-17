@@ -22,10 +22,6 @@ class FirmActivity : DaggerAppCompatActivity(), View.OnClickListener {
         save()
     }
 
-    @Inject
-    lateinit var viewModelFactory: ViewModelFactory
-    lateinit var suministroViewModel: SuministroViewModel
-
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
         menuInflater.inflate(R.menu.firm, menu)
         return true
@@ -41,7 +37,10 @@ class FirmActivity : DaggerAppCompatActivity(), View.OnClickListener {
         return super.onOptionsItemSelected(item)
     }
 
-    lateinit var p: Photo
+    @Inject
+    lateinit var viewModelFactory: ViewModelFactory
+    private lateinit var suministroViewModel: SuministroViewModel
+    private lateinit var p: Photo
 
     private var tipo: Int = 0
     private var receive: Int = 0
@@ -70,7 +69,7 @@ class FirmActivity : DaggerAppCompatActivity(), View.OnClickListener {
 
     private fun bindUI() {
         suministroViewModel =
-            ViewModelProvider(this, viewModelFactory).get(SuministroViewModel::class.java)
+            ViewModelProvider(this, viewModelFactory)[SuministroViewModel::class.java]
 
         setSupportActionBar(toolbar)
         supportActionBar!!.title =

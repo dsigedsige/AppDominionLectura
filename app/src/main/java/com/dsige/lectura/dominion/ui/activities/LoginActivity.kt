@@ -106,18 +106,18 @@ class LoginActivity : DaggerAppCompatActivity(), View.OnClickListener {
 
         permision()
 
-        usuarioViewModel.mensajeError.observe(this, {
+        usuarioViewModel.mensajeError.observe(this) {
             if (it != null) {
                 closeLoad()
                 Util.toastMensaje(this, it)
             }
-        })
-        usuarioViewModel.mensajeSuccess.observe(this, {
+        }
+        usuarioViewModel.mensajeSuccess.observe(this) {
             if (it != null) {
                 closeLoad()
                 goMainActivity()
             }
-        })
+        }
     }
 
     private fun load() {
@@ -150,14 +150,12 @@ class LoginActivity : DaggerAppCompatActivity(), View.OnClickListener {
     }
 
     private fun messagePermission() {
-        val material =
-            MaterialAlertDialogBuilder(ContextThemeWrapper(this@LoginActivity, R.style.AppTheme))
-                .setTitle("Permisos Denegados")
-                .setMessage("Debes de aceptar los permisos para poder acceder al aplicativo.")
-                .setPositiveButton("Aceptar") { dialogInterface, _ ->
-                    permision()
-                    dialogInterface.dismiss()
-                }
-        material.show()
+        MaterialAlertDialogBuilder(ContextThemeWrapper(this@LoginActivity, R.style.AppTheme))
+            .setTitle("Permisos Denegados")
+            .setMessage("Debes de aceptar los permisos para poder acceder al aplicativo.")
+            .setPositiveButton("Aceptar") { dialogInterface, _ ->
+                permision()
+                dialogInterface.dismiss()
+            }.show()
     }
 }

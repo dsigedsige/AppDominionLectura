@@ -94,10 +94,8 @@ class FormReconexionActivity : DaggerAppCompatActivity(), View.OnClickListener {
     private var pidePhoto: String = ""
     private var pideLectura: String = ""
 
-
     private var lecturaMax: Double = 0.0
     private var lecturaMin: Double = 0.0
-
 
     private var contrato: String = ""
     private var fechaAsignacion: String = ""
@@ -108,7 +106,6 @@ class FormReconexionActivity : DaggerAppCompatActivity(), View.OnClickListener {
     private var latitud = ""
     private var longitud = ""
     private var suministroNumero = ""
-
 
     private lateinit var r: Registro
 
@@ -205,15 +202,13 @@ class FormReconexionActivity : DaggerAppCompatActivity(), View.OnClickListener {
             })
     }
 
-    private fun clearView() {
-
-    }
+    //private fun clearView() {  }
 
     /**
      * estado = Tipo de Servicio
      * */
     private fun beforeOrAfterSuministro(estado: Int, type: String) {
-        clearView()
+        //clearView()
         when (type) {
             "Before" -> suministroViewModel.getSuministroLeft(estado, orden, ordenOperario)
                 .subscribeOn(Schedulers.io())

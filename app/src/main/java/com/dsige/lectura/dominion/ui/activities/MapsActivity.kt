@@ -1,6 +1,7 @@
 package com.dsige.lectura.dominion.ui.activities
 
 import android.Manifest
+import android.annotation.SuppressLint
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -16,6 +17,7 @@ import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.view.ContextThemeWrapper
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
+import com.dsige.lectura.dominion.BuildConfig.MAPS_API_KEY
 import com.dsige.lectura.dominion.R
 import com.dsige.lectura.dominion.helper.FetchUrl
 import com.dsige.lectura.dominion.helper.TaskLoadedCallback
@@ -64,6 +66,7 @@ class MapsActivity : AppCompatActivity(), OnMapReadyCallback, LocationListener, 
         }
     }
 
+    @SuppressLint("MissingPermission")
     override fun onMapReady(googleMap: GoogleMap) {
         val permisos = arrayOf(
             Manifest.permission.ACCESS_FINE_LOCATION,
@@ -156,7 +159,7 @@ class MapsActivity : AppCompatActivity(), OnMapReadyCallback, LocationListener, 
         return "https://maps.googleapis.com/maps/api/directions/" +
                 "$output?" +
                 "$parameters&key=" +
-                getString(R.string.google_maps_key)
+                MAPS_API_KEY
     }
 
     override fun onLocationChanged(location: Location) {
@@ -171,7 +174,9 @@ class MapsActivity : AppCompatActivity(), OnMapReadyCallback, LocationListener, 
         }
     }
 
-    override fun onStatusChanged(provider: String?, status: Int, extras: Bundle?) {}
+    @Deprecated("Deprecated in Java")
+    override fun onStatusChanged(provider: String?, status: Int, extras: Bundle?) {
+    }
     override fun onProviderEnabled(provider: String) {}
     override fun onProviderDisabled(provider: String) {}
 }

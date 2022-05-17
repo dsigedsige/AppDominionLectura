@@ -69,6 +69,7 @@ class PendingLocationMapsActivity : DaggerAppCompatActivity(), OnMapReadyCallbac
         }
     }
 
+    @SuppressLint("MissingPermission")
     override fun onMapReady(p: GoogleMap) {
         val permisos = arrayOf(
             Manifest.permission.ACCESS_FINE_LOCATION,
@@ -241,6 +242,7 @@ class PendingLocationMapsActivity : DaggerAppCompatActivity(), OnMapReadyCallbac
         }
     }
 
+    @Deprecated("Deprecated in Java")
     override fun onStatusChanged(p0: String?, p1: Int, p2: Bundle?) {}
     override fun onProviderEnabled(provider: String) {}
     override fun onProviderDisabled(provider: String) {}

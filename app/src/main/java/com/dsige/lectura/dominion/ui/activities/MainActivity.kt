@@ -54,7 +54,7 @@ class MainActivity : DaggerAppCompatActivity(), NavigationView.OnNavigationItemS
     private lateinit var remoteConfig: FirebaseRemoteConfig
 
 
-    lateinit var builder: AlertDialog.Builder
+    private lateinit var builder: AlertDialog.Builder
     private var dialog: AlertDialog? = null
     private var usuarioId: Int = 0
     private var logout: String = "off"
@@ -70,7 +70,7 @@ class MainActivity : DaggerAppCompatActivity(), NavigationView.OnNavigationItemS
     private fun bindUI() {
         usuarioViewModel =
             ViewModelProvider(this, viewModelFactory)[UsuarioViewModel::class.java]
-        usuarioViewModel.user.observe(this, { u ->
+        usuarioViewModel.user.observe(this) { u ->
             if (u != null) {
                 getUser(u)
                 setSupportActionBar(toolbar)
@@ -90,7 +90,7 @@ class MainActivity : DaggerAppCompatActivity(), NavigationView.OnNavigationItemS
             } else {
                 goLogin()
             }
-        })
+        }
     }
 
     override fun onBackPressed() {
@@ -184,7 +184,7 @@ class MainActivity : DaggerAppCompatActivity(), NavigationView.OnNavigationItemS
     }
 
     private fun message() {
-        usuarioViewModel.mensajeSuccess.observe(this, { s ->
+        usuarioViewModel.mensajeSuccess.observe(this) { s ->
             if (s != null) {
                 closeLoad()
                 if (s == "Close") {
@@ -201,13 +201,13 @@ class MainActivity : DaggerAppCompatActivity(), NavigationView.OnNavigationItemS
                     )
                 }
             }
-        })
-        usuarioViewModel.mensajeError.observe(this@MainActivity, { s ->
+        }
+        usuarioViewModel.mensajeError.observe(this@MainActivity) { s ->
             if (s != null) {
                 closeLoad()
                 Util.snackBarMensaje(window.decorView, s)
             }
-        })
+        }
     }
 
     private fun dialogFunction(tipo: Int, title: String) {
