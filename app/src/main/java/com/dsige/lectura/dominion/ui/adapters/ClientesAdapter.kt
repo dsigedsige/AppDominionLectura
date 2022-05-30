@@ -13,7 +13,8 @@ import com.dsige.lectura.dominion.ui.listeners.OnItemClickListener
 import kotlinx.android.synthetic.main.cardview_clientes.view.*
 import java.util.*
 
-class ClientesAdapter(private var listener: OnItemClickListener.ClientesListener) : RecyclerView.Adapter<ClientesAdapter.ViewHolder>() {
+class
+ClientesAdapter(private var listener: OnItemClickListener.ClientesListener) : RecyclerView.Adapter<ClientesAdapter.ViewHolder>() {
 
     private var clientes = emptyList<GrandesClientes>()
     private var clientesList: ArrayList<GrandesClientes> = ArrayList()

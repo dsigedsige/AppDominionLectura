@@ -1,9 +1,7 @@
 package com.dsige.lectura.dominion.ui.fragments
 
 import android.annotation.SuppressLint
-import android.app.Activity
 import android.content.Intent
-import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.os.StrictMode
@@ -14,16 +12,19 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.view.ContextThemeWrapper
 import androidx.appcompat.widget.PopupMenu
 import androidx.core.content.ContextCompat
+import androidx.core.content.FileProvider
 import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.DividerItemDecoration
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import androidx.viewpager.widget.ViewPager
+import com.dsige.lectura.dominion.BuildConfig
 import com.dsige.lectura.dominion.R
 import com.dsige.lectura.dominion.data.local.model.GrandesClientes
 import com.dsige.lectura.dominion.data.local.model.Marca
@@ -36,6 +37,7 @@ import com.dsige.lectura.dominion.ui.adapters.MarcAdapter
 import com.dsige.lectura.dominion.ui.adapters.MenuItemAdapter
 import com.dsige.lectura.dominion.ui.listeners.OnItemClickListener
 import com.google.android.material.button.MaterialButton
+import dagger.android.support.DaggerAppCompatActivity
 import dagger.android.support.DaggerFragment
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
 import io.reactivex.rxjava3.core.CompletableObserver
@@ -44,8 +46,9 @@ import io.reactivex.rxjava3.disposables.Disposable
 import io.reactivex.rxjava3.schedulers.Schedulers
 import kotlinx.android.synthetic.main.fragment_general_client.*
 import java.io.File
-import java.util.ArrayList
+import java.io.IOException
 import javax.inject.Inject
+
 
 private const val ARG_PARAM1 = "param1"
 
@@ -123,11 +126,9 @@ class GeneralClientFragment : DaggerFragment(), View.OnClickListener, TextWatche
 
     private lateinit var builder: AlertDialog.Builder
     private var dialog: AlertDialog? = null
-
-    private lateinit var folder: File
-    private lateinit var image: File
     private var nameImg: String = ""
     private var direction: String = ""
+    private var requestCode: Int = 0
 
     private lateinit var c: GrandesClientes
 
@@ -230,7 +231,7 @@ class GeneralClientFragment : DaggerFragment(), View.OnClickListener, TextWatche
         fabRegister.setOnClickListener(this)
         editTextMezclaExplosiva.addTextChangedListener(this)
 
-        clienteViewModel.mensajeError.observe(viewLifecycleOwner, { s ->
+        clienteViewModel.mensajeError.observe(viewLifecycleOwner) { s ->
             if (dialog != null) {
                 if (dialog!!.isShowing) {
                     dialog!!.dismiss()
@@ -240,9 +241,9 @@ class GeneralClientFragment : DaggerFragment(), View.OnClickListener, TextWatche
                 confirmLectura()
             }
             Util.toastMensaje(requireContext(), s)
-        })
+        }
 
-        clienteViewModel.mensajeSuccess.observe(viewLifecycleOwner, { s ->
+        clienteViewModel.mensajeSuccess.observe(viewLifecycleOwner) { s ->
             Util.toastMensaje(requireContext(), s)
             if (s == "Cliente Actualizado") {
                 if (dialog != null) {
@@ -252,7 +253,7 @@ class GeneralClientFragment : DaggerFragment(), View.OnClickListener, TextWatche
                 }
                 viewPager?.currentItem = 1
             }
-        })
+        }
     }
 
     companion object {
@@ -284,43 +285,59 @@ class GeneralClientFragment : DaggerFragment(), View.OnClickListener, TextWatche
         }
     }
 
-    @SuppressLint("QueryPermissionsNeeded")
     private fun createImage(tipo: Int) {
-        val takePictureIntent = Intent(MediaStore.ACTION_IMAGE_CAPTURE)
-        if (takePictureIntent.resolveActivity(requireContext().packageManager) != null) {
-            folder = Util.getFolder(requireContext())
-            nameImg = Util.getFechaForGrandesCliente(editTextCodigoEMR.text.toString())
-            image = File(folder, nameImg)
-            direction = "$folder/$nameImg"
-            val uriSavedImage = Uri.fromFile(image)
-            takePictureIntent.putExtra(MediaStore.EXTRA_OUTPUT, uriSavedImage)
+        requestCode = tipo
+        nameImg = Util.getFechaForGrandesCliente(editTextCodigoEMR.text.toString())
+        Intent(MediaStore.ACTION_IMAGE_CAPTURE).also { takePictureIntent ->
+            takePictureIntent.resolveActivity(requireContext().packageManager)?.also {
+                val photoFile: File? = try {
+                    Util.createImageFile(nameImg)
+                } catch (ex: IOException) {
+                    null
+                }
+                photoFile?.also {
+                    direction = it.absolutePath
+                    val uriSavedImage = FileProvider.getUriForFile(
+                        requireContext(), BuildConfig.APPLICATION_ID + ".fileprovider", it
+                    )
+                    takePictureIntent.putExtra(MediaStore.EXTRA_OUTPUT, uriSavedImage)
 
-            if (Build.VERSION.SDK_INT >= 24) {
-                try {
-                    val m = StrictMode::class.java.getMethod("disableDeathOnFileUriExposure")
-                    m.invoke(null)
-                } catch (e: Exception) {
-                    e.printStackTrace()
+                    if (Build.VERSION.SDK_INT >= 24) {
+                        try {
+                            val m =
+                                StrictMode::class.java.getMethod("disableDeathOnFileUriExposure")
+                            m.invoke(null)
+                        } catch (e: Exception) {
+                            e.printStackTrace()
+                        }
+                    }
+                    resultCameraLauncher.launch(takePictureIntent)
                 }
             }
-
-//            resultPhotoLauncher.launch(takePictureIntent)
-            startActivityForResult(takePictureIntent, tipo)
         }
     }
 
     private fun galery(orden: Int) {
+        requestCode = orden
         val i = Intent(Intent.ACTION_GET_CONTENT)
         i.type = "image/*"
+
         i.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, false)
-//        resultGalleryLauncher.launch(i)
-        startActivityForResult(i, orden)
+        resultGalleryLauncher.launch(i)
     }
 
-    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
-        super.onActivityResult(requestCode, resultCode, data)
-        if (resultCode == Activity.RESULT_OK) {
-            if (nameImg.isEmpty()) {
+
+    private val resultCameraLauncher =
+        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+            if (result.resultCode == DaggerAppCompatActivity.RESULT_OK) {
+                generateImage(requestCode)
+            }
+        }
+
+    private val resultGalleryLauncher =
+        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+            if (result.resultCode == DaggerAppCompatActivity.RESULT_OK) {
+                val data = result.data
                 if (data != null) {
                     clienteViewModel.generarArchivo(
                         editTextCodigoEMR.text.toString(), requireContext(), data
@@ -335,17 +352,14 @@ class GeneralClientFragment : DaggerFragment(), View.OnClickListener, TextWatche
                             }
 
                             override fun onError(e: Throwable) {
-                                Util.toastMensaje(requireContext(), "Volver a intentarlo")
+                                Util.toastMensaje(requireContext(), e.message.toString())
                             }
                         })
                 } else {
                     Util.toastMensaje(requireContext(), "Volver a seleccionar imagen")
                 }
-            } else {
-                generateImage(requestCode)
             }
         }
-    }
 
     private fun generateImage(code: Int) {
         Util.generateImageAsync(requireContext(), direction)
@@ -651,7 +665,6 @@ class GeneralClientFragment : DaggerFragment(), View.OnClickListener, TextWatche
         }
     }
 
-
     private fun load() {
         builder = AlertDialog.Builder(ContextThemeWrapper(context, R.style.AppTheme))
         @SuppressLint("InflateParams") val view =
@@ -694,23 +707,4 @@ class GeneralClientFragment : DaggerFragment(), View.OnClickListener, TextWatche
             dialog.dismiss()
         }
     }
-
-
-//    incorporando nuevos metodos para galeria y foto
-//
-//    private val resultPhotoLauncher =
-//        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
-//            if (result.resultCode == DaggerAppCompatActivity.RESULT_OK) {
-//
-//            }
-//        }
-//
-//
-//    private val resultGalleryLauncher =
-//        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
-//            if (result.resultCode == DaggerAppCompatActivity.RESULT_OK) {
-//
-//            }
-//        }
-
 }

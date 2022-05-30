@@ -3,12 +3,12 @@ package com.dsige.lectura.dominion.helper
 import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.Context
-import android.content.Context.MODE_PRIVATE
 import android.content.Intent
 import android.graphics.*
 import android.net.ConnectivityManager
 import android.net.Uri
 import android.os.Build
+import android.os.Environment
 import android.telephony.TelephonyManager
 import android.text.TextPaint
 import android.text.TextUtils
@@ -17,7 +17,6 @@ import android.view.inputmethod.InputMethodManager
 import android.widget.EditText
 import android.widget.TextView
 import android.widget.Toast
-import androidx.annotation.ColorRes
 import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import androidx.exifinterface.media.ExifInterface
@@ -36,9 +35,7 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.snackbar.Snackbar
 import io.reactivex.rxjava3.core.Completable
 import io.reactivex.rxjava3.core.Observable
-import kotlinx.android.synthetic.main.cardview_suministro.view.*
 import java.io.*
-import java.nio.channels.FileChannel
 import java.text.SimpleDateFormat
 import java.util.*
 import java.util.concurrent.TimeUnit
@@ -77,22 +74,8 @@ object Util {
         return String.format("Firm(%s)_%s_%s_%s.jpg", f, id, tipo, fechaActual)
     }
 
-    @Throws(IOException::class)
-    fun copyFile(sourceFile: File, destFile: File) {
-        if (!sourceFile.exists()) {
-            return
-        }
-        val source: FileChannel? = FileInputStream(sourceFile).channel
-        val destination: FileChannel = FileOutputStream(destFile).channel
-        if (source != null) {
-            destination.transferFrom(source, 0, source.size())
-        }
-        source?.close()
-        destination.close()
-    }
-
-    fun getFolder(context: Context): File {
-        val folder = File(context.getExternalFilesDir(null)!!.absolutePath)
+    fun getFolder(): File {
+        val folder = File(Environment.getExternalStorageDirectory(), "Dominion")
         if (!folder.exists()) {
             val success = folder.mkdirs()
             if (!success) {
@@ -132,9 +115,6 @@ object Util {
         return deviceUniqueIdentifier
     }
 
-    fun getNotificacionValid(context: Context): String? {
-        return context.getSharedPreferences("TOKEN", MODE_PRIVATE).getString("update", "")
-    }
 
     fun snackBarMensaje(view: View, mensaje: String) {
         val mSnackbar = Snackbar.make(view, mensaje, Snackbar.LENGTH_SHORT)
@@ -167,11 +147,11 @@ object Util {
     fun showKeyboard(edit: EditText, context: Context) {
         edit.requestFocus()
         val imm = context.getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
-        imm.toggleSoftInput(InputMethodManager.SHOW_FORCED, InputMethodManager.HIDE_IMPLICIT_ONLY)
+        imm.showSoftInput(edit, 0)
     }
 
     fun deletePhoto(photo: String, context: Context) {
-        val f = File(getFolder(context), photo)
+        val f = File(getFolder(), photo)
         if (f.exists()) {
             val uriSavedImage = FileProvider.getUriForFile(
                 context, BuildConfig.APPLICATION_ID + ".fileprovider", f
@@ -181,7 +161,7 @@ object Util {
         }
     }
 
-    fun setMultiTextColor(textView: List<TextView>, context: Context,color: Int) {
+    fun setMultiTextColor(textView: List<TextView>, context: Context, color: Int) {
         textView.map {
             it.apply {
                 setTextColor(ContextCompat.getColor(context, color))
@@ -202,7 +182,7 @@ object Util {
                 }
 
                 val file = getFechaForGrandesCliente(titleImg)
-                val f = File(getFolder(context), file)
+                val f = File(getFolder(), file)
                 val input =
                     context.contentResolver.openInputStream(uri) as FileInputStream
                 val out = FileOutputStream(f)
@@ -226,21 +206,21 @@ object Util {
         latitud: String, longitud: String, receive: Int, tipo: Int
     ): Observable<Photo> {
         return Observable.create {
-            val f = File(getFolder(context), "$nameImg.jpg")
+            val f = File(getFolder(), "$nameImg.jpg")
 //            if (f.exists()) {
-                val coordenadas = "Latitud : $latitud  Longitud: $longitud"
-                compressImage(context, f.absolutePath, fechaAsignacion, direccion, coordenadas)
-                val photo = Photo()
-                photo.iD_Suministro = receive
-                photo.rutaFoto = "$nameImg.jpg"
-                photo.fecha_Sincronizacion_Android = getFechaActual()
-                photo.tipo = tipo
-                photo.estado = 1
-                photo.latitud = latitud
-                photo.longitud = longitud
-                photo.fecha = getFecha()
-                it.onNext(photo)
-                it.onComplete()
+            val coordenadas = "Latitud : $latitud  Longitud: $longitud"
+            compressImage(context, f.absolutePath, fechaAsignacion, direccion, coordenadas)
+            val photo = Photo()
+            photo.iD_Suministro = receive
+            photo.rutaFoto = "$nameImg.jpg"
+            photo.fecha_Sincronizacion_Android = getFechaActual()
+            photo.tipo = tipo
+            photo.estado = 1
+            photo.latitud = latitud
+            photo.longitud = longitud
+            photo.fecha = getFecha()
+            it.onNext(photo)
+            it.onComplete()
 //                return@create
 //            }
 //            it.onError(Throwable("No se encontro la foto fisica favor de volver a tomar foto"))
@@ -344,8 +324,8 @@ object Util {
         }
     }
 
-    fun createImageFile(name: String, context: Context): File {
-        return File(getFolder(context), "$name.jpg").apply {
+    fun createImageFile(name: String): File {
+        return File(getFolder(), "$name.jpg").apply {
             absolutePath
         }
     }
