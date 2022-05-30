@@ -1,5 +1,6 @@
 package com.dsige.lectura.dominion.ui.adapters
 
+import android.annotation.SuppressLint
 import androidx.recyclerview.widget.RecyclerView
 import android.view.LayoutInflater
 import android.view.View
@@ -16,6 +17,7 @@ class RecuperaPhotoAdapter(private var listener: OnItemClickListener.PhotoListen
 
     private var photos = emptyList<Photo>()
 
+    @SuppressLint("NotifyDataSetChanged")
     fun addItems(list: List<Photo>) {
         photos = list
         notifyDataSetChanged()
@@ -37,7 +39,7 @@ class RecuperaPhotoAdapter(private var listener: OnItemClickListener.PhotoListen
 
     inner class ViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
         internal fun bind(photo: Photo, listener: OnItemClickListener.PhotoListener) = with(itemView) {
-            val f = File(Util.getFolder(itemView.context), photo.rutaFoto)
+            val f = File(Util.getFolder(), photo.rutaFoto)
             if (f.exists()) {
                 imgPhoto.setImageResource(R.drawable.ic_ok)
             } else {
@@ -45,7 +47,7 @@ class RecuperaPhotoAdapter(private var listener: OnItemClickListener.PhotoListen
             }
             textView1.text = photo.iD_Suministro.toString()
             textView2.text = photo.rutaFoto
-            itemView.setOnClickListener { v -> listener.onItemClick(photo, v, adapterPosition) }
+            itemView.setOnClickListener { v -> listener.onItemClick(photo, v, bindingAdapterPosition) }
         }
     }
 }

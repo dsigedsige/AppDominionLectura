@@ -346,7 +346,7 @@ class PhotoActivity : DaggerAppCompatActivity(), View.OnClickListener {
         Intent(MediaStore.ACTION_IMAGE_CAPTURE).also { takePictureIntent ->
             takePictureIntent.resolveActivity(this.packageManager)?.also {
                 val photoFile: File? = try {
-                    Util.createImageFile(nameImg, this)
+                    Util.createImageFile(nameImg)
                 } catch (ex: IOException) {
                     null
                 }
@@ -399,7 +399,7 @@ class PhotoActivity : DaggerAppCompatActivity(), View.OnClickListener {
                     return
                 }
                 if (online == 1) {
-                    suministroViewModel.sendFiles(receive, this)
+                    suministroViewModel.sendFiles(receive)
                 } else {
                     suministroViewModel.updateRegistro(receive, tipo, 1)
                 }
@@ -410,7 +410,7 @@ class PhotoActivity : DaggerAppCompatActivity(), View.OnClickListener {
                     return
                 }
                 if (online == 1) {
-                    suministroViewModel.verificateCorte(suministro, receive, this)
+                    suministroViewModel.verificateCorte(suministro, receive)
                 } else {
                     suministroViewModel.updateRegistro(receive, tipo, 1)
                 }

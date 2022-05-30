@@ -262,7 +262,7 @@ internal constructor(private val roomRepository: AppRepository, private val retr
         return true
     }
 
-    fun updateCliente(c: GrandesClientes, mensaje: String, context: Context) {
+    fun updateCliente(c: GrandesClientes, mensaje: String) {
         roomRepository.updateClientes(c)
             .subscribeOn(Schedulers.io())
             .observeOn(AndroidSchedulers.mainThread())
@@ -274,7 +274,7 @@ internal constructor(private val roomRepository: AppRepository, private val retr
 
                 override fun onComplete() {
                     if (mensaje == "Cliente Actualizado") {
-                        sendFileCliente(c.clienteId, mensaje, context)
+                        sendFileCliente(c.clienteId, mensaje)
                     } else {
                         mensajeSuccess.value = mensaje
                     }
@@ -282,13 +282,13 @@ internal constructor(private val roomRepository: AppRepository, private val retr
             })
     }
 
-    private fun sendFileCliente(clienteId: Int, mensaje: String, context: Context) {
+    private fun sendFileCliente(clienteId: Int, mensaje: String) {
         val files = roomRepository.getClienteFiles(clienteId)
         files.flatMap { obs ->
             Observable.fromIterable(obs).flatMap { a ->
                 val b = MultipartBody.Builder()
                 if (a.isNotEmpty()) {
-                    val file = File(Util.getFolder(context), a)
+                    val file = File(Util.getFolder(), a)
                     if (file.exists()) {
                         b.addFormDataPart(
                             "files", file.name,
@@ -301,9 +301,10 @@ internal constructor(private val roomRepository: AppRepository, private val retr
                 b.setType(MultipartBody.FORM)
                 val body = b.build()
                 Observable.zip(
-                    Observable.just(a), roomRepository.sendPhotos(body), { _, mensaje ->
-                        mensaje
-                    })
+                    Observable.just(a), roomRepository.sendPhotos(body)
+                ) { _, mensaje ->
+                    mensaje
+                }
             }
         }.subscribeOn(Schedulers.computation())
             .observeOn(AndroidSchedulers.mainThread())
@@ -337,9 +338,9 @@ internal constructor(private val roomRepository: AppRepository, private val retr
             val json = Gson().toJson(c)
 //            Log.i("TAG", json)
             val body = RequestBody.create(MediaType.parse("application/json; charset=utf-8"), json)
-            Observable.zip(Observable.just(c), roomRepository.sendCliente(body), { _, mensaje ->
+            Observable.zip(Observable.just(c), roomRepository.sendCliente(body)) { _, mensaje ->
                 mensaje
-            })
+            }
         }.subscribeOn(Schedulers.computation())
             .observeOn(AndroidSchedulers.mainThread())
             .subscribe(object : Observer<Mensaje> {

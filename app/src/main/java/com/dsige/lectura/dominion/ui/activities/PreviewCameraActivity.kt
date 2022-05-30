@@ -34,7 +34,7 @@ class PreviewCameraActivity : AppCompatActivity(), View.OnClickListener {
         textTile.text = nameImg
         Looper.myLooper()?.let {
             Handler(it).postDelayed({
-                val f = File(Util.getFolder(this), nameImg)
+                val f = File(Util.getFolder(), nameImg)
                 Picasso.get()
                     .load(f)
                     .into(imageView, object : Callback {

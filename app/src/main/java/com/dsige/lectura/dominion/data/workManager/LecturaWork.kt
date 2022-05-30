@@ -45,7 +45,7 @@ internal constructor(
             Observable.fromIterable(observable).flatMap { a ->
                 val b = MultipartBody.Builder()
                 b.setType(MultipartBody.FORM)
-                val file = File(Util.getFolder(context), a.rutaFoto)
+                val file = File(Util.getFolder(), a.rutaFoto)
                 if (file.exists()) {
                     b.addFormDataPart(
                         "files", file.name,

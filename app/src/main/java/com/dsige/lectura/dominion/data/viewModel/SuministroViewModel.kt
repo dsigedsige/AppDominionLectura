@@ -281,7 +281,7 @@ internal constructor(private val roomRepository: AppRepository, private val retr
 //    }
 
 
-    fun verificateCorte(s: String, id: Int, context: Context) {
+    fun verificateCorte(s: String, id: Int) {
         roomRepository.getVerificateCorte(s)
             .subscribeOn(Schedulers.io())
             .observeOn(AndroidSchedulers.mainThread())
@@ -294,7 +294,7 @@ internal constructor(private val roomRepository: AppRepository, private val retr
                 override fun onComplete() {}
                 override fun onNext(t: Mensaje) {
                     if (t.codigo == 0) {
-                        sendFiles(id, context)
+                        sendFiles(id)
                     } else {
                         mensajeError.value = t.mensaje
                     }
@@ -302,13 +302,13 @@ internal constructor(private val roomRepository: AppRepository, private val retr
             })
     }
 
-    fun sendFiles(id: Int, context: Context) {
+    fun sendFiles(id: Int) {
         val files = roomRepository.getPhotoTaskFile(id)
         files.flatMap { observable ->
             Observable.fromIterable(observable).flatMap { a ->
                 val b = MultipartBody.Builder()
                 b.setType(MultipartBody.FORM)
-                val file = File(Util.getFolder(context), a.rutaFoto)
+                val file = File(Util.getFolder(), a.rutaFoto)
                 if (file.exists()) {
                     b.addFormDataPart(
                         "files", file.name,
