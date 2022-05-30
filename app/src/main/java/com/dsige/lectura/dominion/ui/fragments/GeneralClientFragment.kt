@@ -75,7 +75,7 @@ class GeneralClientFragment : DaggerFragment(), View.OnClickListener, TextWatche
             R.id.editTextExisteMedidor -> dialogSpinner("Existe Medidor ?", 5)
             R.id.buttonEMR -> {
                 c.fechaRegistroInicio = Util.getFechaActual()
-                clienteViewModel.updateCliente(c, "Registro Inicio Guardado", requireContext())
+                clienteViewModel.updateCliente(c, "Registro Inicio Guardado")
             }
             R.id.fabCameraCliente -> dialogMenuPhotoGalery(v, 1, 1, 1)
             R.id.fabCameraMezclaExplosiva -> dialogMenuPhotoGalery(v, 2, 0, 11)
@@ -104,8 +104,7 @@ class GeneralClientFragment : DaggerFragment(), View.OnClickListener, TextWatche
                             c.comentario = editTextComentario.text.toString()
                             clienteViewModel.updateCliente(
                                 c,
-                                "Cliente Actualizado",
-                                requireContext()
+                                "Cliente Actualizado"
                             )
                             load()
                         }
@@ -382,90 +381,84 @@ class GeneralClientFragment : DaggerFragment(), View.OnClickListener, TextWatche
             1 -> {
                 c.fotoConstanciaPermiteAcceso = nameImg
                 clienteViewModel.updateCliente(
-                    c, "Foto de cliente permite acceso guardado", requireContext()
+                    c, "Foto de cliente permite acceso guardado"
                 )
             }
             2 -> {
                 c.fotovManoPresionEntrada = nameImg
-                clienteViewModel.updateCliente(c, "Foto presión entrada guardada", requireContext())
+                clienteViewModel.updateCliente(c, "Foto presión entrada guardada")
             }
             3 -> {
                 c.fotovVolumenSCorreMedidor = nameImg
                 clienteViewModel.updateCliente(
                     c,
-                    "Foto sin corregir medidor guardada.",
-                    requireContext()
+                    "Foto sin corregir medidor guardada."
                 )
             }
             4 -> {
                 c.fotovVolumenSCorreUC = nameImg
                 clienteViewModel.updateCliente(
-                    c, "Foto sin corregir unidad correctora guardada", requireContext()
+                    c, "Foto sin corregir unidad correctora guardada"
                 )
             }
             5 -> {
                 c.fotovVolumenRegUC = nameImg
                 clienteViewModel.updateCliente(
-                    c, "Foto registrador de la unidad correctora guardada", requireContext()
+                    c, "Foto registrador de la unidad correctora guardada"
                 )
             }
             6 -> {
                 c.fotovPresionMedicionUC = nameImg
                 clienteViewModel.updateCliente(
                     c,
-                    "Foto presion de medición UC guardada",
-                    requireContext()
+                    "Foto presion de medición UC guardada"
                 )
             }
             7 -> {
                 c.fotovTemperaturaMedicionUC = nameImg
                 clienteViewModel.updateCliente(
-                    c, "Foto temperatura medicion UC guardada", requireContext()
+                    c, "Foto temperatura medicion UC guardada"
                 )
             }
             8 -> {
                 c.fotoTiempoVidaBateria = nameImg
                 clienteViewModel.updateCliente(
                     c,
-                    "Foto tiempo de bateria guardada",
-                    requireContext()
+                    "Foto tiempo de bateria guardada"
                 )
             }
             9 -> {
                 c.fotoPanomarica = nameImg
-                clienteViewModel.updateCliente(c, "Foto panoramica Actualizado", requireContext())
+                clienteViewModel.updateCliente(c, "Foto panoramica Actualizado")
             }
             10 -> {
                 c.foroSitieneGabinete = nameImg
-                clienteViewModel.updateCliente(c, "Foto Gabinete guardada", requireContext())
+                clienteViewModel.updateCliente(c, "Foto Gabinete guardada")
             }
             11 -> {
                 c.fotoPorMezclaExplosiva = nameImg
                 clienteViewModel.updateCliente(
                     c,
-                    "Foto Por Mezcla Explosiva guardada",
-                    requireContext()
+                    "Foto Por Mezcla Explosiva guardada"
                 )
             }
             12 -> {
                 c.fotoBateriaDescargada = nameImg
                 clienteViewModel.updateCliente(
                     c,
-                    "Foto Bateria Descargada guardada",
-                    requireContext()
+                    "Foto Bateria Descargada guardada"
                 )
             }
             13 -> {
                 c.fotoDisplayMalogrado = nameImg
                 clienteViewModel.updateCliente(
                     c,
-                    "Foto Display Malogrado guardada",
-                    requireContext()
+                    "Foto Display Malogrado guardada"
                 )
             }
             14 -> {
                 c.fotoTomaLectura = nameImg
-                clienteViewModel.updateCliente(c, "Foto Toma Lectura guardada", requireContext())
+                clienteViewModel.updateCliente(c, "Foto Toma Lectura guardada")
             }
         }
     }
@@ -695,7 +688,7 @@ class GeneralClientFragment : DaggerFragment(), View.OnClickListener, TextWatche
                 c.confirmarVolumenSCorreUC = editTextLecturaConfirm.text.toString()
 
                 if (clienteViewModel.validateCliente(c, 4, 0)) {
-                    clienteViewModel.updateCliente(c, "Validando Relectura", requireContext())
+                    clienteViewModel.updateCliente(c, "Validando Relectura")
                 }
                 dialog.dismiss()
             } else {
