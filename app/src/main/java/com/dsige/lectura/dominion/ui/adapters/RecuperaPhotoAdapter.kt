@@ -39,7 +39,7 @@ class RecuperaPhotoAdapter(private var listener: OnItemClickListener.PhotoListen
 
     inner class ViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
         internal fun bind(photo: Photo, listener: OnItemClickListener.PhotoListener) = with(itemView) {
-            val f = File(Util.getFolder(), photo.rutaFoto)
+            val f = File(Util.getFolder(itemView.context), photo.rutaFoto)
             if (f.exists()) {
                 imgPhoto.setImageResource(R.drawable.ic_ok)
             } else {

@@ -641,7 +641,7 @@ class AppRepoImp(private val apiService: ApiService, private val dataBase: AppDa
             val list = ArrayList<Photo>()
             val files = dataBase.photoDao().getPhotosTask()
             files.forEach { p ->
-                val file = File(Util.getFolder(), p.rutaFoto)
+                val file = File(Util.getFolder(context), p.rutaFoto)
                 if (file.exists()) {
                     list.add(p)
                 }
@@ -727,7 +727,7 @@ class AppRepoImp(private val apiService: ApiService, private val dataBase: AppDa
             }
 
             files.forEach { p ->
-                val file = File(Util.getFolder(), p.rutaFoto)
+                val file = File(Util.getFolder(context), p.rutaFoto)
                 if (file.exists()) {
                     filePaths.add(file.absolutePath)
                 }
@@ -741,7 +741,7 @@ class AppRepoImp(private val apiService: ApiService, private val dataBase: AppDa
     override fun getAllBackupPhotos(context: Context): Observable<ArrayList<String>> {
         return Observable.create {
             val filePaths: ArrayList<String> = ArrayList()
-            val directory = Util.getFolder()
+            val directory = Util.getFolder(context)
             val files = directory.listFiles()
             if (files == null){
                 it.onError(Throwable("No hay fotos registrados"))

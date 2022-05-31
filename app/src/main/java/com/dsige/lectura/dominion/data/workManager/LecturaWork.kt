@@ -45,7 +45,7 @@ internal constructor(
             Observable.fromIterable(observable).flatMap { a ->
                 val b = MultipartBody.Builder()
                 b.setType(MultipartBody.FORM)
-                val file = File(Util.getFolder(), a.rutaFoto)
+                val file = File(Util.getFolder(context), a.rutaFoto)
                 if (file.exists()) {
                     b.addFormDataPart(
                         "files", file.name,
@@ -56,10 +56,10 @@ internal constructor(
                 }
                 val body = b.build()
                 Observable.zip(
-                    Observable.just(a), roomRepository.sendPhotos(body),
-                    { _, t ->
-                        t
-                    })
+                    Observable.just(a), roomRepository.sendPhotos(body)
+                ) { _, t ->
+                    t
+                }
 
             }
         }.subscribeOn(Schedulers.io())
@@ -83,7 +83,8 @@ internal constructor(
                     RequestBody.create(MediaType.parse("application/json; charset=utf-8"), json)
                 Observable.zip(
                     Observable.just(a),
-                    roomRepository.sendRegistro(body), { _, m -> m })
+                    roomRepository.sendRegistro(body)
+                ) { _, m -> m }
             }
         }.subscribeOn(Schedulers.io())
             .observeOn(AndroidSchedulers.mainThread())

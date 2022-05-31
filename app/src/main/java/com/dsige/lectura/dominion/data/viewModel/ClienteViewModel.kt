@@ -262,7 +262,7 @@ internal constructor(private val roomRepository: AppRepository, private val retr
         return true
     }
 
-    fun updateCliente(c: GrandesClientes, mensaje: String) {
+    fun updateCliente(c: GrandesClientes, mensaje: String,context:Context) {
         roomRepository.updateClientes(c)
             .subscribeOn(Schedulers.io())
             .observeOn(AndroidSchedulers.mainThread())
@@ -274,7 +274,7 @@ internal constructor(private val roomRepository: AppRepository, private val retr
 
                 override fun onComplete() {
                     if (mensaje == "Cliente Actualizado") {
-                        sendFileCliente(c.clienteId, mensaje)
+                        sendFileCliente(c.clienteId, mensaje,context)
                     } else {
                         mensajeSuccess.value = mensaje
                     }
@@ -282,13 +282,13 @@ internal constructor(private val roomRepository: AppRepository, private val retr
             })
     }
 
-    private fun sendFileCliente(clienteId: Int, mensaje: String) {
+    private fun sendFileCliente(clienteId: Int, mensaje: String,context:Context) {
         val files = roomRepository.getClienteFiles(clienteId)
         files.flatMap { obs ->
             Observable.fromIterable(obs).flatMap { a ->
                 val b = MultipartBody.Builder()
                 if (a.isNotEmpty()) {
-                    val file = File(Util.getFolder(), a)
+                    val file = File(Util.getFolder(context), a)
                     if (file.exists()) {
                         b.addFormDataPart(
                             "files", file.name,

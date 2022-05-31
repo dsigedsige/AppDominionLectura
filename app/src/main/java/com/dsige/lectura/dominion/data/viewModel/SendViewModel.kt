@@ -89,7 +89,7 @@ internal constructor(private val roomRepository: AppRepository, private val retr
             Observable.fromIterable(observable).flatMap { a ->
                 val b = MultipartBody.Builder()
                 b.setType(MultipartBody.FORM)
-                val file = File(Util.getFolder(), a.rutaFoto)
+                val file = File(Util.getFolder(context), a.rutaFoto)
                 if (file.exists()) {
                     b.addFormDataPart(
                         "files", file.name,

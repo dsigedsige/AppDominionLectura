@@ -8,7 +8,6 @@ import android.graphics.*
 import android.net.ConnectivityManager
 import android.net.Uri
 import android.os.Build
-import android.os.Environment
 import android.telephony.TelephonyManager
 import android.text.TextPaint
 import android.text.TextUtils
@@ -74,8 +73,19 @@ object Util {
         return String.format("Firm(%s)_%s_%s_%s.jpg", f, id, tipo, fechaActual)
     }
 
-    fun getFolder(): File {
-        val folder = File(Environment.getExternalStorageDirectory(), "Dominion")
+//    fun getFolder(): File {
+//        val folder = File(Environment.getExternalStorageDirectory(), "Dominion")
+//        if (!folder.exists()) {
+//            val success = folder.mkdirs()
+//            if (!success) {
+//                folder.mkdir()
+//            }
+//        }
+//        return folder
+//    }
+
+    fun getFolder(context: Context): File {
+        val folder = File(context.getExternalFilesDir(null)!!.absolutePath)
         if (!folder.exists()) {
             val success = folder.mkdirs()
             if (!success) {
@@ -151,7 +161,7 @@ object Util {
     }
 
     fun deletePhoto(photo: String, context: Context) {
-        val f = File(getFolder(), photo)
+        val f = File(getFolder(context), photo)
         if (f.exists()) {
             val uriSavedImage = FileProvider.getUriForFile(
                 context, BuildConfig.APPLICATION_ID + ".fileprovider", f
@@ -182,7 +192,7 @@ object Util {
                 }
 
                 val file = getFechaForGrandesCliente(titleImg)
-                val f = File(getFolder(), file)
+                val f = File(getFolder(context), file)
                 val input =
                     context.contentResolver.openInputStream(uri) as FileInputStream
                 val out = FileOutputStream(f)
@@ -206,7 +216,7 @@ object Util {
         latitud: String, longitud: String, receive: Int, tipo: Int
     ): Observable<Photo> {
         return Observable.create {
-            val f = File(getFolder(), "$nameImg.jpg")
+            val f = File(getFolder(context), "$nameImg.jpg")
 //            if (f.exists()) {
             val coordenadas = "Latitud : $latitud  Longitud: $longitud"
             compressImage(context, f.absolutePath, fechaAsignacion, direccion, coordenadas)
@@ -324,8 +334,8 @@ object Util {
         }
     }
 
-    fun createImageFile(name: String): File {
-        return File(getFolder(), "$name.jpg").apply {
+    fun createImageFile(name: String,context:Context): File {
+        return File(getFolder(context), "$name.jpg").apply {
             absolutePath
         }
     }

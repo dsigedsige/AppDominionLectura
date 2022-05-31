@@ -269,7 +269,7 @@ class ReconexionFirmActivity : DaggerAppCompatActivity(), View.OnClickListener {
             .setMessage("Estas seguro de enviar ?")
             .setPositiveButton("SI") { dialog, _ ->
                 load()
-                suministroViewModel.sendFiles(receive)
+                suministroViewModel.sendFiles(receive,this)
                 dialog.dismiss()
             }
             .setNegativeButton("GUARDAR") { dialog, _ ->

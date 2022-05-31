@@ -1,6 +1,7 @@
 package com.dsige.lectura.dominion.ui.fragments
 
 import android.annotation.SuppressLint
+import android.content.Context
 import android.content.Intent
 import android.os.Build
 import android.os.Bundle
@@ -49,7 +50,6 @@ import java.io.File
 import java.io.IOException
 import javax.inject.Inject
 
-
 private const val ARG_PARAM1 = "param1"
 
 class GeneralClientFragment : DaggerFragment(), View.OnClickListener, TextWatcher {
@@ -75,7 +75,7 @@ class GeneralClientFragment : DaggerFragment(), View.OnClickListener, TextWatche
             R.id.editTextExisteMedidor -> dialogSpinner("Existe Medidor ?", 5)
             R.id.buttonEMR -> {
                 c.fechaRegistroInicio = Util.getFechaActual()
-                clienteViewModel.updateCliente(c, "Registro Inicio Guardado")
+                clienteViewModel.updateCliente(c, "Registro Inicio Guardado", requireContext())
             }
             R.id.fabCameraCliente -> dialogMenuPhotoGalery(v, 1, 1, 1)
             R.id.fabCameraMezclaExplosiva -> dialogMenuPhotoGalery(v, 2, 0, 11)
@@ -104,7 +104,7 @@ class GeneralClientFragment : DaggerFragment(), View.OnClickListener, TextWatche
                             c.comentario = editTextComentario.text.toString()
                             clienteViewModel.updateCliente(
                                 c,
-                                "Cliente Actualizado"
+                                "Cliente Actualizado", requireContext()
                             )
                             load()
                         }
@@ -290,7 +290,7 @@ class GeneralClientFragment : DaggerFragment(), View.OnClickListener, TextWatche
         Intent(MediaStore.ACTION_IMAGE_CAPTURE).also { takePictureIntent ->
             takePictureIntent.resolveActivity(requireContext().packageManager)?.also {
                 val photoFile: File? = try {
-                    Util.createImageFile(nameImg)
+                    Util.createImageFile(nameImg, requireContext())
                 } catch (ex: IOException) {
                     null
                 }
@@ -347,7 +347,7 @@ class GeneralClientFragment : DaggerFragment(), View.OnClickListener, TextWatche
                             override fun onSubscribe(d: Disposable) {}
                             override fun onComplete() {}
                             override fun onNext(t: String) {
-                                updatePhotoGalery(requestCode, t)
+                                updatePhotoGalery(requestCode, t, requireContext())
                             }
 
                             override fun onError(e: Throwable) {
@@ -367,7 +367,7 @@ class GeneralClientFragment : DaggerFragment(), View.OnClickListener, TextWatche
             .subscribe(object : CompletableObserver {
                 override fun onSubscribe(d: Disposable) {}
                 override fun onComplete() {
-                    updatePhotoGalery(code, nameImg)
+                    updatePhotoGalery(code, nameImg, requireContext())
                 }
 
                 override fun onError(e: Throwable) {
@@ -376,89 +376,93 @@ class GeneralClientFragment : DaggerFragment(), View.OnClickListener, TextWatche
             })
     }
 
-    private fun updatePhotoGalery(code: Int, nameImg: String) {
+    private fun updatePhotoGalery(code: Int, nameImg: String, context: Context) {
         when (code) {
             1 -> {
                 c.fotoConstanciaPermiteAcceso = nameImg
                 clienteViewModel.updateCliente(
-                    c, "Foto de cliente permite acceso guardado"
+                    c, "Foto de cliente permite acceso guardado", context
                 )
             }
             2 -> {
                 c.fotovManoPresionEntrada = nameImg
-                clienteViewModel.updateCliente(c, "Foto presión entrada guardada")
+                clienteViewModel.updateCliente(c, "Foto presión entrada guardada", context)
             }
             3 -> {
                 c.fotovVolumenSCorreMedidor = nameImg
                 clienteViewModel.updateCliente(
                     c,
-                    "Foto sin corregir medidor guardada."
+                    "Foto sin corregir medidor guardada.",
+                    context
                 )
             }
             4 -> {
                 c.fotovVolumenSCorreUC = nameImg
                 clienteViewModel.updateCliente(
-                    c, "Foto sin corregir unidad correctora guardada"
+                    c, "Foto sin corregir unidad correctora guardada", context
                 )
             }
             5 -> {
                 c.fotovVolumenRegUC = nameImg
                 clienteViewModel.updateCliente(
-                    c, "Foto registrador de la unidad correctora guardada"
+                    c, "Foto registrador de la unidad correctora guardada",
+                    context
                 )
             }
             6 -> {
                 c.fotovPresionMedicionUC = nameImg
                 clienteViewModel.updateCliente(
                     c,
-                    "Foto presion de medición UC guardada"
+                    "Foto presión de medición UC guardada",
+                    context
                 )
             }
             7 -> {
                 c.fotovTemperaturaMedicionUC = nameImg
                 clienteViewModel.updateCliente(
-                    c, "Foto temperatura medicion UC guardada"
+                    c, "Foto temperatura medicion UC guardada",
+                    context
                 )
             }
             8 -> {
                 c.fotoTiempoVidaBateria = nameImg
                 clienteViewModel.updateCliente(
                     c,
-                    "Foto tiempo de bateria guardada"
+                    "Foto tiempo de bateria guardada", context
                 )
             }
             9 -> {
                 c.fotoPanomarica = nameImg
-                clienteViewModel.updateCliente(c, "Foto panoramica Actualizado")
+                clienteViewModel.updateCliente(c, "Foto panoramica Actualizado", context)
             }
             10 -> {
                 c.foroSitieneGabinete = nameImg
-                clienteViewModel.updateCliente(c, "Foto Gabinete guardada")
+                clienteViewModel.updateCliente(c, "Foto Gabinete guardada", context)
             }
             11 -> {
                 c.fotoPorMezclaExplosiva = nameImg
                 clienteViewModel.updateCliente(
                     c,
-                    "Foto Por Mezcla Explosiva guardada"
+                    "Foto Por Mezcla Explosiva guardada", context
                 )
             }
             12 -> {
                 c.fotoBateriaDescargada = nameImg
                 clienteViewModel.updateCliente(
                     c,
-                    "Foto Bateria Descargada guardada"
+                    "Foto Bateria Descargada guardada", context
                 )
             }
             13 -> {
                 c.fotoDisplayMalogrado = nameImg
                 clienteViewModel.updateCliente(
                     c,
-                    "Foto Display Malogrado guardada"
+                    "Foto Display Malogrado guardada", context
                 )
             }
             14 -> {
                 c.fotoTomaLectura = nameImg
-                clienteViewModel.updateCliente(c, "Foto Toma Lectura guardada")
+                clienteViewModel.updateCliente(c, "Foto Toma Lectura guardada", context)
             }
         }
     }
@@ -522,6 +526,7 @@ class GeneralClientFragment : DaggerFragment(), View.OnClickListener, TextWatche
                         }
                     }
                     dialog.dismiss()
+
                 }
             })
             recyclerView.itemAnimator = DefaultItemAnimator()
@@ -688,7 +693,7 @@ class GeneralClientFragment : DaggerFragment(), View.OnClickListener, TextWatche
                 c.confirmarVolumenSCorreUC = editTextLecturaConfirm.text.toString()
 
                 if (clienteViewModel.validateCliente(c, 4, 0)) {
-                    clienteViewModel.updateCliente(c, "Validando Relectura")
+                    clienteViewModel.updateCliente(c, "Validando Relectura", requireContext())
                 }
                 dialog.dismiss()
             } else {
