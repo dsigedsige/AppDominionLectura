@@ -98,7 +98,6 @@ class GeneralClientFragment : DaggerFragment(), View.OnClickListener, TextWatche
                             .toString() != "0.0"
                     ) {
                         if (clienteViewModel.validateCliente(c, 15, 0)) {
-                            c.estado = 7
                             c.latitud = gps.getLatitude().toString()
                             c.longitud = gps.getLongitude().toString()
                             c.comentario = editTextComentario.text.toString()
@@ -367,7 +366,7 @@ class GeneralClientFragment : DaggerFragment(), View.OnClickListener, TextWatche
             .subscribe(object : CompletableObserver {
                 override fun onSubscribe(d: Disposable) {}
                 override fun onComplete() {
-                    updatePhotoGalery(code, nameImg, requireContext())
+                    updatePhotoGalery(code, "$nameImg.jpg", requireContext())
                 }
 
                 override fun onError(e: Throwable) {

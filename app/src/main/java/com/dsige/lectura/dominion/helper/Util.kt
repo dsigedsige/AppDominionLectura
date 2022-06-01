@@ -192,7 +192,7 @@ object Util {
                 }
 
                 val file = getFechaForGrandesCliente(titleImg)
-                val f = File(getFolder(context), file)
+                val f = File(getFolder(context), "$file.jpg")
                 val input =
                     context.contentResolver.openInputStream(uri) as FileInputStream
                 val out = FileOutputStream(f)
@@ -204,7 +204,7 @@ object Util {
 
                 compressImage(context, f.absolutePath, "", "", "")
 
-                it.onNext(file)
+                it.onNext("$file.jpg")
                 it.onComplete()
                 return@create
             }
@@ -317,7 +317,7 @@ object Util {
     fun getFechaForGrandesCliente(code: String): String {
         val date = Date()
         @SuppressLint("SimpleDateFormat") val format = SimpleDateFormat("ddMMyyyy_HHmmssSSSS")
-        return String.format("%s_%s.jpg", code, format.format(date))
+        return String.format("%s_%s", code, format.format(date))
     }
 
 

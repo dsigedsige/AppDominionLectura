@@ -361,7 +361,7 @@ internal constructor(private val roomRepository: AppRepository, private val retr
                 }
 
                 override fun onComplete() {
-                    mensajeSuccess.postValue(mensaje)
+                    closeClienteById(clienteId,mensaje)
                 }
             })
     }
@@ -410,6 +410,19 @@ internal constructor(private val roomRepository: AppRepository, private val retr
                 override fun onError(e: Throwable) {}
                 override fun onComplete() {
                     mensajeSuccess.postValue(t.mensaje)
+                }
+            })
+    }
+
+    private fun closeClienteById(id: Int, m:String) {
+        roomRepository.closeFileClienteById(id)
+            .subscribeOn(Schedulers.io())
+            .observeOn(AndroidSchedulers.mainThread())
+            .subscribe(object : CompletableObserver {
+                override fun onSubscribe(d: Disposable) {}
+                override fun onError(e: Throwable) {}
+                override fun onComplete() {
+                    mensajeSuccess.postValue(m)
                 }
             })
     }
