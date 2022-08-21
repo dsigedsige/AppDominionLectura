@@ -116,6 +116,8 @@ class FormLecturaActivity : DaggerAppCompatActivity(), View.OnClickListener {
     private var suministroNumero = ""
     private var tipo: Int = 0
     private var lecturaManual: Int = 0
+    private var namePhoto: String = ""
+    private var lecturaId: String = ""
 
     private lateinit var r: Registro
 
@@ -579,6 +581,8 @@ class FormLecturaActivity : DaggerAppCompatActivity(), View.OnClickListener {
         latitud = it.latitud
         longitud = it.longitud
         suministroNumero = it.suministro_Numero
+        namePhoto = it.namePhoto
+        lecturaId = it.lecturaId
 
         suministroViewModel.getRegistroBySuministroTask(it.iD_Suministro)
             .subscribeOn(Schedulers.io())
@@ -788,6 +792,8 @@ class FormLecturaActivity : DaggerAppCompatActivity(), View.OnClickListener {
         intent.putExtra("ubicacionId", ubicacionId)
         intent.putExtra("latitud", latitud)
         intent.putExtra("longitud", longitud)
+        intent.putExtra("lecturaId", lecturaId)
+        intent.putExtra("namePhoto", namePhoto)
         startActivity(intent)
         finish()
     }

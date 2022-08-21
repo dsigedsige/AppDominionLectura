@@ -141,6 +141,8 @@ class PhotoActivity : DaggerAppCompatActivity(), View.OnClickListener {
     private var ubicacionId: Int = 0
     private var latitud: String = ""
     private var longitud: String = ""
+    private var lecturaId: String = ""
+    private var namePhoto: String = ""
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
@@ -166,6 +168,8 @@ class PhotoActivity : DaggerAppCompatActivity(), View.OnClickListener {
             ubicacionId = b.getInt("ubicacionId")
             latitud = b.getString("latitud", "")
             longitud = b.getString("longitud", "")
+            lecturaId = b.getString("lecturaId", "")
+            namePhoto = b.getString("namePhoto", "")
             bindUI(receive, tipo)
         }
     }
@@ -338,15 +342,15 @@ class PhotoActivity : DaggerAppCompatActivity(), View.OnClickListener {
     }
 
     private fun goCamera() {
-        nameImg = Util.getFechaSuministro(
-            suministro.toInt(),
-            if (tipo == 2 || tipo == 9) 10 else tipo,
-            fechaAsignacion
-        )
+        nameImg = if (tipo == 3 || tipo == 4)
+            Util.getFechaSuministro(suministro.toInt(), tipo, fechaAsignacion)
+        else
+            Util.getFechaSuministroNew(namePhoto, lecturaId, cantidad + 1)
+
         Intent(MediaStore.ACTION_IMAGE_CAPTURE).also { takePictureIntent ->
             takePictureIntent.resolveActivity(this.packageManager)?.also {
                 val photoFile: File? = try {
-                    Util.createImageFile(nameImg,this)
+                    Util.createImageFile(nameImg, this)
                 } catch (ex: IOException) {
                     null
                 }
@@ -375,14 +379,14 @@ class PhotoActivity : DaggerAppCompatActivity(), View.OnClickListener {
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
             if (result.resultCode == RESULT_OK) {
                 suministroViewModel.generatePhoto(
-                  nameImg =  nameImg,
-                  context =  this@PhotoActivity,
-                  fechaAsignacion =  fechaAsignacion,
-                  direccion =  direction,
-                  latitud =  latitud,
-                  longitud =  longitud,
-                  receive =  receive,
-                  tipo =  tipo
+                    nameImg = nameImg,
+                    context = this@PhotoActivity,
+                    fechaAsignacion = fechaAsignacion,
+                    direccion = direction,
+                    latitud = latitud,
+                    longitud = longitud,
+                    receive = receive,
+                    tipo = tipo
                 )
             }
             buttonPhoto.visibility = View.VISIBLE
@@ -399,7 +403,7 @@ class PhotoActivity : DaggerAppCompatActivity(), View.OnClickListener {
                     return
                 }
                 if (online == 1) {
-                    suministroViewModel.sendFiles(receive,this)
+                    suministroViewModel.sendFiles(receive, this)
                 } else {
                     suministroViewModel.updateRegistro(receive, tipo, 1)
                 }
@@ -410,7 +414,7 @@ class PhotoActivity : DaggerAppCompatActivity(), View.OnClickListener {
                     return
                 }
                 if (online == 1) {
-                    suministroViewModel.verificateCorte(suministro, receive,this)
+                    suministroViewModel.verificateCorte(suministro, receive, this)
                 } else {
                     suministroViewModel.updateRegistro(receive, tipo, 1)
                 }

@@ -38,4 +38,6 @@ open class SuministroLectura {
     var telefono: String = ""
     var nota: String = ""
     var fechaAsignacion: String = ""
+    var namePhoto: String = ""
+    var lecturaId: String = ""
 }
