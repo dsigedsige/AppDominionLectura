@@ -22,16 +22,49 @@ import com.dsige.lectura.dominion.data.local.model.*
 import com.dsige.lectura.dominion.data.viewModel.SuministroViewModel
 import com.dsige.lectura.dominion.data.viewModel.ViewModelFactory
 import com.dsige.lectura.dominion.helper.Gps
+import com.dsige.lectura.dominion.helper.PreferencesManager
 import com.dsige.lectura.dominion.helper.Util
 import com.dsige.lectura.dominion.ui.adapters.MenuItemAdapter
 import com.dsige.lectura.dominion.ui.adapters.MotivoAdapter
 import com.dsige.lectura.dominion.ui.listeners.OnItemClickListener
+import com.faltenreich.skeletonlayout.Skeleton
+import com.faltenreich.skeletonlayout.createSkeleton
 import dagger.android.support.DaggerAppCompatActivity
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
 import io.reactivex.rxjava3.core.Observer
 import io.reactivex.rxjava3.disposables.Disposable
 import io.reactivex.rxjava3.schedulers.Schedulers
+import kotlinx.android.synthetic.main.activity_form_corte.*
 import kotlinx.android.synthetic.main.activity_form_reconexion.*
+import kotlinx.android.synthetic.main.activity_form_reconexion.buttonGrabar
+import kotlinx.android.synthetic.main.activity_form_reconexion.buttonInicio
+import kotlinx.android.synthetic.main.activity_form_reconexion.editTextArtefacto
+import kotlinx.android.synthetic.main.activity_form_reconexion.editTextCausa
+import kotlinx.android.synthetic.main.activity_form_reconexion.editTextDialogObservacion
+import kotlinx.android.synthetic.main.activity_form_reconexion.editTextLectura
+import kotlinx.android.synthetic.main.activity_form_reconexion.editTextLectura2
+import kotlinx.android.synthetic.main.activity_form_reconexion.editTextMedidor
+import kotlinx.android.synthetic.main.activity_form_reconexion.editTextMotivo
+import kotlinx.android.synthetic.main.activity_form_reconexion.editTextObservacion
+import kotlinx.android.synthetic.main.activity_form_reconexion.editTextResultado
+import kotlinx.android.synthetic.main.activity_form_reconexion.editTextUbicacion
+import kotlinx.android.synthetic.main.activity_form_reconexion.imageViewMap
+import kotlinx.android.synthetic.main.activity_form_reconexion.layoutLectura
+import kotlinx.android.synthetic.main.activity_form_reconexion.layoutMedidor
+import kotlinx.android.synthetic.main.activity_form_reconexion.layoutNroLectura
+import kotlinx.android.synthetic.main.activity_form_reconexion.layoutObservacion
+import kotlinx.android.synthetic.main.activity_form_reconexion.linearLayout
+import kotlinx.android.synthetic.main.activity_form_reconexion.skeletonBody
+import kotlinx.android.synthetic.main.activity_form_reconexion.skeletonLayout
+import kotlinx.android.synthetic.main.activity_form_reconexion.textViewCliente
+import kotlinx.android.synthetic.main.activity_form_reconexion.textViewConexion
+import kotlinx.android.synthetic.main.activity_form_reconexion.textViewContrato
+import kotlinx.android.synthetic.main.activity_form_reconexion.textViewDireccion
+import kotlinx.android.synthetic.main.activity_form_reconexion.textViewFHAviso
+import kotlinx.android.synthetic.main.activity_form_reconexion.textViewMedidor
+import kotlinx.android.synthetic.main.activity_form_reconexion.textViewOrden
+import kotlinx.android.synthetic.main.activity_form_reconexion.textViewTelefono
+import kotlinx.android.synthetic.main.activity_form_reconexion.toolbar
 import javax.inject.Inject
 
 class FormReconexionActivity : DaggerAppCompatActivity(), View.OnClickListener {
@@ -60,6 +93,12 @@ class FormReconexionActivity : DaggerAppCompatActivity(), View.OnClickListener {
                         "Este suministro no cuenta con coordenadas"
                     )
                 }
+            }
+            R.id.buttonInicio -> {
+                inicioTrabajo = Util.getFechaActual()
+                preferences?.setFechaInicio(Util.getFechaActual())
+                skeleton.showOriginal()
+                buttonInicio.visibility = View.GONE
             }
         }
     }
@@ -107,13 +146,19 @@ class FormReconexionActivity : DaggerAppCompatActivity(), View.OnClickListener {
     private var longitud = ""
     private var suministroNumero = ""
 
+    private var inicioTrabajo: String = ""
+
     private lateinit var r: Registro
+    private lateinit var skeleton: Skeleton
+    private var preferences: PreferencesManager? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_form_reconexion)
 
         r = Registro()
+
+        preferences = PreferencesManager(this)
 
         val b = intent.extras
         if (b != null) {
@@ -142,6 +187,8 @@ class FormReconexionActivity : DaggerAppCompatActivity(), View.OnClickListener {
             r.iD_Operario = it.iD_Operario
         }
 
+        skeleton = skeletonLayout
+        skeleton = skeletonBody.createSkeleton()
         getLecturaByOrden(orden)
 
         Util.showKeyboard(editTextLectura, this)
@@ -164,6 +211,7 @@ class FormReconexionActivity : DaggerAppCompatActivity(), View.OnClickListener {
         editTextArtefacto.setOnClickListener(this)
         editTextResultado.setOnClickListener(this)
         editTextCausa.setOnClickListener(this)
+        buttonInicio.setOnClickListener(this)
 
         suministroViewModel.mensajeSuccess.observe(this) {
             if (it == "photo") {
@@ -339,6 +387,8 @@ class FormReconexionActivity : DaggerAppCompatActivity(), View.OnClickListener {
                     }
 
                     editTextLectura.setText(d.registro_Lectura)
+                    skeleton.showOriginal()
+                    buttonInicio.visibility = View.GONE
                 }
             })
     }
@@ -359,6 +409,8 @@ class FormReconexionActivity : DaggerAppCompatActivity(), View.OnClickListener {
                     editTextArtefacto.setText(d.descripcion)
                 }
             })
+        skeleton.showSkeleton()
+        buttonInicio.visibility = View.VISIBLE
     }
 
     private fun formRegistro() {
@@ -372,6 +424,7 @@ class FormReconexionActivity : DaggerAppCompatActivity(), View.OnClickListener {
                 r.registro_Longitud = gps.getLongitude().toString()
                 r.registro_Lectura = editTextLectura.text.toString()
                 r.registro_Confirmar_Lectura = editTextLectura.text.toString()
+                r.fechaInicio = preferences?.getFechaInicio() ?: inicioTrabajo
                 r.nombre = editTextNombre.text.toString()
                 r.dni = editTextDni.text.toString()
                 r.registro_Observacion = if (grupoId == 5) {

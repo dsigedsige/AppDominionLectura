@@ -199,4 +199,5 @@
     <string name="nombre">Nombre</string>
     <string name="title_dni">DNI</string>
     <string name="telf">Telf:</string>
+    <string name="inicio_trabajo">Inicio de Trabajo</string>
 </resources>

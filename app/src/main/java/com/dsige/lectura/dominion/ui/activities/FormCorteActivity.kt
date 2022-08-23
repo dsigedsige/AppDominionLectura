@@ -18,10 +18,13 @@ import com.dsige.lectura.dominion.data.local.model.*
 import com.dsige.lectura.dominion.data.viewModel.SuministroViewModel
 import com.dsige.lectura.dominion.data.viewModel.ViewModelFactory
 import com.dsige.lectura.dominion.helper.Gps
+import com.dsige.lectura.dominion.helper.PreferencesManager
 import com.dsige.lectura.dominion.helper.Util
 import com.dsige.lectura.dominion.ui.adapters.MenuItemAdapter
 import com.dsige.lectura.dominion.ui.adapters.MotivoAdapter
 import com.dsige.lectura.dominion.ui.listeners.OnItemClickListener
+import com.faltenreich.skeletonlayout.Skeleton
+import com.faltenreich.skeletonlayout.createSkeleton
 import dagger.android.support.DaggerAppCompatActivity
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
 import io.reactivex.rxjava3.core.Observer
@@ -56,6 +59,12 @@ class FormCorteActivity : DaggerAppCompatActivity(), View.OnClickListener {
                         "Este suministro no cuenta con coordenadas"
                     )
                 }
+            }
+            R.id.buttonInicio -> {
+                inicioTrabajo = Util.getFechaActual()
+                preferences?.setFechaInicio(Util.getFechaActual())
+                skeleton.showOriginal()
+                buttonInicio.visibility = View.GONE
             }
         }
     }
@@ -105,13 +114,19 @@ class FormCorteActivity : DaggerAppCompatActivity(), View.OnClickListener {
     private var longitud = ""
     private var suministroNumero = ""
 
+    private var inicioTrabajo: String = ""
+
     private lateinit var r: Registro
+    private lateinit var skeleton: Skeleton
+    private var preferences: PreferencesManager? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_form_corte)
 
         r = Registro()
+
+        preferences = PreferencesManager(this)
 
         val b = intent.extras
         if (b != null) {
@@ -140,6 +155,8 @@ class FormCorteActivity : DaggerAppCompatActivity(), View.OnClickListener {
             r.iD_Operario = it.iD_Operario
         }
 
+        skeleton = skeletonLayout
+        skeleton = skeletonBody.createSkeleton()
         getLecturaByOrden(orden)
 
         Util.showKeyboard(editTextLectura, this)
@@ -162,6 +179,7 @@ class FormCorteActivity : DaggerAppCompatActivity(), View.OnClickListener {
         editTextUbicacion.setOnClickListener(this)
         imageViewMap.setOnClickListener(this)
         editTextDialogObservacion.setOnClickListener(this)
+        buttonInicio.setOnClickListener(this)
 
         textViewContrato.visibility = View.VISIBLE
         linearLayoutCorte2.visibility = View.VISIBLE
@@ -347,6 +365,8 @@ class FormCorteActivity : DaggerAppCompatActivity(), View.OnClickListener {
                     }
 
                     editTextLectura.setText(d.registro_Lectura)
+                    skeleton.showOriginal()
+                    buttonInicio.visibility = View.GONE
                 }
             })
     }
@@ -367,6 +387,8 @@ class FormCorteActivity : DaggerAppCompatActivity(), View.OnClickListener {
                     editTextArtefacto.setText(d.descripcion)
                 }
             })
+        skeleton.showSkeleton()
+        buttonInicio.visibility = View.VISIBLE
     }
 
     private fun formRegistro() {
@@ -418,7 +440,7 @@ class FormCorteActivity : DaggerAppCompatActivity(), View.OnClickListener {
                         return
                     }
                 }
-
+                r.fechaInicio = preferences?.getFechaInicio() ?: inicioTrabajo
                 r.registro_Fecha_SQLITE = Util.getFechaActual()
                 r.fecha_Sincronizacion_Android = r.registro_Fecha_SQLITE
                 r.registro_TieneFoto = "1"

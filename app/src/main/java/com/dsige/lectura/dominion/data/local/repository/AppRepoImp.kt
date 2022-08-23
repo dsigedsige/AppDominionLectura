@@ -550,7 +550,7 @@ class AppRepoImp(private val apiService: ApiService, private val dataBase: AppDa
                         .updateActivoSuministroLectura(id, 0)
                 }
             }
-            dataBase.registroDao().updateRegistroActive(id, estado)
+            dataBase.registroDao().updateRegistroActive(id, estado,Util.getFechaActual())
         }
     }
 
@@ -609,6 +609,7 @@ class AppRepoImp(private val apiService: ApiService, private val dataBase: AppDa
     override fun getRegistroByIdTask(id: Int): Observable<Registro> {
         return Observable.create {
             val r = dataBase.registroDao().getRegistroBySuministroTask(id)
+            r.fechaFinal = Util.getFechaActual()
             r.photos = dataBase.photoDao().getPhotoTask(id)
             it.onNext(r)
             it.onComplete()
@@ -632,7 +633,7 @@ class AppRepoImp(private val apiService: ApiService, private val dataBase: AppDa
                     .updateActivoSuministroLectura(t.codigo, 0)
             }
             dataBase.photoDao().updateEnablePhotos(t.codigo)
-            dataBase.registroDao().updateRegistroActive(t.codigo, 0)
+            dataBase.registroDao().updateRegistroActive(t.codigo, 0,Util.getFechaActual())
         }
     }
 

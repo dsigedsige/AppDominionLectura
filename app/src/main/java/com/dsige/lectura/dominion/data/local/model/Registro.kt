@@ -52,5 +52,7 @@ open class Registro {
     var pideLectura: String = ""
     var nombre: String = ""
     var dni: String = ""
+    var fechaInicio: String = ""
+    var fechaFinal: String = ""
 
 }

@@ -21,6 +21,9 @@
         <entry key="..\:/Android-MVVM/AppDominionLectura/app/src/main/res/layout/dialog_login.xml" value="0.125" />
         <entry key="..\:/Android-MVVM/AppDominionLectura/app/src/main/res/layout/fragment_send.xml" value="0.3080513418903151" />
         <entry key="..\:/Android-MVVM/AppDominionLectura/app/src/main/res/layout/nav_header_main.xml" value="0.1" />
+        <entry key="..\:/Dsige/AppDominionLectura/app/src/main/res/layout/activity_form_corte.xml" value="0.20416666666666666" />
+        <entry key="..\:/Dsige/AppDominionLectura/app/src/main/res/layout/activity_form_reconexion.xml" value="0.22" />
+        <entry key="..\:/Dsige/AppDominionLectura/app/src/main/res/layout/cardview_suministro_reconexion.xml" value="0.20416666666666666" />
       </map>
     </option>
   </component>
