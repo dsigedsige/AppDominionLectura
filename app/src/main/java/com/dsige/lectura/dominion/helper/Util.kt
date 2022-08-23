@@ -337,7 +337,7 @@ object Util {
     fun getFechaSuministroNew(nombrePhoto: String, lecturaId: String,countPhoto:Int): String {
         val date = Date()
         @SuppressLint("SimpleDateFormat") val format = SimpleDateFormat("HHmm")
-        return String.format("%s_%s_%s_%s.jpg", nombrePhoto, format.format(date), lecturaId,countPhoto)
+        return String.format("%s_%s_%s_%s", nombrePhoto, format.format(date), lecturaId,countPhoto)
     }
 
     fun createImageFile(name: String,context:Context): File {
