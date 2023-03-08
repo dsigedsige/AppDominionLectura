@@ -182,7 +182,6 @@ class FormLecturaActivity : DaggerAppCompatActivity(), View.OnClickListener {
             true
         }
 
-        textViewContrato.visibility = View.GONE
         linearLayoutCorte2.visibility = View.GONE
         linearLayout.visibility = View.VISIBLE
 
@@ -554,7 +553,7 @@ class FormLecturaActivity : DaggerAppCompatActivity(), View.OnClickListener {
         lecturaMax = it.suministro_LecturaMaxima.toDouble()
         lecturaMin = it.suministro_LecturaMinima.toDouble()
 
-        textViewContrato.text = String.format("C : %s", it.suministro_Numero)
+        textViewContrato.text = String.format("Cuenta contrato : %s", it.suministro_Numero)
         contrato = it.suministro_Numero
         fechaAsignacion = it.fechaAsignacion
         textViewMedidor.text = String.format("Medidor : %s", it.suministro_Medidor)

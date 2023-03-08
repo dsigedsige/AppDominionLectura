@@ -35,6 +35,7 @@ interface AppRepository {
 
 
     fun getSuministroCortes(estado: Int, i: Int): LiveData<List<SuministroCortes>>
+    fun getSuministroCortesMap(estado: Int, i: Int,n:Int): LiveData<List<SuministroCortes>>
     fun getSuministroReconexion(estado: Int, i: Int): LiveData<List<SuministroReconexion>>
     fun getSuministroReclamos(e: String, i: Int): LiveData<List<SuministroLectura>>
 

@@ -19,6 +19,9 @@ interface CorteDao {
     @Query("SELECT * FROM SuministroCortes WHERE estado=:e AND activo =:a ORDER BY orden ASC")
     fun getSuministroCortes(e: Int, a: Int): LiveData<List<SuministroCortes>>
 
+    @Query("SELECT * FROM SuministroCortes WHERE estado=:e AND activo =:a AND suministro_NoCortar !=:n")
+    fun getSuministroCortesMap(e: Int, a: Int,n:Int): LiveData<List<SuministroCortes>>
+
     @Query("SELECT orden FROM SuministroCortes WHERE activo = 1  ORDER BY orden ASC")
     fun getSuministroPrimero(): Int
 

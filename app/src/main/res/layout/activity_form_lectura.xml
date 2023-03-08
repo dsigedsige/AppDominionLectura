@@ -74,6 +74,17 @@
                             app:layout_constraintTop_toTopOf="parent" />
 
                         <TextView
+                            android:id="@+id/textViewContrato"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="4dp"
+                            android:layout_marginEnd="8dp"
+                            android:text="@string/contrato"
+                            android:textColor="@color/colorPrimary"
+                            app:layout_constraintStart_toStartOf="parent"
+                            app:layout_constraintTop_toBottomOf="@+id/textViewOrden" />
+
+                        <TextView
                             android:id="@+id/textViewMedidor"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
@@ -81,21 +92,7 @@
                             android:text="@string/medidor"
                             android:textColor="@color/colorPrimary"
                             app:layout_constraintStart_toStartOf="parent"
-                            app:layout_constraintTop_toBottomOf="@+id/textViewOrden" />
-
-                        <TextView
-                            android:id="@+id/textViewContrato"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginStart="8dp"
-                            android:layout_marginTop="4dp"
-                            android:layout_marginEnd="8dp"
-                            android:text="@string/contrato"
-                            android:textColor="@color/colorPrimary"
-                            android:visibility="gone"
-                            app:layout_constraintEnd_toEndOf="parent"
-                            app:layout_constraintStart_toEndOf="@+id/textViewMedidor"
-                            app:layout_constraintTop_toBottomOf="@+id/textViewOrden" />
+                            app:layout_constraintTop_toBottomOf="@+id/textViewContrato" />
 
                         <TextView
                             android:id="@+id/textViewCliente"

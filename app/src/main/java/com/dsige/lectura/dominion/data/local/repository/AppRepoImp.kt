@@ -146,7 +146,6 @@ class AppRepoImp(private val apiService: ApiService, private val dataBase: AppDa
             it.onNext(list)
             it.onComplete()
 
-
         }
     }
 
@@ -171,6 +170,10 @@ class AppRepoImp(private val apiService: ApiService, private val dataBase: AppDa
     override fun getSuministroCortes(estado: Int, i: Int): LiveData<List<SuministroCortes>> {
         return dataBase.corteDao().getSuministroCortes(estado, i)
     }
+
+    override fun getSuministroCortesMap(
+        estado: Int, i: Int, n: Int
+    ): LiveData<List<SuministroCortes>> = dataBase.corteDao().getSuministroCortesMap(estado,i,n)
 
     override fun getSuministroReconexion(
         estado: Int, i: Int
@@ -550,7 +553,7 @@ class AppRepoImp(private val apiService: ApiService, private val dataBase: AppDa
                         .updateActivoSuministroLectura(id, 0)
                 }
             }
-            dataBase.registroDao().updateRegistroActive(id, estado,Util.getFechaActual())
+            dataBase.registroDao().updateRegistroActive(id, estado, Util.getFechaActual())
         }
     }
 
@@ -633,7 +636,7 @@ class AppRepoImp(private val apiService: ApiService, private val dataBase: AppDa
                     .updateActivoSuministroLectura(t.codigo, 0)
             }
             dataBase.photoDao().updateEnablePhotos(t.codigo)
-            dataBase.registroDao().updateRegistroActive(t.codigo, 0,Util.getFechaActual())
+            dataBase.registroDao().updateRegistroActive(t.codigo, 0, Util.getFechaActual())
         }
     }
 
@@ -744,7 +747,7 @@ class AppRepoImp(private val apiService: ApiService, private val dataBase: AppDa
             val filePaths: ArrayList<String> = ArrayList()
             val directory = Util.getFolder(context)
             val files = directory.listFiles()
-            if (files == null){
+            if (files == null) {
                 it.onError(Throwable("No hay fotos registrados"))
                 it.onComplete()
                 return@create

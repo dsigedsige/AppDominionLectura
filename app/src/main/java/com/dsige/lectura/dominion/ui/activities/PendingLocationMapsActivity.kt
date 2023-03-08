@@ -24,6 +24,10 @@ import com.dsige.lectura.dominion.data.local.model.SuministroLectura
 import com.dsige.lectura.dominion.data.local.model.SuministroReconexion
 import com.dsige.lectura.dominion.data.viewModel.SuministroViewModel
 import com.dsige.lectura.dominion.data.viewModel.ViewModelFactory
+import com.dsige.lectura.dominion.helper.annotation.Status.Companion.CORTE
+import com.dsige.lectura.dominion.helper.annotation.Status.Companion.LECTURA
+import com.dsige.lectura.dominion.helper.annotation.Status.Companion.RECONEXION
+import com.dsige.lectura.dominion.helper.annotation.Status.Companion.RELECTURA
 import com.google.android.gms.maps.CameraUpdateFactory
 import com.google.android.gms.maps.GoogleMap
 import com.google.android.gms.maps.OnMapReadyCallback
@@ -102,7 +106,7 @@ class PendingLocationMapsActivity : DaggerAppCompatActivity(), OnMapReadyCallbac
             locationManager.requestLocationUpdates(LocationManager.GPS_PROVIDER, 15000, 0f, this)
 
             when (estado) {
-                2 -> {
+                LECTURA, RELECTURA -> {
                     suministroViewModel.getSuministroLectura(estado, 1, 0).observe(this) {
                         mMap.clear()
                         for (s: SuministroLectura in it) {
@@ -126,8 +130,8 @@ class PendingLocationMapsActivity : DaggerAppCompatActivity(), OnMapReadyCallbac
                         }
                     }
                 }
-                3 -> {
-                    suministroViewModel.getSuministroCortes(estado, 1).observe(this) {
+                CORTE -> {
+                    suministroViewModel.getSuministroCortesMap(estado, 1).observe(this) {
                         mMap.clear()
                         for (s: SuministroCortes in it) {
                             if (s.latitud.isNotEmpty() || s.longitud.isNotEmpty()) {
@@ -150,7 +154,7 @@ class PendingLocationMapsActivity : DaggerAppCompatActivity(), OnMapReadyCallbac
                         }
                     }
                 }
-                4 -> {
+                RECONEXION -> {
                     suministroViewModel.getSuministroReconexion(estado, 1).observe(this) {
                         mMap.clear()
                         for (s: SuministroReconexion in it) {
@@ -243,7 +247,9 @@ class PendingLocationMapsActivity : DaggerAppCompatActivity(), OnMapReadyCallbac
     }
 
     @Deprecated("Deprecated in Java")
-    override fun onStatusChanged(p0: String?, p1: Int, p2: Bundle?) {}
+    override fun onStatusChanged(p0: String?, p1: Int, p2: Bundle?) {
+    }
+
     override fun onProviderEnabled(provider: String) {}
     override fun onProviderDisabled(provider: String) {}
 
