@@ -1,15 +1,16 @@
 package com.dsige.lectura.dominion.ui.adapters
 
 import android.annotation.SuppressLint
-import androidx.recyclerview.widget.RecyclerView
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Filter
-import androidx.core.content.ContextCompat
+import androidx.recyclerview.widget.RecyclerView
 import com.dsige.lectura.dominion.R
 import com.dsige.lectura.dominion.data.local.model.SuministroLectura
 import com.dsige.lectura.dominion.helper.Util
+import com.dsige.lectura.dominion.helper.annotation.Status.Companion.LECTURA
+import com.dsige.lectura.dominion.helper.annotation.Status.Companion.RELECTURA
 import com.dsige.lectura.dominion.ui.listeners.OnItemClickListener
 import kotlinx.android.synthetic.main.cardview_suministro.view.*
 import java.util.*
@@ -44,7 +45,7 @@ class SuministroLecturaAdapter(private var listener: OnItemClickListener.Lectura
     inner class ViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
         internal fun bind(s: SuministroLectura, listener: OnItemClickListener.LecturaListener) =
             with(itemView) {
-                if (s.estado == 1 && s.tipoCliente == 1) {
+                if (s.estado == LECTURA || s.estado == RELECTURA && s.tipoCliente == 1) {
                     Util.setMultiTextColor(
                         arrayListOf(
                             textViewContrato,
