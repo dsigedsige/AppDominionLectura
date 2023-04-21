@@ -3,7 +3,6 @@ package com.dsige.lectura.dominion.ui.activities
 import android.annotation.SuppressLint
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.os.Build
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -12,10 +11,10 @@ import androidx.appcompat.view.ContextThemeWrapper
 import androidx.core.app.ActivityCompat
 import androidx.lifecycle.ViewModelProvider
 import com.dsige.lectura.dominion.R
-import com.dsige.lectura.dominion.helper.Permission
-import com.dsige.lectura.dominion.helper.Util
 import com.dsige.lectura.dominion.data.viewModel.UsuarioViewModel
 import com.dsige.lectura.dominion.data.viewModel.ViewModelFactory
+import com.dsige.lectura.dominion.helper.Permission
+import com.dsige.lectura.dominion.helper.Util
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import dagger.android.support.DaggerAppCompatActivity
 import kotlinx.android.synthetic.main.activity_login.*
@@ -52,28 +51,17 @@ class LoginActivity : DaggerAppCompatActivity(), View.OnClickListener {
             R.id.buttonEnviar -> {
                 val usuario = editTextUser.text.toString().trim()
                 val pass = editTextPass.text.toString().trim()
-                if (usuario.isNotEmpty()) {
-                    if (pass.isNotEmpty()) {
-                        load()
-                        if (Build.VERSION.SDK_INT >= 29) {
-                            usuarioViewModel.getLogin(
-                                usuario, pass, pass, Util.getVersion(this), Util.getVersion(this)
-                            )
-                        } else {
-                            usuarioViewModel.getLogin(
-                                usuario,
-                                pass,
-                                Util.getImei(this),
-                                Util.getVersion(this),
-                                Util.getVersion(this)
-                            )
-                        }
-                    } else {
-                        usuarioViewModel.setError("Ingrese password")
-                    }
-                } else {
+                if (usuario.isEmpty()) {
                     usuarioViewModel.setError("Ingrese usuario")
+                    return
                 }
+                if (pass.isEmpty()) {
+                    usuarioViewModel.setError("Ingrese password")
+                }
+                load()
+                usuarioViewModel.getLogin(
+                    usuario, pass, pass, Util.getVersion(this), Util.getVersion(this)
+                )
             }
         }
     }
