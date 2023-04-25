@@ -8,7 +8,8 @@ import android.widget.Filter
 import androidx.recyclerview.widget.RecyclerView
 import com.dsige.lectura.dominion.R
 import com.dsige.lectura.dominion.data.local.model.SuministroLectura
-import com.dsige.lectura.dominion.helper.Util
+import com.dsige.lectura.dominion.helper.Util.setMultiTextColor
+import com.dsige.lectura.dominion.helper.Util.locale
 import com.dsige.lectura.dominion.helper.annotation.Status.Companion.LECTURA
 import com.dsige.lectura.dominion.helper.annotation.Status.Companion.RELECTURA
 import com.dsige.lectura.dominion.ui.listeners.OnItemClickListener
@@ -45,22 +46,24 @@ class SuministroLecturaAdapter(private var listener: OnItemClickListener.Lectura
     inner class ViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
         internal fun bind(s: SuministroLectura, listener: OnItemClickListener.LecturaListener) =
             with(itemView) {
-                if (s.estado == LECTURA || s.estado == RELECTURA && s.tipoCliente == 1) {
-                    Util.setMultiTextColor(
+                if ((s.estado == LECTURA || s.estado == RELECTURA) && s.tipoCliente == 1) {
+                    setMultiTextColor(
                         arrayListOf(
                             textViewContrato,
                             textViewMedidor,
                             textViewCliente,
-                            textViewDireccion
+                            textViewDireccion,
+                            textViewTelefono
                         ), itemView.context, R.color.colorRed
                     )
                 } else {
-                     Util.setMultiTextColor(
+                     setMultiTextColor(
                         arrayListOf(
                             textViewContrato,
                             textViewMedidor,
                             textViewCliente,
-                            textViewDireccion
+                            textViewDireccion,
+                            textViewTelefono
                         ), itemView.context, R.color.colorPrimary
                     )
                 }
@@ -99,10 +102,10 @@ class SuministroLecturaAdapter(private var listener: OnItemClickListener.Lectura
                 } else {
                     val filteredList = ArrayList<SuministroLectura>()
                     for (suministro: SuministroLectura in suministros) {
-                        if (suministro.suministro_Numero.lowercase(Util.locale).contains(keyword) ||
-                            suministro.suministro_Cliente.lowercase(Util.locale)
+                        if (suministro.suministro_Numero.lowercase(locale).contains(keyword) ||
+                            suministro.suministro_Cliente.lowercase(locale)
                                 .contains(keyword) ||
-                            suministro.suministro_Direccion.lowercase(Util.locale)
+                            suministro.suministro_Direccion.lowercase(locale)
                                 .contains(keyword) ||
                             suministro.suministro_Medidor.contains(keyword)
                         ) {
