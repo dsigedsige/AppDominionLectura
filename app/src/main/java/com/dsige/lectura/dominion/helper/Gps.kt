@@ -17,7 +17,7 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 open class Gps(var context: Context) : LocationListener {
 
     private var locationManager: LocationManager? = null
-    var location: Location? = null
+    private var location: Location? = null
     private var latitude: Double = 0.toDouble()
     private var longitude: Double = 0.toDouble()
     private val MIN_DISTANCE_CHANGE_FOR_UPDATES: Long = 10
@@ -73,7 +73,7 @@ open class Gps(var context: Context) : LocationListener {
             }
             if (isGPSEnabled) {
                 if (location == null) {
-                    locationManager!!.requestLocationUpdates(
+                    locationManager?.requestLocationUpdates(
                         LocationManager.GPS_PROVIDER,
                         MIN_TIME_BW_UPDATES,
                         MIN_DISTANCE_CHANGE_FOR_UPDATES.toFloat(),
@@ -81,10 +81,10 @@ open class Gps(var context: Context) : LocationListener {
                     )
                     if (locationManager != null) {
                         location =
-                            locationManager!!.getLastKnownLocation(LocationManager.GPS_PROVIDER)
+                            locationManager?.getLastKnownLocation(LocationManager.GPS_PROVIDER)
                         if (location != null) {
-                            latitude = location!!.latitude
-                            longitude = location!!.longitude
+                            latitude = location?.latitude ?: 0.0
+                            longitude = location?.longitude ?: 0.0
                         }
                     }
                 }
@@ -95,9 +95,9 @@ open class Gps(var context: Context) : LocationListener {
     }
 
     fun isLocationEnabled(): Boolean {
-        return locationManager!!.isProviderEnabled(LocationManager.GPS_PROVIDER) || locationManager!!.isProviderEnabled(
+        return locationManager?.isProviderEnabled(LocationManager.GPS_PROVIDER) == true || locationManager?.isProviderEnabled(
             LocationManager.NETWORK_PROVIDER
-        )
+        ) == true
     }
 
     fun getLatitude(): Double {

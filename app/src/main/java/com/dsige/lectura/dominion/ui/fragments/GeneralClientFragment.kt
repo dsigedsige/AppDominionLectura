@@ -1,5 +1,6 @@
 package com.dsige.lectura.dominion.ui.fragments
 
+import android.Manifest
 import android.annotation.SuppressLint
 import android.content.Context
 import android.content.Intent
@@ -38,6 +39,9 @@ import com.dsige.lectura.dominion.ui.adapters.MarcAdapter
 import com.dsige.lectura.dominion.ui.adapters.MenuItemAdapter
 import com.dsige.lectura.dominion.ui.listeners.OnItemClickListener
 import com.google.android.material.button.MaterialButton
+import com.permissionx.guolindev.PermissionX
+import com.permissionx.guolindev.request.ExplainScope
+import com.permissionx.guolindev.request.ForwardScope
 import dagger.android.support.DaggerAppCompatActivity
 import dagger.android.support.DaggerFragment
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
@@ -91,27 +95,53 @@ class GeneralClientFragment : DaggerFragment(), View.OnClickListener, TextWatche
             R.id.fabCameraTiempoVidaBateria -> dialogMenuPhotoGalery(v, 12, 0, 8)
             R.id.fabFotoPanoramica -> dialogMenuPhotoGalery(v, 13, 0, 9)
             R.id.fabCameraCabinete -> dialogMenuPhotoGalery(v, 14, 0, 10)
-            R.id.fabRegister -> {
-                val gps = Gps(requireContext())
-                if (gps.isLocationEnabled()) {
-                    if (gps.getLatitude().toString() != "0.0" || gps.getLongitude()
-                            .toString() != "0.0"
-                    ) {
-                        if (clienteViewModel.validateCliente(c, 15, 0)) {
-                            c.latitud = gps.getLatitude().toString()
-                            c.longitud = gps.getLongitude().toString()
-                            c.comentario = editTextComentario.text.toString()
-                            clienteViewModel.updateCliente(
-                                c,
-                                "Cliente Actualizado", requireContext()
-                            )
-                            load()
-                        }
-                    }
-                } else {
-                    gps.showAlert(requireContext())
+            R.id.fabRegister -> checkPermissionLocation()
+        }
+    }
+
+    private fun checkPermissionLocation() {
+        PermissionX.init(this).permissions(
+            Manifest.permission.ACCESS_FINE_LOCATION
+        ).onExplainRequestReason { scope: ExplainScope, deniedList: List<String>, _: Boolean ->
+            scope.showRequestReasonDialog(
+                deniedList,
+                getString(R.string.dialog_accept_permission_location),
+                getString(R.string.action_ok),
+                getString(R.string.action_cancel)
+            )
+        }.onForwardToSettings { scope: ForwardScope, deniedList: List<String> ->
+            scope.showForwardToSettingsDialog(
+                deniedList,
+                getString(R.string.dialog_config_permission),
+                getString(R.string.action_config_manual),
+                getString(R.string.action_cancel)
+            )
+        }.request { allGranted, _, _ ->
+            if (allGranted) {
+                formRegisterClient()
+            }
+        }
+    }
+
+    private fun formRegisterClient(){
+        val gps = Gps(requireContext())
+        if (gps.isLocationEnabled()) {
+            if (gps.getLatitude().toString() != "0.0" || gps.getLongitude()
+                    .toString() != "0.0"
+            ) {
+                if (clienteViewModel.validateCliente(c, 15, 0)) {
+                    c.latitud = gps.getLatitude().toString()
+                    c.longitud = gps.getLongitude().toString()
+                    c.comentario = editTextComentario.text.toString()
+                    clienteViewModel.updateCliente(
+                        c,
+                        "Cliente Actualizado", requireContext()
+                    )
+                    load()
                 }
             }
+        } else {
+            gps.showAlert(requireContext())
         }
     }
 

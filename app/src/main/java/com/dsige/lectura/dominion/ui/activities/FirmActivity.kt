@@ -1,5 +1,6 @@
 package com.dsige.lectura.dominion.ui.activities
 
+import android.Manifest
 import android.graphics.Insets
 import android.os.Build
 import android.os.Bundle
@@ -12,6 +13,9 @@ import com.dsige.lectura.dominion.data.viewModel.SuministroViewModel
 import com.dsige.lectura.dominion.data.viewModel.ViewModelFactory
 import com.dsige.lectura.dominion.helper.Gps
 import com.dsige.lectura.dominion.helper.Util
+import com.permissionx.guolindev.PermissionX
+import com.permissionx.guolindev.request.ExplainScope
+import com.permissionx.guolindev.request.ForwardScope
 import dagger.android.support.DaggerAppCompatActivity
 import kotlinx.android.synthetic.main.activity_firm.*
 import javax.inject.Inject
@@ -19,7 +23,7 @@ import javax.inject.Inject
 class FirmActivity : DaggerAppCompatActivity(), View.OnClickListener {
 
     override fun onClick(v: View) {
-        save()
+        checkPermissionLocation()
     }
 
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
@@ -103,6 +107,30 @@ class FirmActivity : DaggerAppCompatActivity(), View.OnClickListener {
         }
 
         fabFirma.setOnClickListener(this)
+    }
+
+    private fun checkPermissionLocation() {
+        PermissionX.init(this).permissions(
+            Manifest.permission.ACCESS_FINE_LOCATION
+        ).onExplainRequestReason { scope: ExplainScope, deniedList: List<String>, _: Boolean ->
+            scope.showRequestReasonDialog(
+                deniedList,
+                getString(R.string.dialog_accept_permission_location),
+                getString(R.string.action_ok),
+                getString(R.string.action_cancel)
+            )
+        }.onForwardToSettings { scope: ForwardScope, deniedList: List<String> ->
+            scope.showForwardToSettingsDialog(
+                deniedList,
+                getString(R.string.dialog_config_permission),
+                getString(R.string.action_config_manual),
+                getString(R.string.action_cancel)
+            )
+        }.request { allGranted, _, _ ->
+            if (allGranted) {
+                save()
+            }
+        }
     }
 
     private fun save(){

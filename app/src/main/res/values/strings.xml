@@ -200,4 +200,12 @@
     <string name="title_dni">DNI</string>
     <string name="telf">Telf:</string>
     <string name="inicio_trabajo">Inicio de Trabajo</string>
+
+    <string name="dialog_accept_permission">¿Permitir a Dominion acceder a los archivos del dispositivo?</string>
+    <string name="dialog_accept_permission_location">¿Permitir a Dominion acceder a su ubicación?</string>
+    <string name="dialog_config_permission">Configuración de permisos</string>
+    <string name="action_config_manual">Configuración Manual</string>
+
+    <string name="action_ok">Aceptar</string>
+    <string name="action_cancel">Cancelar</string>
 </resources>
