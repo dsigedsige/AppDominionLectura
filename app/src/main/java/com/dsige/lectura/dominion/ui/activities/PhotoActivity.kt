@@ -27,6 +27,8 @@ import com.dsige.lectura.dominion.data.viewModel.SuministroViewModel
 import com.dsige.lectura.dominion.data.viewModel.ViewModelFactory
 import com.dsige.lectura.dominion.helper.Gps
 import com.dsige.lectura.dominion.helper.Util
+import com.dsige.lectura.dominion.helper.annotation.Status.Companion.CORTE
+import com.dsige.lectura.dominion.helper.annotation.Status.Companion.RECONEXION
 import com.dsige.lectura.dominion.ui.adapters.PhotoAdapter
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.permissionx.guolindev.PermissionX
@@ -78,12 +80,18 @@ class PhotoActivity : DaggerAppCompatActivity(), View.OnClickListener {
     private fun formPhoto() {
         val gps = Gps(this)
         if (gps.isLocationEnabled()) {
-            if (latitud.isEmpty()) {
+            if (tipo == CORTE || tipo == RECONEXION) {
                 latitud = gps.getLatitude().toString()
-            }
-            if (longitud.isEmpty()) {
                 longitud = gps.getLongitude().toString()
+            } else {
+                if (latitud.isEmpty()) {
+                    latitud = gps.getLatitude().toString()
+                }
+                if (longitud.isEmpty()) {
+                    longitud = gps.getLongitude().toString()
+                }
             }
+
         } else {
             gps.showSettingsAlert(this)
             return
@@ -212,7 +220,6 @@ class PhotoActivity : DaggerAppCompatActivity(), View.OnClickListener {
             supportActionBar!!.setDisplayHomeAsUpEnabled(true)
             toolbar.setNavigationOnClickListener {
                 when (tipo) {
-                    3 -> goBackActivity(FormCorteActivity::class.java)
                     4 -> goBackActivity(FormReconexionActivity::class.java)
                     else -> goBackActivity(FormLecturaActivity::class.java)
                 }
@@ -342,9 +349,9 @@ class PhotoActivity : DaggerAppCompatActivity(), View.OnClickListener {
         builder.setView(view)
         textViewTitle.text = String.format("Enviando...")
         dialog = builder.create()
-        dialog!!.setCanceledOnTouchOutside(false)
-        dialog!!.setCancelable(false)
-        dialog!!.show()
+        dialog?.setCanceledOnTouchOutside(false)
+        dialog?.setCancelable(false)
+        dialog?.show()
     }
 
     private fun closeLoad() {
