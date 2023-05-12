@@ -17,7 +17,8 @@ import javax.inject.Singleton
         RetrofitModule::class,
         DataBaseModule::class,
         ViewModelModule::class,
-        WorkerModule::class
+        WorkerModule::class,
+        GpsModule::class
     ]
 )
 interface ApplicationComponent : AndroidInjector<App> {

@@ -3,6 +3,7 @@ package com.dsige.lectura.dominion.ui.activities
 import android.Manifest
 import android.annotation.SuppressLint
 import android.content.Intent
+import android.location.Address
 import android.os.Build
 import android.os.Bundle
 import android.os.StrictMode
@@ -45,6 +46,10 @@ import java.io.IOException
 import javax.inject.Inject
 
 class PhotoActivity : DaggerAppCompatActivity(), View.OnClickListener {
+
+    companion object {
+        private const val REQUEST_SHOW_SETTINGS = 123
+    }
 
     override fun onClick(v: View) {
         when (v.id) {
@@ -104,14 +109,14 @@ class PhotoActivity : DaggerAppCompatActivity(), View.OnClickListener {
                 } else
                     suministroViewModel.setAlert("Maximo 1 foto")
             }
-            tipo == 3 -> {
+            tipo == CORTE -> {
                 if (cantidad < 2) {
                     goCamera()
                 } else
                     suministroViewModel.setAlert("Maximo 2 fotos")
             }
-            tipo == 4 -> {
-                if (cantidad < 3) {
+            tipo == RECONEXION -> {
+                if (cantidad < CORTE) {
                     goCamera()
                 } else
                     suministroViewModel.setAlert("Maximo 3 fotos")
@@ -127,7 +132,7 @@ class PhotoActivity : DaggerAppCompatActivity(), View.OnClickListener {
                 } else
                     suministroViewModel.setAlert("Se requiere 1 foto")
             }
-            tipo == 3 -> {
+            tipo == CORTE -> {
                 if (cantidad == 2) {
                     if (online == 1) {
                         confirmSend()
@@ -137,7 +142,7 @@ class PhotoActivity : DaggerAppCompatActivity(), View.OnClickListener {
                 } else
                     suministroViewModel.setAlert("Se requiere 2 fotos")
             }
-            tipo == 4 -> {
+            tipo == RECONEXION -> {
                 if (cantidad == 3) {
                     if (parentId == 92) {
                         if (online == 1) {
@@ -179,6 +184,7 @@ class PhotoActivity : DaggerAppCompatActivity(), View.OnClickListener {
     private var longitud: String = ""
     private var lecturaId: String = ""
     private var namePhoto: String = ""
+    private var addressText: String = ""
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
@@ -210,13 +216,26 @@ class PhotoActivity : DaggerAppCompatActivity(), View.OnClickListener {
         }
     }
 
+    @Deprecated("Deprecated in Java")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == REQUEST_SHOW_SETTINGS && resultCode == RESULT_OK) suministroViewModel.startLocationUpdates()
+    }
+
     private fun bindUI(id: Int, tipo: Int) {
         suministroViewModel =
             ViewModelProvider(this, viewModelFactory)[SuministroViewModel::class.java]
-
+        lifecycle.addObserver(suministroViewModel)
+        suministroViewModel.addressUpdates.observe(this, this::onAddressUpdate)
+        suministroViewModel.resolveSettingsEvent.observe(this) {
+            it.resolve(
+                this,
+                REQUEST_SHOW_SETTINGS
+            )
+        }
         setSupportActionBar(toolbar)
-        supportActionBar!!.title = "Ingresar Foto"
-        if (tipo != 3) {
+        supportActionBar?.title = "Ingresar Foto"
+        if (tipo != CORTE) {
             supportActionBar!!.setDisplayHomeAsUpEnabled(true)
             toolbar.setNavigationOnClickListener {
                 when (tipo) {
@@ -264,7 +283,6 @@ class PhotoActivity : DaggerAppCompatActivity(), View.OnClickListener {
             buttonPhoto.visibility = View.VISIBLE
             Util.dialogMensaje(this, "Mensaje", it)
         }
-
         suministroViewModel.mensajeError.observe(this) {
             if (it != null) {
                 buttonPhoto.visibility = View.VISIBLE
@@ -300,6 +318,10 @@ class PhotoActivity : DaggerAppCompatActivity(), View.OnClickListener {
         }
     }
 
+    private fun onAddressUpdate(address: Address?) {
+        addressText = address?.getAddressLine(0) ?: "N/A"
+    }
+
     private fun goBackActivity(activity: Class<*>) {
         val intent = Intent(this, activity)
         intent.putExtra("orden", orden)
@@ -312,7 +334,7 @@ class PhotoActivity : DaggerAppCompatActivity(), View.OnClickListener {
 
     override fun onKeyDown(keyCode: Int, event: KeyEvent?): Boolean {
         if (keyCode == KeyEvent.KEYCODE_BACK) {
-            if (tipo != 3) {
+            if (tipo != CORTE) {
                 when (tipo) {
                     4 -> goBackActivity(FormReconexionActivity::class.java)
                     else -> goBackActivity(FormLecturaActivity::class.java)
@@ -377,7 +399,7 @@ class PhotoActivity : DaggerAppCompatActivity(), View.OnClickListener {
     }
 
     private fun goCamera() {
-        nameImg = if (tipo == 3 || tipo == 4)
+        nameImg = if (tipo == CORTE || tipo == RECONEXION)
             Util.getFechaSuministro(suministro.toInt(), tipo, fechaAsignacion)
         else
             Util.getFechaSuministroNew(namePhoto, lecturaId, cantidad + 1)
@@ -417,7 +439,7 @@ class PhotoActivity : DaggerAppCompatActivity(), View.OnClickListener {
                     nameImg = nameImg,
                     context = this@PhotoActivity,
                     fechaAsignacion = fechaAsignacion,
-                    direccion = direction,
+                    direccion = if (tipo == CORTE || tipo == RECONEXION) addressText else direction,
                     latitud = latitud,
                     longitud = longitud,
                     receive = receive,
@@ -432,7 +454,7 @@ class PhotoActivity : DaggerAppCompatActivity(), View.OnClickListener {
             tipo <= 2 || tipo == 9 || tipo == 10 -> {
                 suministroViewModel.updateRegistro(receive, tipo, 1)
             }
-            tipo == 4 -> {
+            tipo == RECONEXION -> {
                 if (guardar) {
                     suministroViewModel.updateRegistro(receive, tipo, 1)
                     return
@@ -443,7 +465,7 @@ class PhotoActivity : DaggerAppCompatActivity(), View.OnClickListener {
                     suministroViewModel.updateRegistro(receive, tipo, 1)
                 }
             }
-            tipo == 3 -> {
+            tipo == CORTE -> {
                 if (guardar) {
                     suministroViewModel.updateRegistro(receive, tipo, 1)
                     return
@@ -461,8 +483,8 @@ class PhotoActivity : DaggerAppCompatActivity(), View.OnClickListener {
         val nombre = when (estado) {
             1 -> "Lectura Normales"
             2 -> "Relectura"
-            3 -> "Cortes"
-            4 -> "Reconexión"
+            CORTE -> "Cortes"
+            RECONEXION -> "Reconexión"
             6 -> "Lectura Observadas"
             7 -> "Lectura Manuales"
             10 -> "Lectura Recuperadas"
@@ -488,8 +510,8 @@ class PhotoActivity : DaggerAppCompatActivity(), View.OnClickListener {
 
                 override fun onNext(t: Int) {
                     when (tipo) {
-                        3 -> goListaSuministro("Corte", tipo)
-                        4 -> goListaSuministro("Reconexión", tipo)
+                        CORTE -> goListaSuministro("Corte", tipo)
+                        RECONEXION -> goListaSuministro("Reconexión", tipo)
                         else -> {
                             val intent = Intent(this@PhotoActivity, FormLecturaActivity::class.java)
                             intent.putExtra("orden", t)
