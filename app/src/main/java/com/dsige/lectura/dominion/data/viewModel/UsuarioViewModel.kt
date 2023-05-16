@@ -6,21 +6,17 @@ import androidx.lifecycle.ViewModel
 import com.dsige.lectura.dominion.data.local.model.Registro
 import com.dsige.lectura.dominion.data.local.model.Sync
 import com.dsige.lectura.dominion.data.local.model.Usuario
-import com.dsige.lectura.dominion.data.local.repository.ApiError
 import com.dsige.lectura.dominion.data.local.repository.AppRepository
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
 import io.reactivex.rxjava3.core.CompletableObserver
 import io.reactivex.rxjava3.core.Observer
 import io.reactivex.rxjava3.disposables.Disposable
 import io.reactivex.rxjava3.schedulers.Schedulers
-import retrofit2.HttpException
-import java.io.IOException
 import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 
 class UsuarioViewModel @Inject
-internal constructor(private val roomRepository: AppRepository, private val retrofit: ApiError) :
-    ViewModel() {
+internal constructor(private val roomRepository: AppRepository) : ViewModel() {
 
     val mensajeError = MutableLiveData<String>()
     val mensajeSuccess = MutableLiveData<String>()
@@ -41,15 +37,15 @@ internal constructor(private val roomRepository: AppRepository, private val retr
                 override fun onComplete() {}
                 override fun onSubscribe(d: Disposable) {}
                 override fun onNext(usuario: Usuario) {
-                    if (usuario.mensaje == "Pass"){
+                    if (usuario.mensaje == "Pass") {
                         mensajeError.value = "Contraseña Incorrecta"
-                    }else{
+                    } else {
                         insertUsuario(usuario, version)
                     }
                 }
 
                 override fun onError(t: Throwable) {
-                    mensajeError.value = t.message
+                    mensajeError.value = t.localizedMessage
                 }
             })
     }
@@ -118,19 +114,7 @@ internal constructor(private val roomRepository: AppRepository, private val retr
                                         }
 
                                         override fun onError(e: Throwable) {
-                                            if (e is HttpException) {
-                                                val body = e.response()?.errorBody()
-                                                try {
-                                                    val error =
-                                                        retrofit.errorConverter.convert(body!!)
-                                                    mensajeError.postValue(error!!.Message)
-                                                } catch (e1: IOException) {
-                                                    e1.printStackTrace()
-//                                                    Log.i("TAG", e1.toString())
-                                                }
-                                            } else {
-                                                mensajeError.postValue(e.toString())
-                                            }
+                                            mensajeError.postValue(e.localizedMessage)
                                         }
                                     })
                             }

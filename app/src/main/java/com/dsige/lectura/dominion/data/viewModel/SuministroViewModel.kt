@@ -6,7 +6,6 @@ import android.location.Address
 import android.location.Location
 import androidx.lifecycle.*
 import com.dsige.lectura.dominion.data.local.model.*
-import com.dsige.lectura.dominion.data.local.repository.ApiError
 import com.dsige.lectura.dominion.data.local.repository.AppRepository
 import com.dsige.lectura.dominion.helper.Mensaje
 import com.dsige.lectura.dominion.helper.Util
@@ -20,22 +19,18 @@ import io.reactivex.rxjava3.core.Observable
 import io.reactivex.rxjava3.core.Observer
 import io.reactivex.rxjava3.disposables.Disposable
 import io.reactivex.rxjava3.schedulers.Schedulers
-import okhttp3.MediaType
-import okhttp3.MultipartBody
-import okhttp3.RequestBody
-import retrofit2.HttpException
-import java.io.File
-import java.io.IOException
-
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+import okhttp3.MediaType
+import okhttp3.MultipartBody
+import okhttp3.RequestBody
+import java.io.File
 import javax.inject.Inject
 
 class SuministroViewModel @Inject
 internal constructor(
     private val roomRepository: AppRepository,
-    private val retrofit: ApiError,
     private val coLocation: CoLocation,
     private val coGeocoder: CoGeocoder
 ) :
@@ -352,17 +347,7 @@ internal constructor(
 
                 override fun onNext(t: String) {}
                 override fun onError(t: Throwable) {
-                    if (t is HttpException) {
-                        val body = t.response()?.errorBody()
-                        try {
-                            val error = retrofit.errorConverter.convert(body!!)
-                            mensajeError.postValue(error!!.Message)
-                        } catch (e1: IOException) {
-                            e1.printStackTrace()
-                        }
-                    } else {
-                        mensajeError.postValue(t.message)
-                    }
+                    mensajeError.postValue(t.localizedMessage)
                 }
             })
     }
@@ -387,17 +372,7 @@ internal constructor(
                 }
 
                 override fun onError(t: Throwable) {
-                    if (t is HttpException) {
-                        val body = t.response()?.errorBody()
-                        try {
-                            val error = retrofit.errorConverter.convert(body!!)
-                            mensajeError.postValue(error!!.Message)
-                        } catch (e1: IOException) {
-                            e1.printStackTrace()
-                        }
-                    } else {
-                        mensajeError.postValue(t.message)
-                    }
+                    mensajeError.postValue(t.localizedMessage)
                 }
             })
     }

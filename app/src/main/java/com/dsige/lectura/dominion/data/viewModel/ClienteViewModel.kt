@@ -8,7 +8,6 @@ import androidx.lifecycle.ViewModel
 import com.dsige.lectura.dominion.data.local.model.GrandesClientes
 import com.dsige.lectura.dominion.data.local.model.Marca
 import com.dsige.lectura.dominion.data.local.model.Usuario
-import com.dsige.lectura.dominion.data.local.repository.ApiError
 import com.dsige.lectura.dominion.data.local.repository.AppRepository
 import com.dsige.lectura.dominion.helper.Mensaje
 import com.dsige.lectura.dominion.helper.Util
@@ -22,13 +21,11 @@ import io.reactivex.rxjava3.schedulers.Schedulers
 import okhttp3.MediaType
 import okhttp3.MultipartBody
 import okhttp3.RequestBody
-import retrofit2.HttpException
 import java.io.File
-import java.io.IOException
 import javax.inject.Inject
 
 class ClienteViewModel @Inject
-internal constructor(private val roomRepository: AppRepository, private val retrofit: ApiError) :
+internal constructor(private val roomRepository: AppRepository) :
     ViewModel() {
 
     val mensajeError = MutableLiveData<String>()
@@ -313,17 +310,7 @@ internal constructor(private val roomRepository: AppRepository, private val retr
                 override fun onNext(t: String) {}
 
                 override fun onError(t: Throwable) {
-                    if (t is HttpException) {
-                        val body = t.response()?.errorBody()
-                        try {
-                            val error = retrofit.errorConverter.convert(body!!)
-                            mensajeError.postValue(error!!.Message)
-                        } catch (e1: IOException) {
-                            e1.printStackTrace()
-                        }
-                    } else {
-                        mensajeError.postValue(t.message)
-                    }
+                    mensajeError.postValue(t.localizedMessage)
                 }
 
                 override fun onComplete() {
@@ -347,17 +334,7 @@ internal constructor(private val roomRepository: AppRepository, private val retr
                 override fun onSubscribe(d: Disposable) {}
                 override fun onNext(t: Mensaje) {}
                 override fun onError(t: Throwable) {
-                    if (t is HttpException) {
-                        val body = t.response()?.errorBody()
-                        try {
-                            val error = retrofit.errorConverter.convert(body!!)
-                            mensajeError.postValue(error!!.Message)
-                        } catch (e1: IOException) {
-                            e1.printStackTrace()
-                        }
-                    } else {
-                        mensajeError.postValue(t.message)
-                    }
+                    mensajeError.postValue(t.localizedMessage)
                 }
 
                 override fun onComplete() {
@@ -386,17 +363,7 @@ internal constructor(private val roomRepository: AppRepository, private val retr
                 }
 
                 override fun onError(t: Throwable) {
-                    if (t is HttpException) {
-                        val body = t.response()?.errorBody()
-                        try {
-                            val error = retrofit.errorConverter.convert(body!!)
-                            mensajeError.postValue(error!!.Message)
-                        } catch (e1: IOException) {
-                            e1.printStackTrace()
-                        }
-                    } else {
-                        mensajeError.postValue(t.message)
-                    }
+                    mensajeError.postValue(t.localizedMessage)
                 }
             })
     }

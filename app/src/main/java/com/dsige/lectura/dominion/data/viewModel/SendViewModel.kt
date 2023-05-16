@@ -4,8 +4,8 @@ import android.content.Context
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
-import com.dsige.lectura.dominion.data.local.model.*
-import com.dsige.lectura.dominion.data.local.repository.ApiError
+import com.dsige.lectura.dominion.data.local.model.Photo
+import com.dsige.lectura.dominion.data.local.model.Registro
 import com.dsige.lectura.dominion.data.local.repository.AppRepository
 import com.dsige.lectura.dominion.helper.Mensaje
 import com.dsige.lectura.dominion.helper.Util
@@ -21,13 +21,11 @@ import okhttp3.MultipartBody
 import okhttp3.RequestBody
 import retrofit2.HttpException
 import java.io.File
-import java.io.IOException
 import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 
 class SendViewModel @Inject
-internal constructor(private val roomRepository: AppRepository, private val retrofit: ApiError) :
-    ViewModel() {
+internal constructor(private val roomRepository: AppRepository) : ViewModel() {
 
     val mensajeError = MutableLiveData<String>()
     val mensajeSuccess = MutableLiveData<String>()
@@ -64,17 +62,7 @@ internal constructor(private val roomRepository: AppRepository, private val retr
                 override fun onSubscribe(d: Disposable) {}
                 override fun onNext(t: String) {}
                 override fun onError(t: Throwable) {
-                    if (t is HttpException) {
-                        val body = t.response()?.errorBody()
-                        try {
-                            val error = retrofit.errorConverter.convert(body!!)
-                            mensajeError.postValue(error!!.Message)
-                        } catch (e1: IOException) {
-                            e1.printStackTrace()
-                        }
-                    } else {
-                        mensajeError.postValue(t.message)
-                    }
+                    mensajeError.postValue(t.localizedMessage)
                 }
 
                 override fun onComplete() {
@@ -124,7 +112,7 @@ internal constructor(private val roomRepository: AppRepository, private val retr
             })
     }
 
-      fun sendSuministro() {
+    fun sendSuministro() {
         val register: Observable<List<Registro>> = roomRepository.getRegistrosTask()
         register.flatMap { observable ->
             Observable.fromIterable(observable).flatMap { a ->
@@ -151,17 +139,7 @@ internal constructor(private val roomRepository: AppRepository, private val retr
                 }
 
                 override fun onError(t: Throwable) {
-                    if (t is HttpException) {
-                        val body = t.response()?.errorBody()
-                        try {
-                            val error = retrofit.errorConverter.convert(body!!)
-                            mensajeError.postValue(error!!.Message)
-                        } catch (e1: IOException) {
-                            mensajeError.postValue(e1.toString())
-                        }
-                    } else {
-                        mensajeError.postValue(t.message)
-                    }
+                    mensajeError.postValue(t.localizedMessage)
                 }
             })
     }
