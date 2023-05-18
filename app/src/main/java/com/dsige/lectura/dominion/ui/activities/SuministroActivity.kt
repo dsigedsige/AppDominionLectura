@@ -196,7 +196,7 @@ class SuministroActivity : DaggerAppCompatActivity(), View.OnClickListener {
                                         )
                                     }
                                 }
-                                R.id.textViewTelefono -> if (s.telefono.isNotEmpty()) {
+                                R.id.textViewTelefono -> if (s.telefono.isNotEmpty()){
                                     startActivity(
                                         Intent(
                                             Intent.ACTION_DIAL, Uri.parse("tel:" + s.telefono)

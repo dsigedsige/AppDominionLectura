@@ -9,6 +9,7 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Bundle
 import android.os.Environment
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.MenuItem
 import android.widget.TextView
@@ -32,6 +33,7 @@ import com.dsige.lectura.dominion.ui.fragments.SendFragment
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.navigation.NavigationView
+import com.google.firebase.crashlytics.ktx.crashlytics
 
 import com.google.firebase.ktx.Firebase
 import com.google.firebase.remoteconfig.FirebaseRemoteConfig
@@ -252,6 +254,7 @@ class MainActivity : DaggerAppCompatActivity(), NavigationView.OnNavigationItemS
                     val isUpdate = remoteConfig.getBoolean(Util.KEY_UPDATE_ENABLE)
                     if (isUpdate) {
                         val version = remoteConfig.getString(Util.KEY_UPDATE_VERSION)
+                        Log.d("LOG", version)
                         val appVersion = Util.getVersion(this)
                         val url = remoteConfig.getString(Util.KEY_UPDATE_URL)
                         val name = remoteConfig.getString(Util.KEY_UPDATE_NAME)

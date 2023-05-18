@@ -1,5 +1,6 @@
 package com.dsige.lectura.dominion.ui.activities
 
+import android.Manifest
 import android.annotation.SuppressLint
 import android.content.Intent
 import android.location.Address
@@ -31,6 +32,9 @@ import com.dsige.lectura.dominion.helper.annotation.Status.Companion.CORTE
 import com.dsige.lectura.dominion.helper.annotation.Status.Companion.RECONEXION
 import com.dsige.lectura.dominion.ui.adapters.PhotoAdapter
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.permissionx.guolindev.PermissionX
+import com.permissionx.guolindev.request.ExplainScope
+import com.permissionx.guolindev.request.ForwardScope
 import dagger.android.support.DaggerAppCompatActivity
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
 import io.reactivex.rxjava3.core.Observer
@@ -53,6 +57,7 @@ class PhotoActivity : DaggerAppCompatActivity(), View.OnClickListener {
             R.id.buttonPhoto -> formPhoto()
         }
     }
+
 
     private fun formPhoto() {
         val gps = Gps(this)
@@ -163,9 +168,25 @@ class PhotoActivity : DaggerAppCompatActivity(), View.OnClickListener {
         outState.putString("fileName", direction)
         outState.putString("nameImg", nameImg)
         outState.putInt("parentId", parentId)
+        outState.putString("fechaAsignacion", fechaAsignacion)
+        outState.putString("latitud", latitud)
+        outState.putString("longitud", longitud)
+        outState.putInt("receive", receive)
+        outState.putInt("tipo", tipo)
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        savedInstanceState?.apply {
+            nameImg = getString("nameImg", "")
+            direction = getString("fileName", "")
+            nameImg = getString("nameImg", "")
+            parentId = getInt("parentId", 0)
+            fechaAsignacion = getString("fechaAsignacion", "")
+            latitud = getString("latitud", "")
+            longitud = getString("longitud", "")
+            receive = getInt("receive", 0)
+            tipo = getInt("tipo", 0)
+        }
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_photo)
         val b = intent.extras

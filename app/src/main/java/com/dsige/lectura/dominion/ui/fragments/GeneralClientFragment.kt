@@ -91,11 +91,10 @@ class GeneralClientFragment : DaggerFragment(), View.OnClickListener, TextWatche
             R.id.fabCameraTiempoVidaBateria -> dialogMenuPhotoGalery(v, 12, 0, 8)
             R.id.fabFotoPanoramica -> dialogMenuPhotoGalery(v, 13, 0, 9)
             R.id.fabCameraCabinete -> dialogMenuPhotoGalery(v, 14, 0, 10)
-            R.id.fabRegister -> formRegisterClient()
-        }
+            R.id.fabRegister -> formRegisterClient()        }
     }
 
-    private fun formRegisterClient() {
+    private fun formRegisterClient(){
         val gps = Gps(requireContext())
         if (gps.isLocationEnabled()) {
             if (gps.getLatitude().toString() != "0.0" || gps.getLongitude()

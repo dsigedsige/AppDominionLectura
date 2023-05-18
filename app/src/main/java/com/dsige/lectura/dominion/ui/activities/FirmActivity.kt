@@ -12,8 +12,8 @@ import com.dsige.lectura.dominion.data.local.model.Photo
 import com.dsige.lectura.dominion.data.viewModel.SuministroViewModel
 import com.dsige.lectura.dominion.data.viewModel.ViewModelFactory
 import com.dsige.lectura.dominion.helper.Gps
-import com.dsige.lectura.dominion.helper.Util
 import com.dsige.lectura.dominion.helper.Permission.requestPermissions
+import com.dsige.lectura.dominion.helper.Util
 import dagger.android.support.DaggerAppCompatActivity
 import kotlinx.android.synthetic.main.activity_firm.*
 import javax.inject.Inject
