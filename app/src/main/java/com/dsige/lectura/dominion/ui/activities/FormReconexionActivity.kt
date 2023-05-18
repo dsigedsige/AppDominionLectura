@@ -4,6 +4,7 @@ import android.Manifest
 import android.annotation.SuppressLint
 import android.content.Intent
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.Menu
@@ -17,65 +18,46 @@ import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.DividerItemDecoration
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import com.dsige.lectura.dominion.ui.adapters.DetalleGrupoAdapter
 import com.dsige.lectura.dominion.R
 import com.dsige.lectura.dominion.data.local.model.*
 import com.dsige.lectura.dominion.data.viewModel.SuministroViewModel
 import com.dsige.lectura.dominion.data.viewModel.ViewModelFactory
 import com.dsige.lectura.dominion.helper.Gps
+import com.dsige.lectura.dominion.helper.Permission.requestPermissions
 import com.dsige.lectura.dominion.helper.PreferencesManager
 import com.dsige.lectura.dominion.helper.Util
+import com.dsige.lectura.dominion.ui.adapters.DetalleGrupoAdapter
 import com.dsige.lectura.dominion.ui.adapters.MenuItemAdapter
 import com.dsige.lectura.dominion.ui.adapters.MotivoAdapter
 import com.dsige.lectura.dominion.ui.listeners.OnItemClickListener
 import com.faltenreich.skeletonlayout.Skeleton
 import com.faltenreich.skeletonlayout.createSkeleton
-import com.permissionx.guolindev.PermissionX
-import com.permissionx.guolindev.request.ExplainScope
-import com.permissionx.guolindev.request.ForwardScope
 import dagger.android.support.DaggerAppCompatActivity
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
 import io.reactivex.rxjava3.core.Observer
 import io.reactivex.rxjava3.disposables.Disposable
 import io.reactivex.rxjava3.schedulers.Schedulers
-import kotlinx.android.synthetic.main.activity_form_corte.*
 import kotlinx.android.synthetic.main.activity_form_reconexion.*
-import kotlinx.android.synthetic.main.activity_form_reconexion.buttonGrabar
-import kotlinx.android.synthetic.main.activity_form_reconexion.buttonInicio
-import kotlinx.android.synthetic.main.activity_form_reconexion.editTextArtefacto
-import kotlinx.android.synthetic.main.activity_form_reconexion.editTextCausa
-import kotlinx.android.synthetic.main.activity_form_reconexion.editTextDialogObservacion
-import kotlinx.android.synthetic.main.activity_form_reconexion.editTextLectura
-import kotlinx.android.synthetic.main.activity_form_reconexion.editTextLectura2
-import kotlinx.android.synthetic.main.activity_form_reconexion.editTextMedidor
-import kotlinx.android.synthetic.main.activity_form_reconexion.editTextMotivo
-import kotlinx.android.synthetic.main.activity_form_reconexion.editTextObservacion
-import kotlinx.android.synthetic.main.activity_form_reconexion.editTextResultado
-import kotlinx.android.synthetic.main.activity_form_reconexion.editTextUbicacion
-import kotlinx.android.synthetic.main.activity_form_reconexion.imageViewMap
-import kotlinx.android.synthetic.main.activity_form_reconexion.layoutLectura
-import kotlinx.android.synthetic.main.activity_form_reconexion.layoutMedidor
-import kotlinx.android.synthetic.main.activity_form_reconexion.layoutNroLectura
-import kotlinx.android.synthetic.main.activity_form_reconexion.layoutObservacion
-import kotlinx.android.synthetic.main.activity_form_reconexion.linearLayout
-import kotlinx.android.synthetic.main.activity_form_reconexion.skeletonBody
-import kotlinx.android.synthetic.main.activity_form_reconexion.skeletonLayout
-import kotlinx.android.synthetic.main.activity_form_reconexion.textViewCliente
-import kotlinx.android.synthetic.main.activity_form_reconexion.textViewConexion
-import kotlinx.android.synthetic.main.activity_form_reconexion.textViewContrato
-import kotlinx.android.synthetic.main.activity_form_reconexion.textViewDireccion
-import kotlinx.android.synthetic.main.activity_form_reconexion.textViewFHAviso
-import kotlinx.android.synthetic.main.activity_form_reconexion.textViewMedidor
-import kotlinx.android.synthetic.main.activity_form_reconexion.textViewOrden
-import kotlinx.android.synthetic.main.activity_form_reconexion.textViewTelefono
-import kotlinx.android.synthetic.main.activity_form_reconexion.toolbar
 import javax.inject.Inject
 
 class FormReconexionActivity : DaggerAppCompatActivity(), View.OnClickListener {
 
     override fun onClick(v: View) {
         when (v.id) {
-            R.id.buttonGrabar -> checkPermissionLocation()
+            R.id.buttonGrabar ->  requestPermissions(
+                arrayOf(
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                        Manifest.permission.ACCESS_FINE_LOCATION
+                    } else {
+                        Manifest.permission.ACCESS_FINE_LOCATION
+                        Manifest.permission.READ_EXTERNAL_STORAGE
+                        Manifest.permission.WRITE_EXTERNAL_STORAGE
+                    }
+                ),
+                getString(R.string.dialog_accept_permission)
+            ) {
+                formRegistro()
+            }
             R.id.editTextMotivo -> dialogSpinner(1)
             R.id.editTextDialogObservacion -> dialogSpinner(2)
             R.id.editTextArtefacto -> dialogSpinner(3)
@@ -314,8 +296,8 @@ class FormReconexionActivity : DaggerAppCompatActivity(), View.OnClickListener {
         direccion = s.suministro_Direccion
         textViewOrden.text = String.format("Orden : %s", s.orden)
         textViewTelefono.text = s.telefono
-        if (s.telefono.isNotEmpty()){
-            textViewTelefono.setOnClickListener{
+        if (s.telefono.isNotEmpty()) {
+            textViewTelefono.setOnClickListener {
                 startActivity(
                     Intent(
                         Intent.ACTION_DIAL, Uri.parse("tel:" + s.telefono)
@@ -415,30 +397,6 @@ class FormReconexionActivity : DaggerAppCompatActivity(), View.OnClickListener {
             })
         skeleton.showSkeleton()
         buttonInicio.visibility = View.VISIBLE
-    }
-
-    private fun checkPermissionLocation() {
-        PermissionX.init(this).permissions(
-            Manifest.permission.ACCESS_FINE_LOCATION
-        ).onExplainRequestReason { scope: ExplainScope, deniedList: List<String>, _: Boolean ->
-            scope.showRequestReasonDialog(
-                deniedList,
-                getString(R.string.dialog_accept_permission_location),
-                getString(R.string.action_ok),
-                getString(R.string.action_cancel)
-            )
-        }.onForwardToSettings { scope: ForwardScope, deniedList: List<String> ->
-            scope.showForwardToSettingsDialog(
-                deniedList,
-                getString(R.string.dialog_config_permission),
-                getString(R.string.action_config_manual),
-                getString(R.string.action_cancel)
-            )
-        }.request { allGranted, _, _ ->
-            if (allGranted) {
-                formRegistro()
-            }
-        }
     }
 
     private fun formRegistro() {

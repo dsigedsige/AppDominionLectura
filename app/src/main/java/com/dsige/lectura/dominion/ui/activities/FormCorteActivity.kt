@@ -3,6 +3,7 @@ package com.dsige.lectura.dominion.ui.activities
 import android.Manifest
 import android.annotation.SuppressLint
 import android.content.Intent
+import android.os.Build
 import android.os.Bundle
 import android.view.*
 import android.widget.TextView
@@ -13,22 +14,20 @@ import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.DividerItemDecoration
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import com.dsige.lectura.dominion.ui.adapters.DetalleGrupoAdapter
 import com.dsige.lectura.dominion.R
 import com.dsige.lectura.dominion.data.local.model.*
 import com.dsige.lectura.dominion.data.viewModel.SuministroViewModel
 import com.dsige.lectura.dominion.data.viewModel.ViewModelFactory
 import com.dsige.lectura.dominion.helper.Gps
+import com.dsige.lectura.dominion.helper.Permission.requestPermissions
 import com.dsige.lectura.dominion.helper.PreferencesManager
 import com.dsige.lectura.dominion.helper.Util
+import com.dsige.lectura.dominion.ui.adapters.DetalleGrupoAdapter
 import com.dsige.lectura.dominion.ui.adapters.MenuItemAdapter
 import com.dsige.lectura.dominion.ui.adapters.MotivoAdapter
 import com.dsige.lectura.dominion.ui.listeners.OnItemClickListener
 import com.faltenreich.skeletonlayout.Skeleton
 import com.faltenreich.skeletonlayout.createSkeleton
-import com.permissionx.guolindev.PermissionX
-import com.permissionx.guolindev.request.ExplainScope
-import com.permissionx.guolindev.request.ForwardScope
 import dagger.android.support.DaggerAppCompatActivity
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
 import io.reactivex.rxjava3.core.Observer
@@ -41,7 +40,20 @@ class FormCorteActivity : DaggerAppCompatActivity(), View.OnClickListener {
 
     override fun onClick(v: View) {
         when (v.id) {
-            R.id.buttonGrabar -> checkPermissionLocation()
+            R.id.buttonGrabar -> requestPermissions(
+                arrayOf(
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                        Manifest.permission.ACCESS_FINE_LOCATION
+                    } else {
+                        Manifest.permission.ACCESS_FINE_LOCATION
+                        Manifest.permission.READ_EXTERNAL_STORAGE
+                        Manifest.permission.WRITE_EXTERNAL_STORAGE
+                    }
+                ),
+                getString(R.string.dialog_accept_permission)
+            ) {
+                formRegistro()
+            }
             R.id.editTextMotivo -> dialogSpinner(1)
             R.id.editTextDialogObservacion -> dialogSpinner(2)
             R.id.editTextArtefacto -> dialogSpinner(3)
@@ -393,30 +405,6 @@ class FormCorteActivity : DaggerAppCompatActivity(), View.OnClickListener {
             })
         skeleton.showSkeleton()
         buttonInicio.visibility = View.VISIBLE
-    }
-
-    private fun checkPermissionLocation() {
-        PermissionX.init(this).permissions(
-            Manifest.permission.ACCESS_FINE_LOCATION
-        ).onExplainRequestReason { scope: ExplainScope, deniedList: List<String>, _: Boolean ->
-            scope.showRequestReasonDialog(
-                deniedList,
-                getString(R.string.dialog_accept_permission_location),
-                getString(R.string.action_ok),
-                getString(R.string.action_cancel)
-            )
-        }.onForwardToSettings { scope: ForwardScope, deniedList: List<String> ->
-            scope.showForwardToSettingsDialog(
-                deniedList,
-                getString(R.string.dialog_config_permission),
-                getString(R.string.action_config_manual),
-                getString(R.string.action_cancel)
-            )
-        }.request { allGranted, _, _ ->
-            if (allGranted) {
-                formRegistro()
-            }
-        }
     }
 
     private fun formRegistro() {

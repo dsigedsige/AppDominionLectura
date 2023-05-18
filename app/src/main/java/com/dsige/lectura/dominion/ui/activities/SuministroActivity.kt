@@ -1,7 +1,9 @@
 package com.dsige.lectura.dominion.ui.activities
 
+import android.Manifest
 import android.content.Intent
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.view.KeyEvent
 import android.view.Menu
@@ -18,6 +20,7 @@ import com.dsige.lectura.dominion.data.local.model.SuministroLectura
 import com.dsige.lectura.dominion.data.local.model.SuministroReconexion
 import com.dsige.lectura.dominion.data.viewModel.SuministroViewModel
 import com.dsige.lectura.dominion.data.viewModel.ViewModelFactory
+import com.dsige.lectura.dominion.helper.Permission.requestPermissions
 import com.dsige.lectura.dominion.helper.Util
 import com.dsige.lectura.dominion.ui.adapters.ClientesAdapter
 import com.dsige.lectura.dominion.ui.adapters.SuministroCortesAdapter
@@ -193,7 +196,7 @@ class SuministroActivity : DaggerAppCompatActivity(), View.OnClickListener {
                                         )
                                     }
                                 }
-                                R.id.textViewTelefono -> if (s.telefono.isNotEmpty()){
+                                R.id.textViewTelefono -> if (s.telefono.isNotEmpty()) {
                                     startActivity(
                                         Intent(
                                             Intent.ACTION_DIAL, Uri.parse("tel:" + s.telefono)
@@ -223,10 +226,23 @@ class SuministroActivity : DaggerAppCompatActivity(), View.OnClickListener {
             estado == 7 -> {
                 clienteAdapter = ClientesAdapter(object : OnItemClickListener.ClientesListener {
                     override fun onItemClick(c: GrandesClientes, v: View, position: Int) {
-                        startActivity(
-                            Intent(this@SuministroActivity, BigClientsActivity::class.java)
-                                .putExtra("clienteId", c.clienteId)
-                        )
+                        requestPermissions(
+                            arrayOf(
+                                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                                    Manifest.permission.ACCESS_FINE_LOCATION
+                                } else {
+                                    Manifest.permission.ACCESS_FINE_LOCATION
+                                    Manifest.permission.READ_EXTERNAL_STORAGE
+                                    Manifest.permission.WRITE_EXTERNAL_STORAGE
+                                }
+                            ),
+                            getString(R.string.dialog_accept_permission)
+                        ) {
+                            startActivity(
+                                Intent(this@SuministroActivity, BigClientsActivity::class.java)
+                                    .putExtra("clienteId", c.clienteId)
+                            )
+                        }
                     }
                 })
                 recyclerView.adapter = clienteAdapter

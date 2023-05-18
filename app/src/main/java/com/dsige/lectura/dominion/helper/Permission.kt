@@ -5,6 +5,11 @@ import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Build
 import androidx.core.app.ActivityCompat
+import androidx.fragment.app.FragmentActivity
+import com.dsige.lectura.dominion.R
+import com.permissionx.guolindev.PermissionX
+import com.permissionx.guolindev.request.ExplainScope
+import com.permissionx.guolindev.request.ForwardScope
 
 object Permission {
 
@@ -36,5 +41,47 @@ object Permission {
             }
         }
         return true
+    }
+
+    fun FragmentActivity.requestPermissions(
+        permissions: Array<String>,
+        dialogTitle: String,
+        onPermissionsGranted: () -> Unit
+    ) {
+        PermissionX.init(this)
+            .permissions(*permissions)
+            .onExplainRequestReason { scope, deniedList, _ ->
+                showRequestReasonDialog(dialogTitle, scope, deniedList)
+            }
+            .onForwardToSettings { scope, deniedList ->
+                showForwardToSettingsDialog(scope, deniedList)
+            }
+            .request { allGranted, _, _ ->
+                if (allGranted) {
+                    onPermissionsGranted()
+                }
+            }
+    }
+
+    private fun Context.showRequestReasonDialog(
+        dialogTitle: String,
+        scope: ExplainScope,
+        deniedList: List<String>
+    ) {
+        scope.showRequestReasonDialog(
+            deniedList,
+            dialogTitle,//
+            getString(R.string.action_ok),
+            getString(R.string.action_cancel)
+        )
+    }
+
+    private fun Context.showForwardToSettingsDialog(scope: ForwardScope, deniedList: List<String>) {
+        scope.showForwardToSettingsDialog(
+            deniedList,
+            getString(R.string.dialog_config_permission),
+            getString(R.string.action_config_manual),
+            getString(R.string.action_cancel)
+        )
     }
 }

@@ -13,9 +13,7 @@ import com.dsige.lectura.dominion.data.viewModel.SuministroViewModel
 import com.dsige.lectura.dominion.data.viewModel.ViewModelFactory
 import com.dsige.lectura.dominion.helper.Gps
 import com.dsige.lectura.dominion.helper.Util
-import com.permissionx.guolindev.PermissionX
-import com.permissionx.guolindev.request.ExplainScope
-import com.permissionx.guolindev.request.ForwardScope
+import com.dsige.lectura.dominion.helper.Permission.requestPermissions
 import dagger.android.support.DaggerAppCompatActivity
 import kotlinx.android.synthetic.main.activity_firm.*
 import javax.inject.Inject
@@ -110,37 +108,32 @@ class FirmActivity : DaggerAppCompatActivity(), View.OnClickListener {
     }
 
     private fun checkPermissionLocation() {
-        PermissionX.init(this).permissions(
-            Manifest.permission.ACCESS_FINE_LOCATION
-        ).onExplainRequestReason { scope: ExplainScope, deniedList: List<String>, _: Boolean ->
-            scope.showRequestReasonDialog(
-                deniedList,
-                getString(R.string.dialog_accept_permission_location),
-                getString(R.string.action_ok),
-                getString(R.string.action_cancel)
-            )
-        }.onForwardToSettings { scope: ForwardScope, deniedList: List<String> ->
-            scope.showForwardToSettingsDialog(
-                deniedList,
-                getString(R.string.dialog_config_permission),
-                getString(R.string.action_config_manual),
-                getString(R.string.action_cancel)
-            )
-        }.request { allGranted, _, _ ->
-            if (allGranted) {
-                save()
-            }
+        requestPermissions(
+            arrayOf(
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                    Manifest.permission.ACCESS_FINE_LOCATION
+                } else {
+                    Manifest.permission.ACCESS_FINE_LOCATION
+                    Manifest.permission.READ_EXTERNAL_STORAGE
+                    Manifest.permission.WRITE_EXTERNAL_STORAGE
+                }
+            ),
+            getString(R.string.dialog_accept_permission)
+        ) {
+            save()
         }
     }
 
-    private fun save(){
+    private fun save() {
         if (paintView.validDraw()) {
             val gps = Gps(this@FirmActivity)
             if (gps.isLocationEnabled()) {
-                if (gps.getLatitude().toString() == "0.0" || gps.getLongitude().toString() == "0.0") {
+                if (gps.getLatitude().toString() == "0.0" || gps.getLongitude()
+                        .toString() == "0.0"
+                ) {
                     gps.showAlert(this@FirmActivity)
                 } else {
-                    val name = paintView.save(this@FirmActivity,receive, tipo, tipoFirma)
+                    val name = paintView.save(this@FirmActivity, receive, tipo, tipoFirma)
                     p.conformidad = 2
                     p.iD_Suministro = receive
                     p.rutaFoto = name

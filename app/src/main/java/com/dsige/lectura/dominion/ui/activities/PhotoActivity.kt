@@ -1,6 +1,5 @@
 package com.dsige.lectura.dominion.ui.activities
 
-import android.Manifest
 import android.annotation.SuppressLint
 import android.content.Intent
 import android.location.Address
@@ -32,9 +31,6 @@ import com.dsige.lectura.dominion.helper.annotation.Status.Companion.CORTE
 import com.dsige.lectura.dominion.helper.annotation.Status.Companion.RECONEXION
 import com.dsige.lectura.dominion.ui.adapters.PhotoAdapter
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
-import com.permissionx.guolindev.PermissionX
-import com.permissionx.guolindev.request.ExplainScope
-import com.permissionx.guolindev.request.ForwardScope
 import dagger.android.support.DaggerAppCompatActivity
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
 import io.reactivex.rxjava3.core.Observer
@@ -54,31 +50,7 @@ class PhotoActivity : DaggerAppCompatActivity(), View.OnClickListener {
     override fun onClick(v: View) {
         when (v.id) {
             R.id.buttonGrabar -> formValidate()
-            R.id.buttonPhoto -> checkPermissionLocation()
-        }
-    }
-
-    private fun checkPermissionLocation() {
-        PermissionX.init(this).permissions(
-            Manifest.permission.ACCESS_FINE_LOCATION
-        ).onExplainRequestReason { scope: ExplainScope, deniedList: List<String>, _: Boolean ->
-            scope.showRequestReasonDialog(
-                deniedList,
-                getString(R.string.dialog_accept_permission_location),
-                getString(R.string.action_ok),
-                getString(R.string.action_cancel)
-            )
-        }.onForwardToSettings { scope: ForwardScope, deniedList: List<String> ->
-            scope.showForwardToSettingsDialog(
-                deniedList,
-                getString(R.string.dialog_config_permission),
-                getString(R.string.action_config_manual),
-                getString(R.string.action_cancel)
-            )
-        }.request { allGranted, _, _ ->
-            if (allGranted) {
-                formPhoto()
-            }
+            R.id.buttonPhoto -> formPhoto()
         }
     }
 
