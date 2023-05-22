@@ -6,11 +6,10 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Filter
-import com.dsige.lectura.dominion.R
 import com.dsige.lectura.dominion.data.local.model.SuministroReconexion
+import com.dsige.lectura.dominion.databinding.CardviewSuministroReconexionBinding
 import com.dsige.lectura.dominion.helper.Util
 import com.dsige.lectura.dominion.ui.listeners.OnItemClickListener
-import kotlinx.android.synthetic.main.cardview_suministro_reconexion.view.*
 import java.util.*
 
 class SuministroReconexionAdapter(private var listener: OnItemClickListener.ReconexionListener) :
@@ -27,11 +26,10 @@ class SuministroReconexionAdapter(private var listener: OnItemClickListener.Reco
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
-        val v = LayoutInflater.from(parent.context)
-            .inflate(R.layout.cardview_suministro_reconexion, parent, false)
-        return ViewHolder(v!!)
+        return from(parent)
     }
 
+    fun from(parent: ViewGroup) = ViewHolder(CardviewSuministroReconexionBinding.inflate(LayoutInflater.from(parent.context), parent, false))
     override fun onBindViewHolder(holder: ViewHolder, position: Int) {
         holder.bind(suministrosList[position], listener)
     }
@@ -40,25 +38,25 @@ class SuministroReconexionAdapter(private var listener: OnItemClickListener.Reco
         return suministrosList.size
     }
 
-    inner class ViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
+    inner class ViewHolder(private val binding: CardviewSuministroReconexionBinding) : RecyclerView.ViewHolder(binding.root) {
         internal fun bind(
             s: SuministroReconexion, listener: OnItemClickListener.ReconexionListener
         ) = with(itemView) {
-            textViewOrden.text = String.format("Orden: %s", s.orden)
-            textViewContrato.text = String.format("C: %s", s.suministro_Numero)
-            textViewMedidor.text = String.format("M: %s", s.suministro_Medidor)
-            textViewCliente.text = s.suministro_Cliente
-            textViewTelefono.text = s.telefono
-            textViewDireccion.text = s.suministro_Direccion
-            textViewFHAviso.text = String.format("%s %s", s.fechaAviso, s.horaAviso)
+            binding.textViewOrden.text = String.format("Orden: %s", s.orden)
+            binding.textViewContrato.text = String.format("C: %s", s.suministro_Numero)
+            binding.textViewMedidor.text = String.format("M: %s", s.suministro_Medidor)
+            binding.textViewCliente.text = s.suministro_Cliente
+            binding.textViewTelefono.text = s.telefono
+            binding.textViewDireccion.text = s.suministro_Direccion
+            binding.textViewFHAviso.text = String.format("%s %s", s.fechaAviso, s.horaAviso)
             itemView.setOnClickListener { v -> listener.onItemClick(s, v, bindingAdapterPosition) }
-            imageViewMap.setOnClickListener { v ->
+            binding.imageViewMap.setOnClickListener { v ->
                 listener.onItemClick(s, v, bindingAdapterPosition)
             }
-            textViewTelefono.setOnClickListener { v ->
+            binding.textViewTelefono.setOnClickListener { v ->
                 listener.onItemClick(s, v, bindingAdapterPosition)
             }
-            imageViewMap.visibility = View.GONE
+            binding.imageViewMap.visibility = View.GONE
         }
     }
 

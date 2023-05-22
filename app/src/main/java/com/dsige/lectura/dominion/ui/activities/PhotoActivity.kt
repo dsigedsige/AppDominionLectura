@@ -1,6 +1,5 @@
 package com.dsige.lectura.dominion.ui.activities
 
-import android.Manifest
 import android.annotation.SuppressLint
 import android.content.Intent
 import android.location.Address
@@ -8,45 +7,47 @@ import android.os.Build
 import android.os.Bundle
 import android.os.StrictMode
 import android.provider.MediaStore
+import android.util.Log
 import android.view.KeyEvent
 import android.view.LayoutInflater
 import android.view.Menu
 import android.view.View
 import android.widget.TextView
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.activity.viewModels
 import androidx.appcompat.app.AlertDialog
+import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.view.ContextThemeWrapper
 import androidx.appcompat.widget.PopupMenu
 import androidx.core.content.FileProvider
-import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.GridLayoutManager
 import com.dsige.lectura.dominion.BuildConfig
 import com.dsige.lectura.dominion.R
 import com.dsige.lectura.dominion.data.local.model.Photo
 import com.dsige.lectura.dominion.data.viewModel.SuministroViewModel
-import com.dsige.lectura.dominion.data.viewModel.ViewModelFactory
+import com.dsige.lectura.dominion.databinding.ActivityPhotoBinding
 import com.dsige.lectura.dominion.helper.Gps
 import com.dsige.lectura.dominion.helper.Util
 import com.dsige.lectura.dominion.helper.annotation.Status.Companion.CORTE
 import com.dsige.lectura.dominion.helper.annotation.Status.Companion.RECONEXION
 import com.dsige.lectura.dominion.ui.adapters.PhotoAdapter
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
-import com.permissionx.guolindev.PermissionX
-import com.permissionx.guolindev.request.ExplainScope
-import com.permissionx.guolindev.request.ForwardScope
-import dagger.android.support.DaggerAppCompatActivity
+import dagger.hilt.android.AndroidEntryPoint
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
 import io.reactivex.rxjava3.core.Observer
 import io.reactivex.rxjava3.disposables.Disposable
 import io.reactivex.rxjava3.schedulers.Schedulers
-import kotlinx.android.synthetic.main.activity_photo.*
 import java.io.File
 import java.io.IOException
-import javax.inject.Inject
 
-class PhotoActivity : DaggerAppCompatActivity(), View.OnClickListener {
+@AndroidEntryPoint
+class PhotoActivity : AppCompatActivity(), View.OnClickListener {
 
+    private val binding by lazy {
+        ActivityPhotoBinding.inflate(layoutInflater)
+    }
     companion object {
         private const val REQUEST_SHOW_SETTINGS = 123
     }
@@ -78,7 +79,7 @@ class PhotoActivity : DaggerAppCompatActivity(), View.OnClickListener {
             gps.showSettingsAlert(this)
             return
         }
-        buttonPhoto.visibility = View.INVISIBLE
+        binding.buttonPhoto.visibility = View.INVISIBLE
         when {
             tipo <= 2 || tipo == 9 || tipo == 10 -> {
                 if (cantidad < 1) {
@@ -136,9 +137,7 @@ class PhotoActivity : DaggerAppCompatActivity(), View.OnClickListener {
         }
     }
 
-    @Inject
-    lateinit var viewModelFactory: ViewModelFactory
-    private lateinit var suministroViewModel: SuministroViewModel
+    private val suministroViewModel by viewModels<SuministroViewModel>()
     private lateinit var builder: AlertDialog.Builder
     private var dialog: AlertDialog? = null
 
@@ -188,7 +187,7 @@ class PhotoActivity : DaggerAppCompatActivity(), View.OnClickListener {
             tipo = getInt("tipo", 0)
         }
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_photo)
+        setContentView(binding.root)
         val b = intent.extras
         if (b != null) {
             receive = b.getInt("envioId")
@@ -216,8 +215,6 @@ class PhotoActivity : DaggerAppCompatActivity(), View.OnClickListener {
     }
 
     private fun bindUI(id: Int, tipo: Int) {
-        suministroViewModel =
-            ViewModelProvider(this, viewModelFactory)[SuministroViewModel::class.java]
         lifecycle.addObserver(suministroViewModel)
         suministroViewModel.addressUpdates.observe(this, this::onAddressUpdate)
         suministroViewModel.resolveSettingsEvent.observe(this) {
@@ -226,11 +223,11 @@ class PhotoActivity : DaggerAppCompatActivity(), View.OnClickListener {
                 REQUEST_SHOW_SETTINGS
             )
         }
-        setSupportActionBar(toolbar)
+        setSupportActionBar(binding.toolbar)
         supportActionBar?.title = "Ingresar Foto"
         if (tipo != CORTE) {
             supportActionBar!!.setDisplayHomeAsUpEnabled(true)
-            toolbar.setNavigationOnClickListener {
+            binding.toolbar.setNavigationOnClickListener {
                 when (tipo) {
                     4 -> goBackActivity(FormReconexionActivity::class.java)
                     else -> goBackActivity(FormLecturaActivity::class.java)
@@ -243,11 +240,11 @@ class PhotoActivity : DaggerAppCompatActivity(), View.OnClickListener {
             online = it.operario_EnvioEn_Linea
         }
 
-        buttonGrabar.setOnClickListener(this)
-        buttonPhoto.setOnClickListener(this)
+        binding.buttonGrabar.setOnClickListener(this)
+        binding.buttonPhoto.setOnClickListener(this)
 
         if (tipo == 4) {
-            buttonGrabar.text = String.format("Siguiente")
+            binding.buttonGrabar.text = String.format("Siguiente")
         }
 
         suministroViewModel.getRegistroBySuministro(id).observe(this) {
@@ -262,9 +259,9 @@ class PhotoActivity : DaggerAppCompatActivity(), View.OnClickListener {
                 showPopupMenu(photo, view)
             }
         })
-        recyclerView.itemAnimator = DefaultItemAnimator()
-        recyclerView.layoutManager = layoutManager
-        recyclerView.adapter = photoAdapter
+        binding.recyclerView.itemAnimator = DefaultItemAnimator()
+        binding.recyclerView.layoutManager = layoutManager
+        binding.recyclerView.adapter = photoAdapter
 
 
         suministroViewModel.getPhotoAllBySuministro(id, tipo, 0).observe(this) {
@@ -273,19 +270,19 @@ class PhotoActivity : DaggerAppCompatActivity(), View.OnClickListener {
         }
 
         suministroViewModel.mensajeAlert.observe(this) {
-            buttonPhoto.visibility = View.VISIBLE
+            binding.buttonPhoto.visibility = View.VISIBLE
             Util.dialogMensaje(this, "Mensaje", it)
         }
         suministroViewModel.mensajeError.observe(this) {
             if (it != null) {
-                buttonPhoto.visibility = View.VISIBLE
+                binding.buttonPhoto.visibility = View.VISIBLE
                 closeLoad()
                 Util.toastMensaje(this, it)
             }
         }
         suministroViewModel.mensajeSuccess.observe(this) {
             if (it != null) {
-                buttonPhoto.visibility = View.VISIBLE
+                binding.buttonPhoto.visibility = View.VISIBLE
                 closeLoad()
                 if (it == "firma") {
                     val intent = Intent(this@PhotoActivity, ReconexionFirmActivity::class.java)
@@ -439,7 +436,7 @@ class PhotoActivity : DaggerAppCompatActivity(), View.OnClickListener {
                     tipo = tipo
                 )
             }
-            buttonPhoto.visibility = View.VISIBLE
+            binding.buttonPhoto.visibility = View.VISIBLE
         }
 
     private fun updateData(receive: Int, tipo: Int, guardar: Boolean) {

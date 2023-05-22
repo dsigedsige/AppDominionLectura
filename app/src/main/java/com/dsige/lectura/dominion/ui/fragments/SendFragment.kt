@@ -10,37 +10,40 @@ import android.view.ViewGroup
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.view.ContextThemeWrapper
+import androidx.fragment.app.Fragment
+import androidx.fragment.app.viewModels
 import androidx.lifecycle.ViewModelProvider
 import com.dsige.lectura.dominion.R
 import com.dsige.lectura.dominion.data.viewModel.SendViewModel
-import com.dsige.lectura.dominion.data.viewModel.ViewModelFactory
+import com.dsige.lectura.dominion.databinding.FragmentSendBinding
 import com.dsige.lectura.dominion.helper.Util
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
-import dagger.android.support.DaggerFragment
-import kotlinx.android.synthetic.main.fragment_send.*
+import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 
 private const val ARG_PARAM1 = "param1"
 private const val ARG_PARAM2 = "param2"
 
-class SendFragment : DaggerFragment(), View.OnClickListener {
+@AndroidEntryPoint
+class SendFragment : Fragment(), View.OnClickListener {
 
+    private val binding by lazy {
+        FragmentSendBinding.inflate(layoutInflater)
+    }
     override fun onClick(v: View) {
         when (v.id) {
             R.id.btnEnvio -> {
-                btnEnvio.visibility = View.INVISIBLE
+                binding.btnEnvio.visibility = View.INVISIBLE
                 confirmSend(1)
             }
             R.id.btnFile -> {
-                btnFile.visibility = View.INVISIBLE
+                binding.btnFile.visibility = View.INVISIBLE
                 confirmSend(2)
             }
         }
     }
 
-    @Inject
-    lateinit var viewModelFactory: ViewModelFactory
-    private lateinit var sendViewModel: SendViewModel
+    private val sendViewModel by viewModels<SendViewModel>()
     private lateinit var builder: AlertDialog.Builder
     private var dialog: AlertDialog? = null
 
@@ -57,9 +60,7 @@ class SendFragment : DaggerFragment(), View.OnClickListener {
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?
-    ): View? {
-        return inflater.inflate(R.layout.fragment_send, container, false)
-    }
+    ) = binding.root
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
@@ -67,28 +68,25 @@ class SendFragment : DaggerFragment(), View.OnClickListener {
     }
 
     private fun bindUI() {
-        sendViewModel =
-            ViewModelProvider(this, viewModelFactory)[SendViewModel::class.java]
-
         sendViewModel.getRegistros().observe(viewLifecycleOwner) {
             if (it != null) {
                 if (it.isEmpty()) {
-                    textViewValue.visibility = View.INVISIBLE
+                    binding.textViewValue.visibility = View.INVISIBLE
                 }
-                textViewValue.text = it.size.toString()
-                txt1.text = String.format("Registros : %s", it.size)
+                binding.textViewValue.text = it.size.toString()
+                binding.txt1.text = String.format("Registros : %s", it.size)
             }
         }
 
         sendViewModel.getPhotos().observe(viewLifecycleOwner) {
             if (it != null) {
-                txt2.text = String.format("Fotos : %s", it.size)
+                binding.txt2.text = String.format("Fotos : %s", it.size)
             }
         }
 
         sendViewModel.mensajeSuccess.observe(viewLifecycleOwner) {
-            btnEnvio.visibility = View.VISIBLE
-            btnFile.visibility = View.VISIBLE
+            binding.btnEnvio.visibility = View.VISIBLE
+            binding.btnFile.visibility = View.VISIBLE
             closeLoad()
             if (it == "Ok") {
                 Looper.myLooper()?.let { i ->
@@ -103,14 +101,14 @@ class SendFragment : DaggerFragment(), View.OnClickListener {
         }
 
         sendViewModel.mensajeError.observe(viewLifecycleOwner) {
-            btnEnvio.visibility = View.VISIBLE
-            btnFile.visibility = View.VISIBLE
+            binding.btnEnvio.visibility = View.VISIBLE
+            binding.btnFile.visibility = View.VISIBLE
             closeLoad()
             Util.toastMensaje(requireContext(), it)
         }
 
-        btnEnvio.setOnClickListener(this)
-        btnFile.setOnClickListener(this)
+        binding.btnEnvio.setOnClickListener(this)
+        binding.btnFile.setOnClickListener(this)
     }
 
     private fun confirmSend(tipo: Int) {

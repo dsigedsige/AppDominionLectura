@@ -12,6 +12,7 @@ import com.dsige.lectura.dominion.data.local.repository.AppRepository
 import com.dsige.lectura.dominion.helper.Mensaje
 import com.dsige.lectura.dominion.helper.Util
 import com.google.gson.Gson
+import dagger.hilt.android.lifecycle.HiltViewModel
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
 import io.reactivex.rxjava3.core.CompletableObserver
 import io.reactivex.rxjava3.core.Observable
@@ -24,8 +25,8 @@ import okhttp3.RequestBody
 import java.io.File
 import javax.inject.Inject
 
-class ClienteViewModel @Inject
-internal constructor(private val roomRepository: AppRepository) :
+@HiltViewModel
+class ClienteViewModel @Inject constructor(private val roomRepository: AppRepository) :
     ViewModel() {
 
     val mensajeError = MutableLiveData<String>()

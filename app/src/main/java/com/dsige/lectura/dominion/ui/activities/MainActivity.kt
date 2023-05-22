@@ -13,46 +13,38 @@ import android.util.Log
 import android.view.LayoutInflater
 import android.view.MenuItem
 import android.widget.TextView
+import androidx.activity.viewModels
 import androidx.appcompat.app.ActionBarDrawerToggle
 import androidx.appcompat.app.AlertDialog
+import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.view.ContextThemeWrapper
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import androidx.core.view.GravityCompat
 import androidx.fragment.app.Fragment
-import androidx.lifecycle.ViewModelProvider
 import com.dsige.lectura.dominion.R
 import com.dsige.lectura.dominion.data.local.model.Usuario
 import com.dsige.lectura.dominion.helper.Util
 import com.dsige.lectura.dominion.ui.fragments.MainFragment
 import com.dsige.lectura.dominion.data.viewModel.UsuarioViewModel
-import com.dsige.lectura.dominion.data.viewModel.ViewModelFactory
+import com.dsige.lectura.dominion.databinding.ActivityMainBinding
+import com.dsige.lectura.dominion.databinding.NavHeaderMainBinding
 import com.dsige.lectura.dominion.helper.Permission
 import com.dsige.lectura.dominion.ui.fragments.RecuperacionFragment
 import com.dsige.lectura.dominion.ui.fragments.SendFragment
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.navigation.NavigationView
-import com.google.firebase.crashlytics.ktx.crashlytics
-
 import com.google.firebase.ktx.Firebase
 import com.google.firebase.remoteconfig.FirebaseRemoteConfig
 import com.google.firebase.remoteconfig.ktx.remoteConfig
 import com.google.firebase.remoteconfig.ktx.remoteConfigSettings
-
-
-import dagger.android.support.DaggerAppCompatActivity
-import kotlinx.android.synthetic.main.activity_main.*
-import kotlinx.android.synthetic.main.app_bar_main.*
-import kotlinx.android.synthetic.main.nav_header_main.view.*
+import dagger.hilt.android.AndroidEntryPoint
 import java.io.File
-import javax.inject.Inject
 
-class MainActivity : DaggerAppCompatActivity(), NavigationView.OnNavigationItemSelectedListener {
-
-    @Inject
-    lateinit var viewModelFactory: ViewModelFactory
-    private lateinit var usuarioViewModel: UsuarioViewModel
+@AndroidEntryPoint
+class MainActivity : AppCompatActivity(), NavigationView.OnNavigationItemSelectedListener {
+    private val usuarioViewModel by viewModels<UsuarioViewModel>()
     private lateinit var remoteConfig: FirebaseRemoteConfig
 
 
@@ -63,29 +55,30 @@ class MainActivity : DaggerAppCompatActivity(), NavigationView.OnNavigationItemS
     private var link: String = ""
     private var name: String = ""
 
+    private val binding by lazy {
+        ActivityMainBinding.inflate(layoutInflater)
+    }
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_main)
+        setContentView(binding.root)
         bindUI()
     }
 
     private fun bindUI() {
-        usuarioViewModel =
-            ViewModelProvider(this, viewModelFactory)[UsuarioViewModel::class.java]
         usuarioViewModel.user.observe(this) { u ->
             if (u != null) {
                 getUser(u)
-                setSupportActionBar(toolbar)
+                setSupportActionBar(binding.main.toolbar)
                 val toggle = ActionBarDrawerToggle(
                     this@MainActivity,
-                    drawerLayout,
-                    toolbar,
+                    binding.drawerLayout,
+                    binding.main.toolbar,
                     R.string.navigation_drawer_open,
                     R.string.navigation_drawer_close
                 )
-                drawerLayout.addDrawerListener(toggle)
+                binding.drawerLayout.addDrawerListener(toggle)
                 toggle.syncState()
-                navigationView.setNavigationItemSelectedListener(this@MainActivity)
+                binding.navigationView.setNavigationItemSelectedListener(this@MainActivity)
                 fragmentByDefault(MainFragment.newInstance(usuarioId))
                 message()
                 remoteConfig()
@@ -96,8 +89,8 @@ class MainActivity : DaggerAppCompatActivity(), NavigationView.OnNavigationItemS
     }
 
     override fun onBackPressed() {
-        if (drawerLayout.isDrawerOpen(GravityCompat.START)) {
-            drawerLayout.closeDrawer(GravityCompat.START)
+        if (binding.drawerLayout.isDrawerOpen(GravityCompat.START)) {
+            binding.drawerLayout.closeDrawer(GravityCompat.START)
         } else {
             super.onBackPressed()
         }
@@ -128,7 +121,7 @@ class MainActivity : DaggerAppCompatActivity(), NavigationView.OnNavigationItemS
                 "Al cerrar Sesión estaras eliminando todo tus avances. \nDeseas Salir ?"
             )
         }
-        drawerLayout.closeDrawer(GravityCompat.START)
+        binding.drawerLayout.closeDrawer(GravityCompat.START)
         return true
     }
 
@@ -170,9 +163,10 @@ class MainActivity : DaggerAppCompatActivity(), NavigationView.OnNavigationItemS
     }
 
     private fun getUser(u: Usuario) {
-        val header = navigationView.getHeaderView(0)
-        header.textViewName.text = u.operario_Nombre
-        header.textViewEmail.text = String.format("Versión: %s", Util.getVersion(this))
+        val header = binding.navigationView.getHeaderView(0)
+        val headerBinding =NavHeaderMainBinding.bind(header)
+        headerBinding.textViewName.text = u.operario_Nombre
+        headerBinding.textViewEmail.text = String.format("Versión: %s", Util.getVersion(this))
         usuarioId = u.iD_Operario
     }
 

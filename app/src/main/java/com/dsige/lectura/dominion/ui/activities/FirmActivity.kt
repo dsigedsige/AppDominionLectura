@@ -6,19 +6,22 @@ import android.os.Build
 import android.os.Bundle
 import android.util.DisplayMetrics
 import android.view.*
-import androidx.lifecycle.ViewModelProvider
+import androidx.activity.viewModels
+import androidx.appcompat.app.AppCompatActivity
 import com.dsige.lectura.dominion.R
 import com.dsige.lectura.dominion.data.local.model.Photo
 import com.dsige.lectura.dominion.data.viewModel.SuministroViewModel
-import com.dsige.lectura.dominion.data.viewModel.ViewModelFactory
+import com.dsige.lectura.dominion.databinding.ActivityFirmBinding
 import com.dsige.lectura.dominion.helper.Gps
 import com.dsige.lectura.dominion.helper.Permission.requestPermissions
 import com.dsige.lectura.dominion.helper.Util
-import dagger.android.support.DaggerAppCompatActivity
-import kotlinx.android.synthetic.main.activity_firm.*
-import javax.inject.Inject
+import dagger.hilt.android.AndroidEntryPoint
 
-class FirmActivity : DaggerAppCompatActivity(), View.OnClickListener {
+@AndroidEntryPoint
+class FirmActivity : AppCompatActivity(), View.OnClickListener {
+    private val binding by lazy {
+        ActivityFirmBinding.inflate(layoutInflater)
+    }
 
     override fun onClick(v: View) {
         checkPermissionLocation()
@@ -32,16 +35,14 @@ class FirmActivity : DaggerAppCompatActivity(), View.OnClickListener {
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
         when (item.itemId) {
             R.id.clear -> {
-                paintView.clear()
+                binding.paintView.clear()
                 return true
             }
         }
         return super.onOptionsItemSelected(item)
     }
 
-    @Inject
-    lateinit var viewModelFactory: ViewModelFactory
-    private lateinit var suministroViewModel: SuministroViewModel
+    private val suministroViewModel by viewModels<SuministroViewModel>()
     private lateinit var p: Photo
 
     private var tipo: Int = 0
@@ -54,7 +55,7 @@ class FirmActivity : DaggerAppCompatActivity(), View.OnClickListener {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_firm)
+        setContentView(binding.root)
         p = Photo()
         val b = intent.extras
         if (b != null) {
@@ -70,14 +71,11 @@ class FirmActivity : DaggerAppCompatActivity(), View.OnClickListener {
     }
 
     private fun bindUI() {
-        suministroViewModel =
-            ViewModelProvider(this, viewModelFactory)[SuministroViewModel::class.java]
-
-        setSupportActionBar(toolbar)
+        setSupportActionBar(binding.toolbar)
         supportActionBar!!.title =
             String.format("Firma del %s", if (tipoFirma == "O") "Operario" else "Cliente")
         supportActionBar!!.setDisplayHomeAsUpEnabled(true)
-        toolbar.setNavigationOnClickListener {
+        binding.toolbar.setNavigationOnClickListener {
             finish()
         }
 
@@ -86,12 +84,12 @@ class FirmActivity : DaggerAppCompatActivity(), View.OnClickListener {
             val insets: Insets = windowMetrics.windowInsets
                 .getInsetsIgnoringVisibility(WindowInsets.Type.systemBars())
             windowMetrics.bounds.width() - insets.left - insets.right
-            paintView.initNew(windowMetrics)
+            binding.paintView.initNew(windowMetrics)
         } else {
             val metrics = DisplayMetrics()
             @Suppress("DEPRECATION")
             windowManager.defaultDisplay.getMetrics(metrics)
-            paintView.init(metrics)
+            binding.paintView.init(metrics)
         }
 
 
@@ -104,7 +102,7 @@ class FirmActivity : DaggerAppCompatActivity(), View.OnClickListener {
             Util.toastMensaje(this, it)
         }
 
-        fabFirma.setOnClickListener(this)
+        binding.fabFirma.setOnClickListener(this)
     }
 
     private fun checkPermissionLocation() {
@@ -125,7 +123,7 @@ class FirmActivity : DaggerAppCompatActivity(), View.OnClickListener {
     }
 
     private fun save() {
-        if (paintView.validDraw()) {
+        if (binding.paintView.validDraw()) {
             val gps = Gps(this@FirmActivity)
             if (gps.isLocationEnabled()) {
                 if (gps.getLatitude().toString() == "0.0" || gps.getLongitude()
@@ -133,7 +131,7 @@ class FirmActivity : DaggerAppCompatActivity(), View.OnClickListener {
                 ) {
                     gps.showAlert(this@FirmActivity)
                 } else {
-                    val name = paintView.save(this@FirmActivity, receive, tipo, tipoFirma)
+                    val name = binding.paintView.save(this@FirmActivity, receive, tipo, tipoFirma)
                     p.conformidad = 2
                     p.iD_Suministro = receive
                     p.rutaFoto = name

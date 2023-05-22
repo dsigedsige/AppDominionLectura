@@ -1,14 +1,11 @@
 package com.dsige.lectura.dominion.ui.adapters
 
 import android.view.LayoutInflater
-import android.view.View
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
-import com.dsige.lectura.dominion.R
 import com.dsige.lectura.dominion.data.local.model.Marca
+import com.dsige.lectura.dominion.databinding.CardviewComboBinding
 import com.dsige.lectura.dominion.ui.listeners.OnItemClickListener
-import kotlinx.android.synthetic.main.cardview_combo.view.*
-
 class MarcAdapter(private val listener: OnItemClickListener.MarcaListener) :
         RecyclerView.Adapter<MarcAdapter.ViewHolder>() {
 
@@ -20,9 +17,10 @@ class MarcAdapter(private val listener: OnItemClickListener.MarcaListener) :
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
-        val v = LayoutInflater.from(parent.context).inflate(R.layout.cardview_combo, parent, false)
-        return ViewHolder(v)
+        return from(parent)
     }
+
+    fun from(parent: ViewGroup) = ViewHolder(CardviewComboBinding.inflate(LayoutInflater.from(parent.context), parent, false))
 
     override fun onBindViewHolder(holder: ViewHolder, position: Int) {
         holder.bind(marca[position], listener)
@@ -32,9 +30,9 @@ class MarcAdapter(private val listener: OnItemClickListener.MarcaListener) :
         return marca.size
     }
 
-    inner class ViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
+    inner class ViewHolder(private val binding: CardviewComboBinding) : RecyclerView.ViewHolder(binding.root) {
         fun bind(m: Marca, listener: OnItemClickListener.MarcaListener) = with(itemView) {
-            textViewNombre.text = String.format("%s", m.nombre)
+            binding.textViewNombre.text = String.format("%s", m.nombre)
             itemView.setOnClickListener { view -> listener.onItemClick(m, view, adapterPosition) }
         }
     }

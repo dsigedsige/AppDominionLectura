@@ -6,13 +6,18 @@ import android.os.Looper
 import android.view.View
 import androidx.appcompat.app.AppCompatActivity
 import com.dsige.lectura.dominion.R
+import com.dsige.lectura.dominion.databinding.ActivityPreviewCameraBinding
 import com.dsige.lectura.dominion.helper.Util
 import com.squareup.picasso.Callback
 import com.squareup.picasso.Picasso
-import kotlinx.android.synthetic.main.activity_preview_camera.*
+import dagger.hilt.android.AndroidEntryPoint
 import java.io.File
 
+@AndroidEntryPoint
 class PreviewCameraActivity : AppCompatActivity(), View.OnClickListener {
+    private val binding by lazy {
+        ActivityPreviewCameraBinding.inflate(layoutInflater)
+    }
 
     override fun onClick(v: View) {
         when (v.id) {
@@ -22,7 +27,7 @@ class PreviewCameraActivity : AppCompatActivity(), View.OnClickListener {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_preview_camera)
+        setContentView(binding.root)
         val b = intent.extras
         if (b != null) {
             bindUI(b.getString("nameImg", ""))
@@ -30,17 +35,17 @@ class PreviewCameraActivity : AppCompatActivity(), View.OnClickListener {
     }
 
     private fun bindUI(nameImg: String) {
-        imgClose.setOnClickListener(this)
-        textTile.text = nameImg
+        binding.imgClose.setOnClickListener(this)
+        binding.textTile.text = nameImg
         Looper.myLooper()?.let {
             Handler(it).postDelayed({
                 val f = File(Util.getFolder(this), nameImg)
                 Picasso.get()
                     .load(f)
-                    .into(imageView, object : Callback {
+                    .into(binding.imageView, object : Callback {
                         override fun onError(e: Exception?) {}
                         override fun onSuccess() {
-                            progressBar.visibility = View.GONE
+                            binding.progressBar.visibility = View.GONE
                         }
                     })
             }, 800)

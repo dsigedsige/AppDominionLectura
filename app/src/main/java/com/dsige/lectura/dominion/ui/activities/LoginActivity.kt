@@ -6,22 +6,25 @@ import android.content.pm.PackageManager
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
+import androidx.activity.viewModels
 import androidx.appcompat.app.AlertDialog
+import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.view.ContextThemeWrapper
 import androidx.core.app.ActivityCompat
-import androidx.lifecycle.ViewModelProvider
 import com.dsige.lectura.dominion.R
 import com.dsige.lectura.dominion.data.viewModel.UsuarioViewModel
-import com.dsige.lectura.dominion.data.viewModel.ViewModelFactory
+import com.dsige.lectura.dominion.databinding.ActivityLoginBinding
 import com.dsige.lectura.dominion.helper.Permission
 import com.dsige.lectura.dominion.helper.Util
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
-import dagger.android.support.DaggerAppCompatActivity
-import kotlinx.android.synthetic.main.activity_login.*
-import javax.inject.Inject
+import dagger.hilt.android.AndroidEntryPoint
 
-class LoginActivity : DaggerAppCompatActivity(), View.OnClickListener {
+@AndroidEntryPoint
+class LoginActivity : AppCompatActivity(), View.OnClickListener {
 
+    private val binding by lazy {
+        ActivityLoginBinding.inflate(layoutInflater)
+    }
     override fun onRequestPermissionsResult(
         requestCode: Int, permissions: Array<String>, grantResults: IntArray
     ) {
@@ -37,10 +40,10 @@ class LoginActivity : DaggerAppCompatActivity(), View.OnClickListener {
                     }
                 }
                 if (cantidad > 0) {
-                    buttonEnviar.visibility = View.GONE
+                    binding.buttonEnviar.visibility = View.GONE
                     messagePermission()
                 } else {
-                    buttonEnviar.visibility = View.VISIBLE
+                    binding.buttonEnviar.visibility = View.VISIBLE
                 }
             }
         }
@@ -49,8 +52,8 @@ class LoginActivity : DaggerAppCompatActivity(), View.OnClickListener {
     override fun onClick(v: View) {
         when (v.id) {
             R.id.buttonEnviar -> {
-                val usuario = editTextUser.text.toString().trim()
-                val pass = editTextPass.text.toString().trim()
+                val usuario = binding.editTextUser.text.toString().trim()
+                val pass = binding.editTextPass.text.toString().trim()
                 if (usuario.isEmpty()) {
                     usuarioViewModel.setError("Ingrese usuario")
                     return
@@ -66,15 +69,13 @@ class LoginActivity : DaggerAppCompatActivity(), View.OnClickListener {
         }
     }
 
-    @Inject
-    lateinit var viewModelFactory: ViewModelFactory
-    private lateinit var usuarioViewModel: UsuarioViewModel
+    private val usuarioViewModel by viewModels<UsuarioViewModel>()
     private lateinit var builder: AlertDialog.Builder
     private var dialog: AlertDialog? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_login)
+        setContentView(binding.root)
         bindUI()
     }
 
@@ -87,10 +88,8 @@ class LoginActivity : DaggerAppCompatActivity(), View.OnClickListener {
     }
 
     private fun bindUI() {
-        usuarioViewModel =
-            ViewModelProvider(this, viewModelFactory)[UsuarioViewModel::class.java]
-        textViewVersion.text = String.format("Versión %s", Util.getVersion(this))
-        buttonEnviar.setOnClickListener(this)
+        binding.textViewVersion.text = String.format("Versión %s", Util.getVersion(this))
+        binding.buttonEnviar.setOnClickListener(this)
 
         permision()
 

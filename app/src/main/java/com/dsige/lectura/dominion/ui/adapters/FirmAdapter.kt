@@ -2,15 +2,13 @@ package com.dsige.lectura.dominion.ui.adapters
 
 import android.annotation.SuppressLint
 import android.view.LayoutInflater
-import android.view.View
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
-import com.dsige.lectura.dominion.R
 import com.dsige.lectura.dominion.data.local.model.Photo
+import com.dsige.lectura.dominion.databinding.CardviewFirmBinding
 import com.dsige.lectura.dominion.helper.Util
 import com.dsige.lectura.dominion.ui.listeners.OnItemClickListener
 import com.squareup.picasso.Picasso
-import kotlinx.android.synthetic.main.cardview_firm.view.*
 import java.io.File
 
 class FirmAdapter(private val listener: OnItemClickListener.PhotoListener) :
@@ -25,10 +23,10 @@ class FirmAdapter(private val listener: OnItemClickListener.PhotoListener) :
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
-        val v = LayoutInflater.from(parent.context).inflate(R.layout.cardview_firm, parent, false)
-        return ViewHolder(v)
+        return from(parent)
     }
 
+    fun from(parent: ViewGroup) = ViewHolder(CardviewFirmBinding.inflate(LayoutInflater.from(parent.context), parent, false))
     override fun onBindViewHolder(holder: ViewHolder, position: Int) {
         holder.bind(firms[position], listener)
     }
@@ -37,11 +35,11 @@ class FirmAdapter(private val listener: OnItemClickListener.PhotoListener) :
         return firms.size
     }
 
-    inner class ViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
+    inner class ViewHolder(private val binding: CardviewFirmBinding) : RecyclerView.ViewHolder(binding.root) {
         fun bind(p: Photo, listener: OnItemClickListener.PhotoListener) = with(itemView) {
             val f = File(Util.getFolder(itemView.context), p.rutaFoto)
-            Picasso.get().load(f).into(imageViewFirm)
-            textViewName.text = String.format("%s", p.rutaFoto)
+            Picasso.get().load(f).into(binding.imageViewFirm)
+            binding.textViewName.text = String.format("%s", p.rutaFoto)
             itemView.setOnClickListener { view -> listener.onItemClick(p, view, bindingAdapterPosition) }
         }
     }

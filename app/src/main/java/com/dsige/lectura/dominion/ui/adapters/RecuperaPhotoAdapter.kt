@@ -3,13 +3,12 @@ package com.dsige.lectura.dominion.ui.adapters
 import android.annotation.SuppressLint
 import androidx.recyclerview.widget.RecyclerView
 import android.view.LayoutInflater
-import android.view.View
 import android.view.ViewGroup
 import com.dsige.lectura.dominion.R
 import com.dsige.lectura.dominion.data.local.model.Photo
+import com.dsige.lectura.dominion.databinding.CardviewRecuperaFotoBinding
 import com.dsige.lectura.dominion.helper.Util
 import com.dsige.lectura.dominion.ui.listeners.OnItemClickListener
-import kotlinx.android.synthetic.main.cardview_recupera_foto.view.*
 import java.io.File
 
 class RecuperaPhotoAdapter(private var listener: OnItemClickListener.PhotoListener) :
@@ -24,11 +23,10 @@ class RecuperaPhotoAdapter(private var listener: OnItemClickListener.PhotoListen
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
-        val v = LayoutInflater.from(parent.context)
-            .inflate(R.layout.cardview_recupera_foto, parent, false)
-        return ViewHolder(v)
+        return from(parent)
     }
 
+    fun from(parent: ViewGroup) = ViewHolder(CardviewRecuperaFotoBinding.inflate(LayoutInflater.from(parent.context), parent, false))
     override fun onBindViewHolder(holder: ViewHolder, position: Int) {
         holder.bind(photos[position], listener)
     }
@@ -37,16 +35,16 @@ class RecuperaPhotoAdapter(private var listener: OnItemClickListener.PhotoListen
         return photos.size
     }
 
-    inner class ViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
+    inner class ViewHolder(private val binding: CardviewRecuperaFotoBinding) : RecyclerView.ViewHolder(binding.root) {
         internal fun bind(photo: Photo, listener: OnItemClickListener.PhotoListener) = with(itemView) {
             val f = File(Util.getFolder(itemView.context), photo.rutaFoto)
             if (f.exists()) {
-                imgPhoto.setImageResource(R.drawable.ic_ok)
+                binding.imgPhoto.setImageResource(R.drawable.ic_ok)
             } else {
-                imgPhoto.setImageResource(R.drawable.ic_error)
+                binding.imgPhoto.setImageResource(R.drawable.ic_error)
             }
-            textView1.text = photo.iD_Suministro.toString()
-            textView2.text = photo.rutaFoto
+            binding.textView1.text = photo.iD_Suministro.toString()
+            binding.textView2.text = photo.rutaFoto
             itemView.setOnClickListener { v -> listener.onItemClick(photo, v, bindingAdapterPosition) }
         }
     }

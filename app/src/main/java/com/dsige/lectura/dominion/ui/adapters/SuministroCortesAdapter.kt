@@ -9,9 +9,9 @@ import android.widget.Filter
 import androidx.core.content.ContextCompat
 import com.dsige.lectura.dominion.R
 import com.dsige.lectura.dominion.data.local.model.SuministroCortes
+import com.dsige.lectura.dominion.databinding.CardviewSuministroCortesBinding
 import com.dsige.lectura.dominion.helper.Util
 import com.dsige.lectura.dominion.ui.listeners.OnItemClickListener
-import kotlinx.android.synthetic.main.cardview_suministro_cortes.view.*
 import java.util.*
 
 class SuministroCortesAdapter(private var listener: OnItemClickListener.CorteListener) :
@@ -19,7 +19,6 @@ class SuministroCortesAdapter(private var listener: OnItemClickListener.CorteLis
 
     private var suministros = emptyList<SuministroCortes>()
     private var suministrosList: ArrayList<SuministroCortes> = ArrayList()
-
     @SuppressLint("NotifyDataSetChanged")
     fun addItems(list: List<SuministroCortes>) {
         suministros = list
@@ -28,11 +27,11 @@ class SuministroCortesAdapter(private var listener: OnItemClickListener.CorteLis
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
-        return ViewHolder(
-            LayoutInflater.from(parent.context)
-                .inflate(R.layout.cardview_suministro_cortes, parent, false)
-        )
+        return from(parent)
     }
+
+    fun from(parent: ViewGroup) = ViewHolder(CardviewSuministroCortesBinding.inflate(LayoutInflater.from(parent.context), parent, false))
+
 
     override fun onBindViewHolder(holder: ViewHolder, position: Int) {
         holder.bind(suministrosList[position], listener)
@@ -42,44 +41,44 @@ class SuministroCortesAdapter(private var listener: OnItemClickListener.CorteLis
         return suministrosList.size
     }
 
-    inner class ViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
+    inner class ViewHolder(private val binding: CardviewSuministroCortesBinding) : RecyclerView.ViewHolder(binding.root) {
         internal fun bind(s: SuministroCortes, listener: OnItemClickListener.CorteListener) =
             with(itemView) {
-                textViewOrden.text = String.format("Orden : %s", s.orden)
-                textViewContrato.text = String.format("C : %s", s.suministro_Numero)
-                textViewMedidor.text = String.format("M : %s", s.suministro_Medidor)
-                textViewCliente.text = s.suministro_Cliente
-                textViewDireccion.text = s.suministro_Direccion
+                binding.textViewOrden.text = String.format("Orden : %s", s.orden)
+                binding.textViewContrato.text = String.format("C : %s", s.suministro_Numero)
+                binding.textViewMedidor.text = String.format("M : %s", s.suministro_Medidor)
+                binding.textViewCliente.text = s.suministro_Cliente
+                binding.textViewDireccion.text = s.suministro_Direccion
 
-                textViewUnidadLectura.visibility = View.VISIBLE
-                textViewAvisoCorte.visibility = View.VISIBLE
-                textViewUnidadLectura.text = String.format("U.L : %s", s.suministro_UnidadLectura)
-                textViewAvisoCorte.text = String.format("A.C : %s", s.avisoCorte)
+                binding.textViewUnidadLectura.visibility = View.VISIBLE
+                binding.textViewAvisoCorte.visibility = View.VISIBLE
+                binding.textViewUnidadLectura.text = String.format("U.L : %s", s.suministro_UnidadLectura)
+                binding.textViewAvisoCorte.text = String.format("A.C : %s", s.avisoCorte)
                 itemView.setOnClickListener { v ->
                     listener.onItemClick(s, v, bindingAdapterPosition)
                 }
-                imageViewMap.visibility = View.GONE
+                binding.imageViewMap.visibility = View.GONE
 
                 if (s.suministro_NoCortar == 1) {
-                    cardViewPrincipal.setCardBackgroundColor(
+                    binding.cardViewPrincipal.setCardBackgroundColor(
                         ContextCompat.getColor(itemView.context, R.color.colorAccent)
                     )
                 } else {
-                    cardViewPrincipal.setCardBackgroundColor(
+                    binding.cardViewPrincipal.setCardBackgroundColor(
                         ContextCompat.getColor(itemView.context, R.color.colorWhite)
                     )
                 }
-                textViewFHAviso.text = String.format("%s %s", s.fechaAviso, s.horaAviso)
-                textViewFVencimiento.text = String.format("%s", s.fechaVencimiento)
+                binding.textViewFHAviso.text = String.format("%s %s", s.fechaAviso, s.horaAviso)
+                binding.textViewFVencimiento.text = String.format("%s", s.fechaVencimiento)
                 if (s.vence.isNotEmpty()) {
                     if (s.vence.toInt() > 0) {
-                        textViewVence.visibility = View.VISIBLE
-                        textViewVence.text = String.format("Vence en: %s", s.vence)
+                        binding.textViewVence.visibility = View.VISIBLE
+                        binding.textViewVence.text = String.format("Vence en: %s", s.vence)
                     } else {
-                        textViewVence.visibility = View.GONE
+                        binding.textViewVence.visibility = View.GONE
                     }
                 } else {
-                    textViewVence.visibility = View.GONE
+                    binding.textViewVence.visibility = View.GONE
                 }
 
                 itemView.setOnClickListener { v ->

@@ -1,13 +1,11 @@
 package com.dsige.lectura.dominion.ui.adapters
 
 import android.view.LayoutInflater
-import android.view.View
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
-import com.dsige.lectura.dominion.R
 import com.dsige.lectura.dominion.data.local.model.MenuPrincipal
+import com.dsige.lectura.dominion.databinding.CardviewComboBinding
 import com.dsige.lectura.dominion.ui.listeners.OnItemClickListener
-import kotlinx.android.synthetic.main.cardview_combo.view.*
 
 class MenuItemAdapter(var listener: OnItemClickListener.MenuListener) :
         RecyclerView.Adapter<MenuItemAdapter.ViewHolder>() {
@@ -19,10 +17,10 @@ class MenuItemAdapter(var listener: OnItemClickListener.MenuListener) :
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
-        val view = LayoutInflater.from(parent.context).inflate(R.layout.cardview_combo, parent, false)
-        return ViewHolder(view)
+        return from(parent)
     }
 
+    fun from(parent: ViewGroup) = ViewHolder(CardviewComboBinding.inflate(LayoutInflater.from(parent.context), parent, false))
     override fun onBindViewHolder(holder: ViewHolder, position: Int) {
         holder.bind(menus[position], listener)
     }
@@ -31,9 +29,9 @@ class MenuItemAdapter(var listener: OnItemClickListener.MenuListener) :
         return menus.size
     }
 
-    inner class ViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
+    inner class ViewHolder(private val binding: CardviewComboBinding) : RecyclerView.ViewHolder(binding.root) {
         fun bind(m: MenuPrincipal, listener: OnItemClickListener.MenuListener) = with(itemView) {
-            textViewNombre.text = m.title
+            binding.textViewNombre.text = m.title
             itemView.setOnClickListener { v -> listener.onItemClick(m, v, adapterPosition) }
         }
     }

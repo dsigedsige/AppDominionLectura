@@ -15,10 +15,13 @@ import android.view.ViewGroup
 import android.widget.TextView
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
+import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.view.ContextThemeWrapper
 import androidx.appcompat.widget.PopupMenu
 import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
+import androidx.fragment.app.Fragment
+import androidx.fragment.app.viewModels
 import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.DividerItemDecoration
@@ -31,34 +34,37 @@ import com.dsige.lectura.dominion.data.local.model.GrandesClientes
 import com.dsige.lectura.dominion.data.local.model.Marca
 import com.dsige.lectura.dominion.data.local.model.MenuPrincipal
 import com.dsige.lectura.dominion.data.viewModel.ClienteViewModel
-import com.dsige.lectura.dominion.data.viewModel.ViewModelFactory
+import com.dsige.lectura.dominion.databinding.FragmentGeneralClientBinding
 import com.dsige.lectura.dominion.helper.Gps
 import com.dsige.lectura.dominion.helper.Util
 import com.dsige.lectura.dominion.ui.adapters.MarcAdapter
 import com.dsige.lectura.dominion.ui.adapters.MenuItemAdapter
 import com.dsige.lectura.dominion.ui.listeners.OnItemClickListener
 import com.google.android.material.button.MaterialButton
-import dagger.android.support.DaggerAppCompatActivity
-import dagger.android.support.DaggerFragment
+import dagger.hilt.android.AndroidEntryPoint
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
 import io.reactivex.rxjava3.core.CompletableObserver
 import io.reactivex.rxjava3.core.Observer
 import io.reactivex.rxjava3.disposables.Disposable
 import io.reactivex.rxjava3.schedulers.Schedulers
-import kotlinx.android.synthetic.main.fragment_general_client.*
 import java.io.File
 import java.io.IOException
 import javax.inject.Inject
 
 private const val ARG_PARAM1 = "param1"
 
-class GeneralClientFragment : DaggerFragment(), View.OnClickListener, TextWatcher {
+@AndroidEntryPoint
+class GeneralClientFragment : Fragment(), View.OnClickListener, TextWatcher {
+
+    private val binding by lazy {
+        FragmentGeneralClientBinding.inflate(layoutInflater)
+    }
 
     override fun afterTextChanged(s: Editable?) {
-        if (editTextMezclaExplosiva.text.toString() == "0") {
-            fabCameraMezclaExplosiva.visibility = View.GONE
+        if (binding.editTextMezclaExplosiva.text.toString() == "0") {
+            binding.fabCameraMezclaExplosiva.visibility = View.GONE
         } else {
-            fabCameraMezclaExplosiva.visibility = View.VISIBLE
+            binding.fabCameraMezclaExplosiva.visibility = View.VISIBLE
         }
     }
 
@@ -103,7 +109,7 @@ class GeneralClientFragment : DaggerFragment(), View.OnClickListener, TextWatche
                 if (clienteViewModel.validateCliente(c, 15, 0)) {
                     c.latitud = gps.getLatitude().toString()
                     c.longitud = gps.getLongitude().toString()
-                    c.comentario = editTextComentario.text.toString()
+                    c.comentario = binding.editTextComentario.text.toString()
                     clienteViewModel.updateCliente(
                         c,
                         "Cliente Actualizado", requireContext()
@@ -117,9 +123,7 @@ class GeneralClientFragment : DaggerFragment(), View.OnClickListener, TextWatche
     }
 
 
-    @Inject
-    lateinit var viewModelFactory: ViewModelFactory
-    private lateinit var clienteViewModel: ClienteViewModel
+    private val clienteViewModel by viewModels<ClienteViewModel>()
     private var viewPager: ViewPager? = null
     private var clienteId: Int = 0
 
@@ -141,9 +145,7 @@ class GeneralClientFragment : DaggerFragment(), View.OnClickListener, TextWatche
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?
-    ): View? {
-        return inflater.inflate(R.layout.fragment_general_client, container, false)
-    }
+    ) = binding.root
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
@@ -151,84 +153,81 @@ class GeneralClientFragment : DaggerFragment(), View.OnClickListener, TextWatche
     }
 
     private fun bindUI() {
-        clienteViewModel =
-            ViewModelProvider(this, viewModelFactory)[ClienteViewModel::class.java]
-
         viewPager = requireActivity().findViewById(R.id.viewPager)
         clienteViewModel.getClienteById(clienteId).observe(viewLifecycleOwner) {
             c = it
             when (it.clientePermiteAcceso) {
-                "SI" -> editTextCliente.setText(String.format("%s", "Permite acceso"))
+                "SI" -> binding.editTextCliente.setText(String.format("%s", "Permite acceso"))
                 "NO" -> {
-                    editTextCliente.setText(String.format("%s", "No permite acceso"))
-                    fabCameraCliente.visibility = View.VISIBLE
-                    linearLayoutCliente.visibility = View.GONE
+                    binding.editTextCliente.setText(String.format("%s", "No permite acceso"))
+                    binding.fabCameraCliente.visibility = View.VISIBLE
+                    binding.linearLayoutCliente.visibility = View.GONE
                 }
             }
 
             if (it.marcaCorrectorId != 0) {
-                editTextCorrector.setText(it.marcaCorrectorIdNombre)
+                binding.editTextCorrector.setText(it.marcaCorrectorIdNombre)
                 if (it.marcaCorrectorId != 1) {
                     c.fotovTemperaturaMedicionUC = it.fotovTemperaturaMedicionUC
                     c.fotoTiempoVidaBateria = it.fotoTiempoVidaBateria
-                    fabCameraTemperaturaUC.visibility = View.VISIBLE
-                    fabCameraTiempoVidaBateria.visibility = View.VISIBLE
+                    binding.fabCameraTemperaturaUC.visibility = View.VISIBLE
+                    binding.fabCameraTiempoVidaBateria.visibility = View.VISIBLE
                 }
             }
 
 
-            editTextCabinete.setText(it.tieneGabinete)
-            editTextPresentaCliente.setText(it.presenteCliente)
+            binding.editTextCabinete.setText(it.tieneGabinete)
+            binding.editTextPresentaCliente.setText(it.presenteCliente)
             if (it.presenteCliente.isNotEmpty()) {
                 if (it.presenteCliente == "SI") {
-                    textViewContacto.visibility = View.VISIBLE
-                    editTextContacto.setText(it.contactoCliente)
+                    binding.textViewContacto.visibility = View.VISIBLE
+                    binding.editTextContacto.setText(it.contactoCliente)
                 }
             }
 
-            editTextCodigoEMR.setText(it.codigoEMR)
-            editTextMezclaExplosiva.setText(it.porMezclaExplosiva)
-            editTextTomaLectura.setText(it.tomaLectura)
-            editTextValorPresionEntrada.setText(it.vManoPresionEntrada)
-            editTextVolumenSCorregirUC.setText(it.vVolumenSCorreUC)
-            editTextVolumenSinCMedidor.setText(it.vVolumenSCorreMedidor)
-            editTextVolumenRegistradoUC.setText(it.vVolumenRegUC)
-            editTextPresionMedicionUC.setText(it.vPresionMedicionUC)
-            editTextTemperaturaUC.setText(it.vTemperaturaMedicionUC)
-            editTextTiempoVidaBateria.setText(it.tiempoVidaBateria)
-            editTextComentario.setText(it.comentario)
-            editTextExisteMedidor.setText(it.existeMedidor)
-            textView16.visibility = View.VISIBLE
+            binding.editTextCodigoEMR.setText(it.codigoEMR)
+            binding.editTextMezclaExplosiva.setText(it.porMezclaExplosiva)
+            binding.editTextTomaLectura.setText(it.tomaLectura)
+            binding.editTextValorPresionEntrada.setText(it.vManoPresionEntrada)
+            binding.editTextVolumenSCorregirUC.setText(it.vVolumenSCorreUC)
+            binding.editTextVolumenSinCMedidor.setText(it.vVolumenSCorreMedidor)
+            binding.editTextVolumenRegistradoUC.setText(it.vVolumenRegUC)
+            binding.editTextPresionMedicionUC.setText(it.vPresionMedicionUC)
+            binding.editTextTemperaturaUC.setText(it.vTemperaturaMedicionUC)
+            binding.editTextTiempoVidaBateria.setText(it.tiempoVidaBateria)
+            binding.editTextComentario.setText(it.comentario)
+            binding.editTextExisteMedidor.setText(it.existeMedidor)
+            binding.textView16.visibility = View.VISIBLE
             if (it.existeMedidor == "NO") {
-                textView16.visibility = View.GONE
+                binding.textView16.visibility = View.GONE
             }
 
             showCliente(it)
         }
 
 
-        buttonEMR.setOnClickListener(this)
-        editTextCliente.setOnClickListener(this)
-        editTextCorrector.setOnClickListener(this)
-        editTextCabinete.setOnClickListener(this)
-        editTextPresentaCliente.setOnClickListener(this)
-        editTextExisteMedidor.setOnClickListener(this)
-        fabCameraCliente.setOnClickListener(this)
-        fabCameraMezclaExplosiva.setOnClickListener(this)
-        fabCameraTomaLectura.setOnClickListener(this)
-        fabCameraBateriaDescarga.setOnClickListener(this)
-        fabCameraDisplayMalogrado.setOnClickListener(this)
-        fabCameraValorPresionEntrada.setOnClickListener(this)
-        fabCameraVolumenSCorregirUC.setOnClickListener(this)
-        fabCameraVolumenSinCMedidor.setOnClickListener(this)
-        fabCameraVolumenRegistradoUC.setOnClickListener(this)
-        fabCameraPresionMedicionUC.setOnClickListener(this)
-        fabCameraTemperaturaUC.setOnClickListener(this)
-        fabCameraTiempoVidaBateria.setOnClickListener(this)
-        fabFotoPanoramica.setOnClickListener(this)
-        fabCameraCabinete.setOnClickListener(this)
-        fabRegister.setOnClickListener(this)
-        editTextMezclaExplosiva.addTextChangedListener(this)
+        binding.buttonEMR.setOnClickListener(this)
+        binding.editTextCliente.setOnClickListener(this)
+        binding.editTextCorrector.setOnClickListener(this)
+        binding.editTextCabinete.setOnClickListener(this)
+        binding.editTextPresentaCliente.setOnClickListener(this)
+        binding.editTextExisteMedidor.setOnClickListener(this)
+        binding.fabCameraCliente.setOnClickListener(this)
+        binding.fabCameraMezclaExplosiva.setOnClickListener(this)
+        binding.fabCameraTomaLectura.setOnClickListener(this)
+        binding.fabCameraBateriaDescarga.setOnClickListener(this)
+        binding.fabCameraDisplayMalogrado.setOnClickListener(this)
+        binding.fabCameraValorPresionEntrada.setOnClickListener(this)
+        binding.fabCameraVolumenSCorregirUC.setOnClickListener(this)
+        binding.fabCameraVolumenSinCMedidor.setOnClickListener(this)
+        binding.fabCameraVolumenRegistradoUC.setOnClickListener(this)
+        binding.fabCameraPresionMedicionUC.setOnClickListener(this)
+        binding.fabCameraTemperaturaUC.setOnClickListener(this)
+        binding.fabCameraTiempoVidaBateria.setOnClickListener(this)
+        binding.fabFotoPanoramica.setOnClickListener(this)
+        binding.fabCameraCabinete.setOnClickListener(this)
+        binding.fabRegister.setOnClickListener(this)
+        binding.editTextMezclaExplosiva.addTextChangedListener(this)
 
         clienteViewModel.mensajeError.observe(viewLifecycleOwner) { s ->
             if (dialog != null) {
@@ -286,7 +285,7 @@ class GeneralClientFragment : DaggerFragment(), View.OnClickListener, TextWatche
 
     private fun createImage(tipo: Int) {
         requestCode = tipo
-        nameImg = Util.getFechaForGrandesCliente(editTextCodigoEMR.text.toString())
+        nameImg = Util.getFechaForGrandesCliente(binding.editTextCodigoEMR.text.toString())
         Intent(MediaStore.ACTION_IMAGE_CAPTURE).also { takePictureIntent ->
             takePictureIntent.resolveActivity(requireContext().packageManager)?.also {
                 val photoFile: File? = try {
@@ -328,18 +327,18 @@ class GeneralClientFragment : DaggerFragment(), View.OnClickListener, TextWatche
 
     private val resultCameraLauncher =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
-            if (result.resultCode == DaggerAppCompatActivity.RESULT_OK) {
+            if (result.resultCode == AppCompatActivity.RESULT_OK) {
                 generateImage(requestCode)
             }
         }
 
     private val resultGalleryLauncher =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
-            if (result.resultCode == DaggerAppCompatActivity.RESULT_OK) {
+            if (result.resultCode == AppCompatActivity.RESULT_OK) {
                 val data = result.data
                 if (data != null) {
                     clienteViewModel.generarArchivo(
-                        editTextCodigoEMR.text.toString(), requireContext(), data
+                        binding.editTextCodigoEMR.text.toString(), requireContext(), data
                     )
                         .subscribeOn(Schedulers.io())
                         .observeOn(AndroidSchedulers.mainThread())
@@ -494,34 +493,34 @@ class GeneralClientFragment : DaggerFragment(), View.OnClickListener, TextWatche
                         1 -> {
                             if (m.menuId == 1) {
                                 c.clientePermiteAcceso = "SI"
-                                fabCameraCliente.visibility = View.GONE
-                                linearLayoutCliente.visibility = View.VISIBLE
+                                binding.fabCameraCliente.visibility = View.GONE
+                                binding.linearLayoutCliente.visibility = View.VISIBLE
                             } else {
                                 c.clientePermiteAcceso = "NO"
-                                fabCameraCliente.visibility = View.VISIBLE
-                                linearLayoutCliente.visibility = View.GONE
+                                binding.fabCameraCliente.visibility = View.VISIBLE
+                                binding.linearLayoutCliente.visibility = View.GONE
                             }
-                            editTextCliente.setText(m.title)
+                            binding.editTextCliente.setText(m.title)
                         }
                         3 -> {
-                            fabCameraCabinete.visibility = View.GONE
+                            binding.fabCameraCabinete.visibility = View.GONE
                             if (m.menuId == 1) {
-                                fabCameraCabinete.visibility = View.VISIBLE
+                                binding.fabCameraCabinete.visibility = View.VISIBLE
                             }
-                            editTextCabinete.setText(m.title)
+                            binding.editTextCabinete.setText(m.title)
                         }
                         4 -> {
-                            textViewContacto.visibility = View.GONE
+                            binding.textViewContacto.visibility = View.GONE
                             if (m.menuId == 1) {
-                                textViewContacto.visibility = View.VISIBLE
+                                binding.textViewContacto.visibility = View.VISIBLE
                             }
-                            editTextPresentaCliente.setText(m.title)
+                            binding.editTextPresentaCliente.setText(m.title)
                         }
                         5 -> {
-                            editTextExisteMedidor.setText(m.title)
-                            textView16.visibility = View.VISIBLE
+                            binding.editTextExisteMedidor.setText(m.title)
+                            binding.textView16.visibility = View.VISIBLE
                             if (m.title == "NO") {
-                                textView16.visibility = View.GONE
+                                binding.textView16.visibility = View.GONE
                             }
                         }
                     }
@@ -549,13 +548,13 @@ class GeneralClientFragment : DaggerFragment(), View.OnClickListener, TextWatche
         } else {
             val marcAdapter = MarcAdapter(object : OnItemClickListener.MarcaListener {
                 override fun onItemClick(m: Marca, v: View, position: Int) {
-                    fabCameraTemperaturaUC.visibility = View.GONE
-                    fabCameraTiempoVidaBateria.visibility = View.GONE
+                    binding.fabCameraTemperaturaUC.visibility = View.GONE
+                    binding.fabCameraTiempoVidaBateria.visibility = View.GONE
                     if (m.marcaMedidorId != 1) {
-                        fabCameraTemperaturaUC.visibility = View.VISIBLE
-                        fabCameraTiempoVidaBateria.visibility = View.VISIBLE
+                        binding.fabCameraTemperaturaUC.visibility = View.VISIBLE
+                        binding.fabCameraTiempoVidaBateria.visibility = View.VISIBLE
                     }
-                    editTextCorrector.setText(m.nombre)
+                    binding.editTextCorrector.setText(m.nombre)
                     c.marcaCorrectorId = m.marcaMedidorId
                     c.marcaCorrectorIdNombre = m.nombre
                     dialog.dismiss()
@@ -570,96 +569,96 @@ class GeneralClientFragment : DaggerFragment(), View.OnClickListener, TextWatche
 
     private fun validateCliente() {
         c.clienteId = clienteId
-        c.codigoEMR = editTextCodigoEMR.text.toString()
-        c.porMezclaExplosiva = editTextMezclaExplosiva.text.toString()
-        c.vManoPresionEntrada = editTextValorPresionEntrada.text.toString()
-        c.vVolumenSCorreUC = editTextVolumenSCorregirUC.text.toString()
-        c.vVolumenSCorreMedidor = editTextVolumenSinCMedidor.text.toString()
-        c.vVolumenRegUC = editTextVolumenRegistradoUC.text.toString()
-        c.vPresionMedicionUC = editTextPresionMedicionUC.text.toString()
-        c.vTemperaturaMedicionUC = editTextTemperaturaUC.text.toString()
-        c.tiempoVidaBateria = editTextTiempoVidaBateria.text.toString()
-        c.tieneGabinete = editTextCabinete.text.toString()
-        c.presenteCliente = editTextPresentaCliente.text.toString()
-        c.contactoCliente = editTextContacto.text.toString()
-        c.existeMedidor = editTextExisteMedidor.text.toString()
-        c.tomaLectura = editTextTomaLectura.text.toString()
+        c.codigoEMR = binding.editTextCodigoEMR.text.toString()
+        c.porMezclaExplosiva = binding.editTextMezclaExplosiva.text.toString()
+        c.vManoPresionEntrada = binding.editTextValorPresionEntrada.text.toString()
+        c.vVolumenSCorreUC = binding.editTextVolumenSCorregirUC.text.toString()
+        c.vVolumenSCorreMedidor = binding.editTextVolumenSinCMedidor.text.toString()
+        c.vVolumenRegUC = binding.editTextVolumenRegistradoUC.text.toString()
+        c.vPresionMedicionUC = binding.editTextPresionMedicionUC.text.toString()
+        c.vTemperaturaMedicionUC = binding.editTextTemperaturaUC.text.toString()
+        c.tiempoVidaBateria = binding.editTextTiempoVidaBateria.text.toString()
+        c.tieneGabinete = binding.editTextCabinete.text.toString()
+        c.presenteCliente = binding.editTextPresentaCliente.text.toString()
+        c.contactoCliente = binding.editTextContacto.text.toString()
+        c.existeMedidor = binding.editTextExisteMedidor.text.toString()
+        c.tomaLectura = binding.editTextTomaLectura.text.toString()
     }
 
     private fun showCliente(g: GrandesClientes) {
         if (g.fotoConstanciaPermiteAcceso.isNotEmpty()) {
-            fabCameraCliente.setImageDrawable(
+            binding.fabCameraCliente.setImageDrawable(
                 ContextCompat.getDrawable(requireContext(), R.drawable.ic_check)
             )
         }
         if (g.fotovManoPresionEntrada.isNotEmpty()) {
-            fabCameraValorPresionEntrada.setImageDrawable(
+            binding.fabCameraValorPresionEntrada.setImageDrawable(
                 ContextCompat.getDrawable(requireContext(), R.drawable.ic_check)
             )
         }
         if (g.fotovVolumenSCorreUC.isNotEmpty()) {
-            fabCameraVolumenSCorregirUC.setImageDrawable(
+            binding.fabCameraVolumenSCorregirUC.setImageDrawable(
                 ContextCompat.getDrawable(requireContext(), R.drawable.ic_check)
             )
         }
         if (g.fotovVolumenSCorreMedidor.isNotEmpty()) {
-            fabCameraVolumenSinCMedidor.setImageDrawable(
+            binding.fabCameraVolumenSinCMedidor.setImageDrawable(
                 ContextCompat.getDrawable(requireContext(), R.drawable.ic_check)
             )
         }
         if (g.fotovVolumenRegUC.isNotEmpty()) {
-            fabCameraVolumenRegistradoUC.setImageDrawable(
+            binding.fabCameraVolumenRegistradoUC.setImageDrawable(
                 ContextCompat.getDrawable(requireContext(), R.drawable.ic_check)
             )
         }
         if (g.fotovPresionMedicionUC.isNotEmpty()) {
-            fabCameraPresionMedicionUC.setImageDrawable(
+            binding.fabCameraPresionMedicionUC.setImageDrawable(
                 ContextCompat.getDrawable(requireContext(), R.drawable.ic_check)
             )
         }
         if (g.fotovTemperaturaMedicionUC.isNotEmpty()) {
-            fabCameraTemperaturaUC.setImageDrawable(
+            binding.fabCameraTemperaturaUC.setImageDrawable(
                 ContextCompat.getDrawable(requireContext(), R.drawable.ic_check)
             )
         }
         if (g.fotoTiempoVidaBateria.isNotEmpty()) {
-            fabCameraTiempoVidaBateria.setImageDrawable(
+            binding.fabCameraTiempoVidaBateria.setImageDrawable(
                 ContextCompat.getDrawable(requireContext(), R.drawable.ic_check)
             )
         }
         if (g.fotoPanomarica.isNotEmpty()) {
-            fabFotoPanoramica.setImageDrawable(
+            binding.fabFotoPanoramica.setImageDrawable(
                 ContextCompat.getDrawable(requireContext(), R.drawable.ic_check)
             )
         }
         if (g.foroSitieneGabinete.isNotEmpty()) {
-            fabCameraCabinete.setImageDrawable(
+            binding.fabCameraCabinete.setImageDrawable(
                 ContextCompat.getDrawable(requireContext(), R.drawable.ic_check)
             )
         }
         if (g.fotoPorMezclaExplosiva.isNotEmpty()) {
-            fabCameraMezclaExplosiva.setImageDrawable(
+            binding.fabCameraMezclaExplosiva.setImageDrawable(
                 ContextCompat.getDrawable(requireContext(), R.drawable.ic_check)
             )
         }
         if (g.fotoTomaLectura.isNotEmpty()) {
-            fabCameraTomaLectura.setImageDrawable(
+            binding.fabCameraTomaLectura.setImageDrawable(
                 ContextCompat.getDrawable(requireContext(), R.drawable.ic_check)
             )
         }
         if (g.fotoBateriaDescargada.isNotEmpty()) {
-            fabCameraBateriaDescarga.setImageDrawable(
+            binding.fabCameraBateriaDescarga.setImageDrawable(
                 ContextCompat.getDrawable(requireContext(), R.drawable.ic_check)
             )
         }
         if (g.fotoDisplayMalogrado.isNotEmpty()) {
-            fabCameraDisplayMalogrado.setImageDrawable(
+            binding.fabCameraDisplayMalogrado.setImageDrawable(
                 ContextCompat.getDrawable(requireContext(), R.drawable.ic_check)
             )
         }
-        editTextVolumenSinCMedidor.isEnabled = true
+        binding.editTextVolumenSinCMedidor.isEnabled = true
         if (c.existeMedidor == "NO") {
-            editTextVolumenSinCMedidor.isEnabled = false
+            binding.editTextVolumenSinCMedidor.isEnabled = false
         }
     }
 
@@ -689,7 +688,7 @@ class GeneralClientFragment : DaggerFragment(), View.OnClickListener, TextWatche
 
         buttonAceptar.setOnClickListener {
             if (editTextLecturaConfirm.text.toString().isNotEmpty()) {
-                c.vVolumenSCorreUC = editTextVolumenSCorregirUC.text.toString()
+                c.vVolumenSCorreUC = binding.editTextVolumenSCorregirUC.text.toString()
                 c.confirmarVolumenSCorreUC = editTextLecturaConfirm.text.toString()
 
                 if (clienteViewModel.validateCliente(c, 4, 0)) {

@@ -13,17 +13,17 @@ import android.provider.Settings
 import android.view.LayoutInflater
 import android.widget.Button
 import android.widget.TextView
+import androidx.activity.viewModels
 import androidx.appcompat.app.AlertDialog
+import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.view.ContextThemeWrapper
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
-import androidx.lifecycle.ViewModelProvider
 import com.dsige.lectura.dominion.R
 import com.dsige.lectura.dominion.data.local.model.SuministroCortes
 import com.dsige.lectura.dominion.data.local.model.SuministroLectura
 import com.dsige.lectura.dominion.data.local.model.SuministroReconexion
 import com.dsige.lectura.dominion.data.viewModel.SuministroViewModel
-import com.dsige.lectura.dominion.data.viewModel.ViewModelFactory
 import com.dsige.lectura.dominion.helper.annotation.Status.Companion.CORTE
 import com.dsige.lectura.dominion.helper.annotation.Status.Companion.LECTURA
 import com.dsige.lectura.dominion.helper.annotation.Status.Companion.RECONEXION
@@ -33,15 +33,13 @@ import com.google.android.gms.maps.GoogleMap
 import com.google.android.gms.maps.OnMapReadyCallback
 import com.google.android.gms.maps.SupportMapFragment
 import com.google.android.gms.maps.model.*
-import dagger.android.support.DaggerAppCompatActivity
-import javax.inject.Inject
+import dagger.hilt.android.AndroidEntryPoint
 
-class PendingLocationMapsActivity : DaggerAppCompatActivity(), OnMapReadyCallback, LocationListener,
+@AndroidEntryPoint
+class PendingLocationMapsActivity : AppCompatActivity(), OnMapReadyCallback, LocationListener,
     GoogleMap.OnMarkerClickListener {
 
-    @Inject
-    lateinit var viewModelFactory: ViewModelFactory
-    private lateinit var suministroViewModel: SuministroViewModel
+    private val suministroViewModel by viewModels<SuministroViewModel>()
     private lateinit var mMap: GoogleMap
     private lateinit var locationManager: LocationManager
 
@@ -59,8 +57,6 @@ class PendingLocationMapsActivity : DaggerAppCompatActivity(), OnMapReadyCallbac
     }
 
     private fun bindUI() {
-        suministroViewModel =
-            ViewModelProvider(this, viewModelFactory)[SuministroViewModel::class.java]
         val mapFragment = supportFragmentManager
             .findFragmentById(R.id.map) as SupportMapFragment
         mapFragment.getMapAsync(this)

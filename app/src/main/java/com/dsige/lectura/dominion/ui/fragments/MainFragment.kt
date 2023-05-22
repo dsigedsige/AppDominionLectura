@@ -10,30 +10,31 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.view.ContextThemeWrapper
-import androidx.lifecycle.ViewModelProvider
+import androidx.fragment.app.Fragment
+import androidx.fragment.app.viewModels
 import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.dsige.lectura.dominion.R
 import com.dsige.lectura.dominion.data.local.model.Servicio
 import com.dsige.lectura.dominion.data.viewModel.SuministroViewModel
-import com.dsige.lectura.dominion.data.viewModel.ViewModelFactory
+import com.dsige.lectura.dominion.databinding.FragmentMainBinding
 import com.dsige.lectura.dominion.ui.activities.SuministroActivity
 import com.dsige.lectura.dominion.ui.adapters.ServicioAdapter
 import com.dsige.lectura.dominion.ui.listeners.OnItemClickListener
 import com.google.android.material.button.MaterialButton
-import dagger.android.support.DaggerFragment
-import kotlinx.android.synthetic.main.fragment_main.*
-import javax.inject.Inject
+import dagger.hilt.android.AndroidEntryPoint
 
 private const val ARG_PARAM1 = "param1"
 
-class MainFragment : DaggerFragment() {
+@AndroidEntryPoint
+class MainFragment : Fragment() {
 
-    @Inject
-    lateinit var viewModelFactory: ViewModelFactory
-    lateinit var suministroViewModel: SuministroViewModel
+    private val suministroViewModel by viewModels<SuministroViewModel>()
     private var usuarioId: Int = 0
 
+    private val binding by lazy  {
+        FragmentMainBinding.inflate(layoutInflater)
+    }
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         arguments?.let {
@@ -43,9 +44,7 @@ class MainFragment : DaggerFragment() {
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?
-    ): View? {
-        return inflater.inflate(R.layout.fragment_main, container, false)
-    }
+    ) = binding.root
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
@@ -58,13 +57,10 @@ class MainFragment : DaggerFragment() {
     }
 
     private fun bindUI() {
-        suministroViewModel =
-            ViewModelProvider(this, viewModelFactory).get(SuministroViewModel::class.java)
-
         suministroViewModel.getServices()
-        val layoutManager = LinearLayoutManager(context!!)
-        recyclerView.itemAnimator = DefaultItemAnimator()
-        recyclerView.layoutManager = layoutManager
+        val layoutManager = LinearLayoutManager(requireContext())
+        binding.recyclerView.itemAnimator = DefaultItemAnimator()
+        binding.recyclerView.layoutManager = layoutManager
         val serviciodapter = ServicioAdapter(object : OnItemClickListener.ServicesListener {
             override fun onItemClick(s: Servicio, v: View, position: Int) {
                 if (s.id_servicio == 1) {
@@ -79,7 +75,7 @@ class MainFragment : DaggerFragment() {
 
             }
         })
-        recyclerView.adapter = serviciodapter
+        binding.recyclerView.adapter = serviciodapter
         suministroViewModel.getServicios().observe(viewLifecycleOwner) {
             serviciodapter.addItems(it)
         }
@@ -122,7 +118,7 @@ class MainFragment : DaggerFragment() {
         }
 
         linearLayoutReclamos.setOnClickListener {
-            val intent = Intent(context!!, SuministroActivity::class.java)
+            val intent = Intent(requireContext(), SuministroActivity::class.java)
             intent.putExtra("estado", 9)
             intent.putExtra("nombre", "Reclamos")
             intent.putExtra("ubicacionId", s.ubicacion)

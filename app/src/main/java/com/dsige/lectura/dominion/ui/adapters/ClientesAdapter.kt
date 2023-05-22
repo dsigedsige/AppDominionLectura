@@ -2,15 +2,13 @@ package com.dsige.lectura.dominion.ui.adapters
 
 import android.annotation.SuppressLint
 import android.view.LayoutInflater
-import android.view.View
 import android.view.ViewGroup
 import android.widget.Filter
 import androidx.recyclerview.widget.RecyclerView
-import com.dsige.lectura.dominion.R
 import com.dsige.lectura.dominion.data.local.model.GrandesClientes
+import com.dsige.lectura.dominion.databinding.CardviewClientesBinding
 import com.dsige.lectura.dominion.helper.Util
 import com.dsige.lectura.dominion.ui.listeners.OnItemClickListener
-import kotlinx.android.synthetic.main.cardview_clientes.view.*
 import java.util.*
 
 class
@@ -27,8 +25,7 @@ ClientesAdapter(private var listener: OnItemClickListener.ClientesListener) : Re
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
-        val v = LayoutInflater.from(parent.context).inflate(R.layout.cardview_clientes, parent, false)
-        return ViewHolder(v!!)
+        return from(parent)
     }
 
     override fun onBindViewHolder(holder: ViewHolder, position: Int) {
@@ -39,12 +36,14 @@ ClientesAdapter(private var listener: OnItemClickListener.ClientesListener) : Re
         return clientesList.size
     }
 
-    inner class ViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
+    fun from(parent: ViewGroup) = ViewHolder(CardviewClientesBinding.inflate(LayoutInflater.from(parent.context), parent, false))
+    inner class ViewHolder(private val binding: CardviewClientesBinding) : RecyclerView.ViewHolder(binding.root) {
+
         internal fun bind(s: GrandesClientes, listener: OnItemClickListener.ClientesListener) = with(itemView) {
-            textViewOrden.text = String.format("Orden : %s", s.ordenLectura)
-            textViewCodigoEMR.text = String.format("EMR : %s", s.codigoEMR)
-            textViewCliente.text = s.nombreCliente
-            textViewDireccion.text = s.direccion
+            binding.textViewOrden.text = String.format("Orden : %s", s.ordenLectura)
+            binding.textViewCodigoEMR.text = String.format("EMR : %s", s.codigoEMR)
+            binding.textViewCliente.text = s.nombreCliente
+            binding.textViewDireccion.text = s.direccion
             itemView.setOnClickListener { v -> listener.onItemClick(s, v, bindingAdapterPosition) }
         }
     }

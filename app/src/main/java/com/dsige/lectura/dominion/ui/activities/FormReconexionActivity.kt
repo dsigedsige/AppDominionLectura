@@ -11,9 +11,10 @@ import android.view.Menu
 import android.view.MenuItem
 import android.view.View
 import android.widget.TextView
+import androidx.activity.viewModels
 import androidx.appcompat.app.AlertDialog
+import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.view.ContextThemeWrapper
-import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.DividerItemDecoration
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -22,7 +23,7 @@ import com.dsige.lectura.dominion.ui.adapters.DetalleGrupoAdapter
 import com.dsige.lectura.dominion.R
 import com.dsige.lectura.dominion.data.local.model.*
 import com.dsige.lectura.dominion.data.viewModel.SuministroViewModel
-import com.dsige.lectura.dominion.data.viewModel.ViewModelFactory
+import com.dsige.lectura.dominion.databinding.ActivityFormReconexionBinding
 import com.dsige.lectura.dominion.helper.Gps
 import com.dsige.lectura.dominion.helper.Permission.requestPermissions
 import com.dsige.lectura.dominion.helper.PreferencesManager
@@ -32,49 +33,18 @@ import com.dsige.lectura.dominion.ui.adapters.MotivoAdapter
 import com.dsige.lectura.dominion.ui.listeners.OnItemClickListener
 import com.faltenreich.skeletonlayout.Skeleton
 import com.faltenreich.skeletonlayout.createSkeleton
-import com.permissionx.guolindev.PermissionX
-import com.permissionx.guolindev.request.ExplainScope
-import com.permissionx.guolindev.request.ForwardScope
-import dagger.android.support.DaggerAppCompatActivity
+import dagger.hilt.android.AndroidEntryPoint
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
 import io.reactivex.rxjava3.core.Observer
 import io.reactivex.rxjava3.disposables.Disposable
 import io.reactivex.rxjava3.schedulers.Schedulers
-import kotlinx.android.synthetic.main.activity_form_corte.*
-import kotlinx.android.synthetic.main.activity_form_reconexion.*
-import kotlinx.android.synthetic.main.activity_form_reconexion.buttonGrabar
-import kotlinx.android.synthetic.main.activity_form_reconexion.buttonInicio
-import kotlinx.android.synthetic.main.activity_form_reconexion.editTextArtefacto
-import kotlinx.android.synthetic.main.activity_form_reconexion.editTextCausa
-import kotlinx.android.synthetic.main.activity_form_reconexion.editTextDialogObservacion
-import kotlinx.android.synthetic.main.activity_form_reconexion.editTextLectura
-import kotlinx.android.synthetic.main.activity_form_reconexion.editTextLectura2
-import kotlinx.android.synthetic.main.activity_form_reconexion.editTextMedidor
-import kotlinx.android.synthetic.main.activity_form_reconexion.editTextMotivo
-import kotlinx.android.synthetic.main.activity_form_reconexion.editTextObservacion
-import kotlinx.android.synthetic.main.activity_form_reconexion.editTextResultado
-import kotlinx.android.synthetic.main.activity_form_reconexion.editTextUbicacion
-import kotlinx.android.synthetic.main.activity_form_reconexion.imageViewMap
-import kotlinx.android.synthetic.main.activity_form_reconexion.layoutLectura
-import kotlinx.android.synthetic.main.activity_form_reconexion.layoutMedidor
-import kotlinx.android.synthetic.main.activity_form_reconexion.layoutNroLectura
-import kotlinx.android.synthetic.main.activity_form_reconexion.layoutObservacion
-import kotlinx.android.synthetic.main.activity_form_reconexion.linearLayout
-import kotlinx.android.synthetic.main.activity_form_reconexion.skeletonBody
-import kotlinx.android.synthetic.main.activity_form_reconexion.skeletonLayout
-import kotlinx.android.synthetic.main.activity_form_reconexion.textViewCliente
-import kotlinx.android.synthetic.main.activity_form_reconexion.textViewConexion
-import kotlinx.android.synthetic.main.activity_form_reconexion.textViewContrato
-import kotlinx.android.synthetic.main.activity_form_reconexion.textViewDireccion
-import kotlinx.android.synthetic.main.activity_form_reconexion.textViewFHAviso
-import kotlinx.android.synthetic.main.activity_form_reconexion.textViewMedidor
-import kotlinx.android.synthetic.main.activity_form_reconexion.textViewOrden
-import kotlinx.android.synthetic.main.activity_form_reconexion.textViewTelefono
-import kotlinx.android.synthetic.main.activity_form_reconexion.toolbar
-import javax.inject.Inject
 
-class FormReconexionActivity : DaggerAppCompatActivity(), View.OnClickListener {
+@AndroidEntryPoint
+class FormReconexionActivity : AppCompatActivity(), View.OnClickListener {
 
+    private val binding by lazy {
+        ActivityFormReconexionBinding.inflate(layoutInflater)
+    }
     override fun onClick(v: View) {
         when (v.id) {
             R.id.buttonGrabar ->  requestPermissions(
@@ -117,7 +87,7 @@ class FormReconexionActivity : DaggerAppCompatActivity(), View.OnClickListener {
                 inicioTrabajo = Util.getFechaActual()
                 preferences?.setFechaInicio(Util.getFechaActual())
                 skeleton.showOriginal()
-                buttonInicio.visibility = View.GONE
+                binding.buttonInicio.visibility = View.GONE
             }
         }
     }
@@ -137,9 +107,7 @@ class FormReconexionActivity : DaggerAppCompatActivity(), View.OnClickListener {
     }
 
 
-    @Inject
-    lateinit var viewModelFactory: ViewModelFactory
-    private lateinit var suministroViewModel: SuministroViewModel
+    private val suministroViewModel by viewModels<SuministroViewModel>()
 
     private var orden: Int = 0
     private var ordenOperario: Int = 0
@@ -173,7 +141,7 @@ class FormReconexionActivity : DaggerAppCompatActivity(), View.OnClickListener {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_form_reconexion)
+        setContentView(binding.root)
 
         r = Registro()
 
@@ -190,58 +158,57 @@ class FormReconexionActivity : DaggerAppCompatActivity(), View.OnClickListener {
     }
 
     private fun bindUI() {
-        suministroViewModel =
-            ViewModelProvider(this, viewModelFactory)[SuministroViewModel::class.java]
+        with(binding) {
+            setSupportActionBar(toolbar)
+            supportActionBar!!.title = titulo
+            supportActionBar!!.setDisplayHomeAsUpEnabled(true)
+            toolbar.setNavigationOnClickListener {
+                Util.hideKeyboard(this@FormReconexionActivity)
+                finish()
+            }
 
-        setSupportActionBar(toolbar)
-        supportActionBar!!.title = titulo
-        supportActionBar!!.setDisplayHomeAsUpEnabled(true)
-        toolbar.setNavigationOnClickListener {
-            Util.hideKeyboard(this)
-            finish()
-        }
+            suministroViewModel.user.observe(this@FormReconexionActivity) {
+                online = it.operario_EnvioEn_Linea
+                r.iD_Operario = it.iD_Operario
+            }
 
-        suministroViewModel.user.observe(this) {
-            online = it.operario_EnvioEn_Linea
-            r.iD_Operario = it.iD_Operario
-        }
+            skeleton = skeletonLayout
+            skeleton = skeletonBody.createSkeleton()
+            getLecturaByOrden(orden)
 
-        skeleton = skeletonLayout
-        skeleton = skeletonBody.createSkeleton()
-        getLecturaByOrden(orden)
+            Util.showKeyboard(editTextLectura, this@FormReconexionActivity)
+            editTextLectura.setOnEditorActionListener { v, _, _ ->
+                if (v.text.toString().isNotEmpty()) {
+                    Util.hideKeyboard(this@FormReconexionActivity)
+                    if (ubicacionId == 1) {
+                        dialogSpinner(5)
+                    }
+                }
+                true
+            }
 
-        Util.showKeyboard(editTextLectura, this)
-        editTextLectura.setOnEditorActionListener { v, _, _ ->
-            if (v.text.toString().isNotEmpty()) {
-                Util.hideKeyboard(this)
-                if (ubicacionId == 1) {
-                    dialogSpinner(5)
+            linearLayout.visibility = View.GONE
+
+            buttonGrabar.setOnClickListener(this@FormReconexionActivity)
+            editTextMotivo.setOnClickListener(this@FormReconexionActivity)
+            editTextUbicacion.setOnClickListener(this@FormReconexionActivity)
+            imageViewMap.setOnClickListener(this@FormReconexionActivity)
+            editTextArtefacto.setOnClickListener(this@FormReconexionActivity)
+            editTextResultado.setOnClickListener(this@FormReconexionActivity)
+            editTextCausa.setOnClickListener(this@FormReconexionActivity)
+            buttonInicio.setOnClickListener(this@FormReconexionActivity)
+
+            suministroViewModel.mensajeSuccess.observe(this@FormReconexionActivity) {
+                if (it == "photo") {
+                    goToPhoto()
+                } else {
+                    Util.toastMensaje(this@FormReconexionActivity, it)
+                    beforeOrAfterSuministro(estado, "Next")
                 }
             }
-            true
-        }
-
-        linearLayout.visibility = View.GONE
-
-        buttonGrabar.setOnClickListener(this)
-        editTextMotivo.setOnClickListener(this)
-        editTextUbicacion.setOnClickListener(this)
-        imageViewMap.setOnClickListener(this)
-        editTextArtefacto.setOnClickListener(this)
-        editTextResultado.setOnClickListener(this)
-        editTextCausa.setOnClickListener(this)
-        buttonInicio.setOnClickListener(this)
-
-        suministroViewModel.mensajeSuccess.observe(this) {
-            if (it == "photo") {
-                goToPhoto()
-            } else {
-                Util.toastMensaje(this, it)
-                beforeOrAfterSuministro(estado, "Next")
+            suministroViewModel.mensajeError.observe(this@FormReconexionActivity) {
+                Util.toastMensaje(this@FormReconexionActivity, it)
             }
-        }
-        suministroViewModel.mensajeError.observe(this) {
-            Util.toastMensaje(this, it)
         }
     }
 
@@ -254,16 +221,18 @@ class FormReconexionActivity : DaggerAppCompatActivity(), View.OnClickListener {
                 override fun onError(e: Throwable) {}
                 override fun onComplete() {}
                 override fun onNext(t: DetalleGrupo) {
-                    pidePhoto = t.pideFoto
-                    pideLectura = t.pideLectura
-                    r.codigo_Resultado = t.iD_DetalleGrupo.toString()
-                    r.causaNombre = t.descripcion
-                    editTextCausa.setText(t.descripcion)
-                    if (pideLectura == "NO") {
-                        editTextLectura.text = null
-                        editTextLectura.isEnabled = false
-                    } else {
-                        editTextLectura.isEnabled = true
+                    with(binding) {
+                        pidePhoto = t.pideFoto
+                        pideLectura = t.pideLectura
+                        r.codigo_Resultado = t.iD_DetalleGrupo.toString()
+                        r.causaNombre = t.descripcion
+                        editTextCausa.setText(t.descripcion)
+                        if (pideLectura == "NO") {
+                            editTextLectura.text = null
+                            editTextLectura.isEnabled = false
+                        } else {
+                            editTextLectura.isEnabled = true
+                        }
                     }
                 }
             })
@@ -320,26 +289,28 @@ class FormReconexionActivity : DaggerAppCompatActivity(), View.OnClickListener {
         lecturaMax = s.suministro_LecturaMaxima.toDouble()
         lecturaMin = s.suministro_LecturaMinima.toDouble()
 
-        textViewContrato.text = String.format("C : %s", s.suministro_Numero)
-        contrato = s.suministro_Numero
-        fechaAsignacion = s.fechaAsignacion
-        textViewMedidor.text = String.format("Medidor : %s", s.suministro_Medidor)
-        textViewCliente.text = s.suministro_Cliente
-        textViewDireccion.text = s.suministro_Direccion
-        direccion = s.suministro_Direccion
-        textViewOrden.text = String.format("Orden : %s", s.orden)
-        textViewTelefono.text = s.telefono
-        if (s.telefono.isNotEmpty()) {
-            textViewTelefono.setOnClickListener {
-                startActivity(
-                    Intent(
-                        Intent.ACTION_DIAL, Uri.parse("tel:" + s.telefono)
+        with(binding) {
+            textViewContrato.text = String.format("C : %s", s.suministro_Numero)
+            contrato = s.suministro_Numero
+            fechaAsignacion = s.fechaAsignacion
+            textViewMedidor.text = String.format("Medidor : %s", s.suministro_Medidor)
+            textViewCliente.text = s.suministro_Cliente
+            textViewDireccion.text = s.suministro_Direccion
+            direccion = s.suministro_Direccion
+            textViewOrden.text = String.format("Orden : %s", s.orden)
+            textViewTelefono.text = s.telefono
+            if (s.telefono.isNotEmpty()) {
+                textViewTelefono.setOnClickListener {
+                    startActivity(
+                        Intent(
+                            Intent.ACTION_DIAL, Uri.parse("tel:" + s.telefono)
+                        )
                     )
-                )
+                }
             }
+            textViewConexion.text = String.format("Primera Reconexión : %s", s.primeraReconexion)
+            textViewFHAviso.text = String.format("%s %s", s.fechaAviso, s.horaAviso)
         }
-        textViewConexion.text = String.format("Primera Reconexión : %s", s.primeraReconexion)
-        textViewFHAviso.text = String.format("%s %s", s.fechaAviso, s.horaAviso)
 
         r.iD_Suministro = s.iD_Suministro
         r.registro_TipoProceso = s.suministro_TipoProceso
@@ -365,49 +336,51 @@ class FormReconexionActivity : DaggerAppCompatActivity(), View.OnClickListener {
                 }
 
                 override fun onNext(d: Registro) {
-                    r = d
-                    editTextResultado.setText(d.parentIdNombre)
-                    if (d.parentId == 55) {
-                        editTextCausa.isEnabled = false
-                    }
-
-                    editTextArtefacto.setText(r.artefactoNombre)
-                    editTextCausa.setText(r.causaNombre)
-                    editTextMotivo.setText(d.motivoNombre)
-                    editTextNombre.setText(d.nombre)
-                    editTextDni.setText(d.dni)
-
-                    when (d.registro_Desplaza) {
-                        "1" -> editTextUbicacion.setText(String.format("%s", "Externo"))
-                        "2" -> editTextUbicacion.setText(String.format("%s", "Interno"))
-                        "3" -> editTextUbicacion.setText(String.format("%s", "Sotano"))
-                        "4" -> editTextUbicacion.setText(String.format("%s", "Azotea"))
-                    }
-
-                    grupoId = d.grupo_Incidencia_Codigo.toInt()
-                    editTextDialogObservacion.setText(d.grupoIndicenciaCodigoNombre)
-                    if (grupoId == 5) {
-                        layoutMedidor.visibility = View.VISIBLE
-                        layoutLectura.visibility = View.VISIBLE
-                        layoutNroLectura.visibility = View.GONE
-                        editTextLectura.text = null
-
-                        val obs: List<String> = d.registro_Observacion.split("/")
-                        if (obs.isNotEmpty()) {
-                            editTextMedidor.setText(obs[0])
-                            editTextLectura2.setText(obs[1])
+                    with(binding) {
+                        r = d
+                        editTextResultado.setText(d.parentIdNombre)
+                        if (d.parentId == 55) {
+                            editTextCausa.isEnabled = false
                         }
-                    } else {
-                        layoutMedidor.visibility = View.GONE
-                        layoutLectura.visibility = View.GONE
-                        layoutNroLectura.visibility = View.VISIBLE
-                        layoutObservacion.visibility = View.VISIBLE
-                        editTextObservacion.setText(d.registro_Observacion)
-                    }
 
-                    editTextLectura.setText(d.registro_Lectura)
-                    skeleton.showOriginal()
-                    buttonInicio.visibility = View.GONE
+                        editTextArtefacto.setText(r.artefactoNombre)
+                        editTextCausa.setText(r.causaNombre)
+                        editTextMotivo.setText(d.motivoNombre)
+                        editTextNombre.setText(d.nombre)
+                        editTextDni.setText(d.dni)
+
+                        when (d.registro_Desplaza) {
+                            "1" -> editTextUbicacion.setText(String.format("%s", "Externo"))
+                            "2" -> editTextUbicacion.setText(String.format("%s", "Interno"))
+                            "3" -> editTextUbicacion.setText(String.format("%s", "Sotano"))
+                            "4" -> editTextUbicacion.setText(String.format("%s", "Azotea"))
+                        }
+
+                        grupoId = d.grupo_Incidencia_Codigo.toInt()
+                        editTextDialogObservacion.setText(d.grupoIndicenciaCodigoNombre)
+                        if (grupoId == 5) {
+                            layoutMedidor.visibility = View.VISIBLE
+                            layoutLectura.visibility = View.VISIBLE
+                            layoutNroLectura.visibility = View.GONE
+                            editTextLectura.text = null
+
+                            val obs: List<String> = d.registro_Observacion.split("/")
+                            if (obs.isNotEmpty()) {
+                                editTextMedidor.setText(obs[0])
+                                editTextLectura2.setText(obs[1])
+                            }
+                        } else {
+                            layoutMedidor.visibility = View.GONE
+                            layoutLectura.visibility = View.GONE
+                            layoutNroLectura.visibility = View.VISIBLE
+                            layoutObservacion.visibility = View.VISIBLE
+                            editTextObservacion.setText(d.registro_Observacion)
+                        }
+
+                        editTextLectura.setText(d.registro_Lectura)
+                        skeleton.showOriginal()
+                        buttonInicio.visibility = View.GONE
+                    }
                 }
             })
     }
@@ -425,11 +398,11 @@ class FormReconexionActivity : DaggerAppCompatActivity(), View.OnClickListener {
                     pideLectura = d.pideLectura
                     r.grupo_Incidencia_Codigo = d.iD_DetalleGrupo.toString()
                     r.artefactoNombre = d.descripcion
-                    editTextArtefacto.setText(d.descripcion)
+                    binding.editTextArtefacto.setText(d.descripcion)
                 }
             })
         skeleton.showSkeleton()
-        buttonInicio.visibility = View.VISIBLE
+        binding.buttonInicio.visibility = View.VISIBLE
     }
 
     private fun formRegistro() {
@@ -438,84 +411,86 @@ class FormReconexionActivity : DaggerAppCompatActivity(), View.OnClickListener {
             if (gps.getLatitude().toString() == "0.0" || gps.getLongitude().toString() == "0.0") {
                 gps.showAlert(this)
             } else {
-                Util.hideKeyboard(this)
-                r.registro_Latitud = gps.getLatitude().toString()
-                r.registro_Longitud = gps.getLongitude().toString()
-                r.registro_Lectura = editTextLectura.text.toString()
-                r.registro_Confirmar_Lectura = editTextLectura.text.toString()
-                r.fechaInicio = preferences?.getFechaInicio() ?: inicioTrabajo
-                r.nombre = editTextNombre.text.toString()
-                r.dni = editTextDni.text.toString()
-                r.registro_Observacion = if (grupoId == 5) {
-                    editTextMedidor.text.toString() + "/" + editTextLectura2.text.toString()
-                } else {
-                    editTextObservacion.text.toString()
-                }
-
-                if (pideLectura == "SI") {
-                    if (editTextLectura.text.toString().isEmpty()) {
-                        Util.toastMensaje(this, "Digite Lectura..")
-                        return
+                with(binding) {
+                    Util.hideKeyboard(this@FormReconexionActivity)
+                    r.registro_Latitud = gps.getLatitude().toString()
+                    r.registro_Longitud = gps.getLongitude().toString()
+                    r.registro_Lectura = editTextLectura.text.toString()
+                    r.registro_Confirmar_Lectura = editTextLectura.text.toString()
+                    r.fechaInicio = preferences?.getFechaInicio() ?: inicioTrabajo
+                    r.nombre = editTextNombre.text.toString()
+                    r.dni = editTextDni.text.toString()
+                    r.registro_Observacion = if (grupoId == 5) {
+                        editTextMedidor.text.toString() + "/" + editTextLectura2.text.toString()
+                    } else {
+                        editTextObservacion.text.toString()
                     }
-                }
 
-                if (estado == 4) {
-                    if (r.parentId == 93) {
-                        if (editTextArtefacto.text.toString().isEmpty()) {
-                            Util.toastMensaje(this, "Seleccione artefacto")
+                    if (pideLectura == "SI") {
+                        if (editTextLectura.text.toString().isEmpty()) {
+                            Util.toastMensaje(this@FormReconexionActivity, "Digite Lectura..")
                             return
                         }
                     }
-                }
 
-                if (estado == 3 || estado == 4) {
-                    if (r.registro_Desplaza.isEmpty()) {
-                        Util.toastMensaje(this, "Eliga una Ubicación de Medidor")
+                    if (estado == 4) {
+                        if (r.parentId == 93) {
+                            if (editTextArtefacto.text.toString().isEmpty()) {
+                                Util.toastMensaje(this@FormReconexionActivity, "Seleccione artefacto")
+                                return
+                            }
+                        }
+                    }
+
+                    if (estado == 3 || estado == 4) {
+                        if (r.registro_Desplaza.isEmpty()) {
+                            Util.toastMensaje(this@FormReconexionActivity, "Eliga una Ubicación de Medidor")
+                            return
+                        }
+                    }
+
+                    if (r.motivoId == 0) {
+                        suministroViewModel.setError("Eliga un motivo")
                         return
                     }
-                }
 
-                if (r.motivoId == 0) {
-                    suministroViewModel.setError("Eliga un motivo")
-                    return
-                }
-
-                if (r.parentId == 0) {
-                    suministroViewModel.setError("Eliga un resultado")
-                    return
-                }
-
-                if (r.codigo_Resultado.isEmpty()) {
-                    suministroViewModel.setError("Eliga una causa")
-                    return
-                }
-
-                if (pideLectura == "SI") {
-                    if (editTextLectura.text.toString().isEmpty()) {
-                        editTextLectura.error = "Ingrese Lectura"
-                        editTextLectura.requestFocus()
+                    if (r.parentId == 0) {
+                        suministroViewModel.setError("Eliga un resultado")
                         return
                     }
-                }
 
-                if (r.codigo_Resultado == "79") {
-                    if (r.nombre.isEmpty()) {
-                        suministroViewModel.setError("Ingrese Nombre")
+                    if (r.codigo_Resultado.isEmpty()) {
+                        suministroViewModel.setError("Eliga una causa")
                         return
                     }
-                    if (r.dni.length != 8) {
-                        suministroViewModel.setError("Ingrese DNI 8 digitos")
-                        return
-                    }
-                }
 
-                r.registro_Fecha_SQLITE = Util.getFechaActual()
-                r.fecha_Sincronizacion_Android = r.registro_Fecha_SQLITE
-                r.registro_TieneFoto = "1"
-                r.estado = 2
-                r.orden = orden
-                r.tipo = if (recuperada == 10) 10 else estado
-                suministroViewModel.insertRegistro(r)
+                    if (pideLectura == "SI") {
+                        if (editTextLectura.text.toString().isEmpty()) {
+                            editTextLectura.error = "Ingrese Lectura"
+                            editTextLectura.requestFocus()
+                            return
+                        }
+                    }
+
+                    if (r.codigo_Resultado == "79") {
+                        if (r.nombre.isEmpty()) {
+                            suministroViewModel.setError("Ingrese Nombre")
+                            return
+                        }
+                        if (r.dni.length != 8) {
+                            suministroViewModel.setError("Ingrese DNI 8 digitos")
+                            return
+                        }
+                    }
+
+                    r.registro_Fecha_SQLITE = Util.getFechaActual()
+                    r.fecha_Sincronizacion_Android = r.registro_Fecha_SQLITE
+                    r.registro_TieneFoto = "1"
+                    r.estado = 2
+                    r.orden = orden
+                    r.tipo = if (recuperada == 10) 10 else estado
+                    suministroViewModel.insertRegistro(r)
+                }
             }
         } else {
             gps.showSettingsAlert(this)
@@ -566,7 +541,7 @@ class FormReconexionActivity : DaggerAppCompatActivity(), View.OnClickListener {
                     override fun onItemClick(m: Motivo, view: View, position: Int) {
                         r.motivoId = m.codigo
                         r.motivoNombre = m.descripcion
-                        editTextMotivo.setText(m.descripcion)
+                        binding.editTextMotivo.setText(m.descripcion)
                         dialog.dismiss()
                     }
                 })
@@ -580,44 +555,69 @@ class FormReconexionActivity : DaggerAppCompatActivity(), View.OnClickListener {
                 val detalleGrupoAdapter =
                     DetalleGrupoAdapter(object : OnItemClickListener.DetalleGrupoListener {
                         override fun onItemClick(d: DetalleGrupo, view: View, position: Int) {
-                            pidePhoto = d.pideFoto
-                            pideLectura = d.pideLectura
-                            r.grupo_Incidencia_Codigo = d.iD_DetalleGrupo.toString()
-                            r.grupoIndicenciaCodigoNombre = d.descripcion
-                            editTextDialogObservacion.setText(d.descripcion)
-                            grupoId = d.iD_DetalleGrupo
-                            if (estado != 3 || estado != 4) {
-                                if (d.iD_DetalleGrupo == 5) {
-                                    layoutMedidor.visibility = View.VISIBLE
-                                    layoutLectura.visibility = View.VISIBLE
-                                    layoutNroLectura.visibility = View.GONE
-//                                layoutObservacion.visibility = View.GONE
+                            with(binding) {
+                                pidePhoto = d.pideFoto
+                                pideLectura = d.pideLectura
+                                r.grupo_Incidencia_Codigo = d.iD_DetalleGrupo.toString()
+                                r.grupoIndicenciaCodigoNombre = d.descripcion
+                                editTextDialogObservacion.setText(d.descripcion)
+                                grupoId = d.iD_DetalleGrupo
+                                if (estado != 3 || estado != 4) {
+                                    if (d.iD_DetalleGrupo == 5) {
+                                        layoutMedidor.visibility = View.VISIBLE
+                                        layoutLectura.visibility = View.VISIBLE
+                                        layoutNroLectura.visibility = View.GONE
+                                        //                                layoutObservacion.visibility = View.GONE
+                                        editTextLectura.text = null
+                                    } else {
+                                        layoutMedidor.visibility = View.GONE
+                                        layoutLectura.visibility = View.GONE
+                                        layoutNroLectura.visibility = View.VISIBLE
+                                        layoutObservacion.visibility = View.VISIBLE
+                                    }
+                                }
+                                if (pideLectura == "NO") {
                                     editTextLectura.text = null
+                                    editTextLectura.isEnabled = false
                                 } else {
-                                    layoutMedidor.visibility = View.GONE
-                                    layoutLectura.visibility = View.GONE
-                                    layoutNroLectura.visibility = View.VISIBLE
-                                    layoutObservacion.visibility = View.VISIBLE
+                                    editTextLectura.isEnabled = true
                                 }
-                            }
-                            if (pideLectura == "NO") {
-                                editTextLectura.text = null
-                                editTextLectura.isEnabled = false
-                            } else {
-                                editTextLectura.isEnabled = true
-                            }
 
-                            if (d.ubicaMedidor != 0) {
-                                r.registro_Desplaza = d.ubicaMedidor.toString()
-                                when (d.ubicaMedidor) {
-                                    1 -> editTextUbicacion.setText(String.format("%s", "Externo"))
-                                    2 -> editTextUbicacion.setText(String.format("%s", "Interno"))
-                                    3 -> editTextUbicacion.setText(String.format("%s", "Sotano"))
-                                    4 -> editTextUbicacion.setText(String.format("%s", "Azotea"))
+                                if (d.ubicaMedidor != 0) {
+                                    r.registro_Desplaza = d.ubicaMedidor.toString()
+                                    when (d.ubicaMedidor) {
+                                        1 -> editTextUbicacion.setText(
+                                            String.format(
+                                                "%s",
+                                                "Externo"
+                                            )
+                                        )
+
+                                        2 -> editTextUbicacion.setText(
+                                            String.format(
+                                                "%s",
+                                                "Interno"
+                                            )
+                                        )
+
+                                        3 -> editTextUbicacion.setText(
+                                            String.format(
+                                                "%s",
+                                                "Sotano"
+                                            )
+                                        )
+
+                                        4 -> editTextUbicacion.setText(
+                                            String.format(
+                                                "%s",
+                                                "Azotea"
+                                            )
+                                        )
+                                    }
                                 }
-                            }
 
-                            dialog.dismiss()
+                                dialog.dismiss()
+                            }
                         }
                     })
                 recyclerView.adapter = detalleGrupoAdapter
@@ -642,7 +642,7 @@ class FormReconexionActivity : DaggerAppCompatActivity(), View.OnClickListener {
                             pideLectura = d.pideLectura
                             r.grupo_Incidencia_Codigo = d.iD_DetalleGrupo.toString()
                             r.artefactoNombre = d.descripcion
-                            editTextArtefacto.setText(d.descripcion)
+                            binding.editTextArtefacto.setText(d.descripcion)
                             if (d.iD_DetalleGrupo == 47) {
                                 suministroViewModel.getDetalleGrupoById(55)
                                     .subscribeOn(Schedulers.io())
@@ -654,7 +654,7 @@ class FormReconexionActivity : DaggerAppCompatActivity(), View.OnClickListener {
                                         override fun onNext(t: DetalleGrupo) {
                                             r.parentId = t.iD_DetalleGrupo
                                             r.parentIdNombre = t.descripcion
-                                            editTextResultado.setText(t.descripcion)
+                                            binding.editTextResultado.setText(t.descripcion)
                                             getDetalleTask(89)
                                         }
                                     })
@@ -671,8 +671,8 @@ class FormReconexionActivity : DaggerAppCompatActivity(), View.OnClickListener {
                                         override fun onNext(t: DetalleGrupo) {
                                             r.parentId = t.iD_DetalleGrupo
                                             r.parentIdNombre = t.descripcion
-                                            editTextResultado.setText(t.descripcion)
-                                            editTextCausa.text = null
+                                            binding.editTextResultado.setText(t.descripcion)
+                                            binding.editTextCausa.text = null
 
                                         }
                                     })
@@ -693,38 +693,41 @@ class FormReconexionActivity : DaggerAppCompatActivity(), View.OnClickListener {
                 val detalleGrupoAdapter =
                     DetalleGrupoAdapter(object : OnItemClickListener.DetalleGrupoListener {
                         override fun onItemClick(d: DetalleGrupo, view: View, position: Int) {
-                            r.parentId = d.iD_DetalleGrupo
-                            r.parentIdNombre = d.descripcion
-                            editTextResultado.setText(d.descripcion)
-                            when (r.grupo_Incidencia_Codigo) {
-                                "47" -> if (d.iD_DetalleGrupo == 55) {
-                                    getDetalleTask(89)
-                                }
-                                "50" -> if (d.iD_DetalleGrupo == 55) {
-                                    getDetalleTask(90)
-                                }
-                            }
+                            with(binding) {
+                                r.parentId = d.iD_DetalleGrupo
+                                r.parentIdNombre = d.descripcion
+                                editTextResultado.setText(d.descripcion)
+                                when (r.grupo_Incidencia_Codigo) {
+                                    "47" -> if (d.iD_DetalleGrupo == 55) {
+                                        getDetalleTask(89)
+                                    }
 
-                            if (d.iD_DetalleGrupo != 55) {
-                                pidePhoto = ""
-                                pideLectura = ""
-                                r.codigo_Resultado = ""
-                                editTextCausa.text = null
-                                editTextCausa.isEnabled = true
+                                    "50" -> if (d.iD_DetalleGrupo == 55) {
+                                        getDetalleTask(90)
+                                    }
+                                }
 
-                                if (d.iD_DetalleGrupo == 92) {
-                                    editTextArtefacto.setText("")
-                                    editTextArtefacto.isEnabled = false
+                                if (d.iD_DetalleGrupo != 55) {
+                                    pidePhoto = ""
+                                    pideLectura = ""
+                                    r.codigo_Resultado = ""
+                                    editTextCausa.text = null
+                                    editTextCausa.isEnabled = true
+
+                                    if (d.iD_DetalleGrupo == 92) {
+                                        editTextArtefacto.setText("")
+                                        editTextArtefacto.isEnabled = false
+                                    }
+                                    if (d.iD_DetalleGrupo == 93) {
+                                        editTextLectura.text = null
+                                        editTextLectura.isEnabled = true
+                                        r.grupo_Incidencia_Codigo = ""
+                                        editTextArtefacto.setText("")
+                                        editTextArtefacto.isEnabled = true
+                                    }
                                 }
-                                if (d.iD_DetalleGrupo == 93) {
-                                    editTextLectura.text = null
-                                    editTextLectura.isEnabled = true
-                                    r.grupo_Incidencia_Codigo = ""
-                                    editTextArtefacto.setText("")
-                                    editTextArtefacto.isEnabled = true
-                                }
+                                dialog.dismiss()
                             }
-                            dialog.dismiss()
                         }
                     })
                 recyclerView.adapter = detalleGrupoAdapter
@@ -739,7 +742,7 @@ class FormReconexionActivity : DaggerAppCompatActivity(), View.OnClickListener {
                 val menuAdapter = MenuItemAdapter(object : OnItemClickListener.MenuListener {
                     override fun onItemClick(m: MenuPrincipal, v: View, position: Int) {
                         r.registro_Desplaza = m.menuId.toString()
-                        editTextUbicacion.setText(m.title)
+                        binding.editTextUbicacion.setText(m.title)
                         dialog.dismiss()
                     }
                 })
@@ -761,19 +764,21 @@ class FormReconexionActivity : DaggerAppCompatActivity(), View.OnClickListener {
                 val detalleGrupoAdapter =
                     DetalleGrupoAdapter(object : OnItemClickListener.DetalleGrupoListener {
                         override fun onItemClick(d: DetalleGrupo, view: View, position: Int) {
-                            pidePhoto = d.pideFoto
-                            pideLectura = d.pideLectura
-                            r.codigo_Resultado = d.iD_DetalleGrupo.toString()
-                            r.causaNombre = d.descripcion
-                            editTextCausa.setText(d.descripcion)
+                            with(binding) {
+                                pidePhoto = d.pideFoto
+                                pideLectura = d.pideLectura
+                                r.codigo_Resultado = d.iD_DetalleGrupo.toString()
+                                r.causaNombre = d.descripcion
+                                editTextCausa.setText(d.descripcion)
 
-                            if (pideLectura == "NO") {
-                                editTextLectura.text = null
-                                editTextLectura.isEnabled = false
-                            } else {
-                                editTextLectura.isEnabled = true
+                                if (pideLectura == "NO") {
+                                    editTextLectura.text = null
+                                    editTextLectura.isEnabled = false
+                                } else {
+                                    editTextLectura.isEnabled = true
+                                }
+                                dialog.dismiss()
                             }
-                            dialog.dismiss()
                         }
                     })
                 recyclerView.adapter = detalleGrupoAdapter

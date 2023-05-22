@@ -4,15 +4,18 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.location.Address
 import android.location.Location
+import android.util.Log
 import androidx.lifecycle.*
 import com.dsige.lectura.dominion.data.local.model.*
 import com.dsige.lectura.dominion.data.local.repository.AppRepository
 import com.dsige.lectura.dominion.helper.Mensaje
 import com.dsige.lectura.dominion.helper.Util
 import com.google.android.gms.location.LocationRequest
+import com.google.android.gms.location.Priority
 import com.google.gson.Gson
 import com.patloew.colocation.CoGeocoder
 import com.patloew.colocation.CoLocation
+import dagger.hilt.android.lifecycle.HiltViewModel
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
 import io.reactivex.rxjava3.core.CompletableObserver
 import io.reactivex.rxjava3.core.Observable
@@ -28,11 +31,11 @@ import okhttp3.RequestBody
 import java.io.File
 import javax.inject.Inject
 
-class SuministroViewModel @Inject
-internal constructor(
-    private val roomRepository: AppRepository,
-    private val coLocation: CoLocation,
-    private val coGeocoder: CoGeocoder
+@HiltViewModel
+class SuministroViewModel @Inject constructor(
+    val roomRepository: AppRepository,
+    val coLocation: CoLocation,
+    val coGeocoder: CoGeocoder
 ) :
     ViewModel(), DefaultLifecycleObserver {
 
@@ -431,18 +434,26 @@ internal constructor(
 
     //GPS
 
-    private val locationRequest: LocationRequest = LocationRequest.create()
-        .setPriority(LocationRequest.PRIORITY_HIGH_ACCURACY)
-        //.setSmallestDisplacement(1f)
-        //.setNumUpdates(3)
-        .setInterval(5000)
-        .setFastestInterval(2500)
+    private val locationRequest =
+        LocationRequest.Builder(Priority.PRIORITY_HIGH_ACCURACY, 5000).setIntervalMillis(5000)
+            //.setSmallestDisplacement(1f)
+            //.setNumUpdates(3)
+            .setMinUpdateIntervalMillis(2500).build()
 
 
     private val mutableLocationUpdates: MutableLiveData<Location> = MutableLiveData()
     val locationUpdates: LiveData<Location> = mutableLocationUpdates
     val addressUpdates: LiveData<Address?> = locationUpdates.switchMap { location ->
-        liveData { emit(coGeocoder.getAddressFromLocation(location)) }
+        liveData {
+            emit(
+                try {
+                    coGeocoder.getAddressFromLocation(location)
+                } catch (e: Exception) {
+                    Log.e("LOG", "Catched: $e")
+                    null
+                }
+            )
+        }
     }
 
     private val mutableResolveSettingsEvent: MutableLiveData<CoLocation.SettingsResult.Resolvable> =
@@ -471,9 +482,11 @@ internal constructor(
                     coLocation.getLastLocation()?.run(mutableLocationUpdates::postValue)
                     startLocationUpdates()
                 }
+
                 is CoLocation.SettingsResult.Resolvable -> mutableResolveSettingsEvent.postValue(
                     settingsResult
                 )
+
                 else -> { /* Ignore for now, we can't resolve this anyway */
                 }
             }

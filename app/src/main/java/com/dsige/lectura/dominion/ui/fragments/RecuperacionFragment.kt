@@ -1,48 +1,39 @@
 package com.dsige.lectura.dominion.ui.fragments
 
 import android.content.Intent
-import android.net.Uri
-import android.os.Build
 import android.os.Bundle
-import android.os.StrictMode
-import android.provider.MediaStore
-import androidx.fragment.app.Fragment
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.appcompat.app.AppCompatActivity
+import androidx.fragment.app.Fragment
+import androidx.fragment.app.viewModels
 import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.LinearLayoutManager
-import com.dsige.lectura.dominion.R
 import com.dsige.lectura.dominion.data.local.model.Photo
-import com.dsige.lectura.dominion.data.local.model.Servicio
 import com.dsige.lectura.dominion.data.viewModel.SuministroViewModel
-import com.dsige.lectura.dominion.data.viewModel.ViewModelFactory
-import com.dsige.lectura.dominion.helper.Gps
+import com.dsige.lectura.dominion.databinding.FragmentRecuperacionBinding
 import com.dsige.lectura.dominion.helper.Permission
 import com.dsige.lectura.dominion.helper.Util
-import com.dsige.lectura.dominion.ui.activities.SuministroActivity
 import com.dsige.lectura.dominion.ui.adapters.RecuperaPhotoAdapter
-import com.dsige.lectura.dominion.ui.adapters.ServicioAdapter
 import com.dsige.lectura.dominion.ui.listeners.OnItemClickListener
-import dagger.android.support.DaggerAppCompatActivity
-import dagger.android.support.DaggerFragment
-import kotlinx.android.synthetic.main.fragment_main.*
-import java.io.File
-import java.io.IOException
+import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 
 private const val ARG_PARAM1 = "param1"
 private const val ARG_PARAM2 = "param2"
 
-class RecuperacionFragment : DaggerFragment() {
+@AndroidEntryPoint
+class RecuperacionFragment : Fragment() {
 
-    @Inject
-    lateinit var viewModelFactory: ViewModelFactory
-    lateinit var suministroViewModel: SuministroViewModel
+    private val suministroViewModel by viewModels<SuministroViewModel>()
     private var param1: String? = null
     private var param2: String? = null
 
+    private val binding by lazy {
+        FragmentRecuperacionBinding.inflate(layoutInflater)
+    }
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         arguments?.let {
@@ -53,9 +44,7 @@ class RecuperacionFragment : DaggerFragment() {
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?
-    ): View? {
-        return inflater.inflate(R.layout.fragment_recuperacion, container, false)
-    }
+    ) = binding.root
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
@@ -68,21 +57,17 @@ class RecuperacionFragment : DaggerFragment() {
     }
 
     private fun bindUI() {
-
-        suministroViewModel =
-            ViewModelProvider(this, viewModelFactory).get(SuministroViewModel::class.java)
-
         suministroViewModel.getRecoveredPhotos()
 
-        val layoutManager = LinearLayoutManager(context!!)
-        recyclerView.itemAnimator = DefaultItemAnimator()
-        recyclerView.layoutManager = layoutManager
+        val layoutManager = LinearLayoutManager(requireContext())
+        binding.recyclerView.itemAnimator = DefaultItemAnimator()
+        binding.recyclerView.layoutManager = layoutManager
         val recuperaPhotoAdapter = RecuperaPhotoAdapter(object : OnItemClickListener.PhotoListener {
             override fun onItemClick(f: Photo, view: View, position: Int) {
                 Util.toastMensaje(requireContext(), "En desarrollo")
             }
         })
-        recyclerView.adapter = recuperaPhotoAdapter
+        binding.recyclerView.adapter = recuperaPhotoAdapter
         suministroViewModel.getPhotosRecuperadas().observe(viewLifecycleOwner) {
             recuperaPhotoAdapter.addItems(it)
         }
@@ -123,7 +108,7 @@ class RecuperacionFragment : DaggerFragment() {
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
-        if (requestCode == Permission.CAMERA_REQUEST && resultCode == DaggerAppCompatActivity.RESULT_OK) {
+        if (requestCode == Permission.CAMERA_REQUEST && resultCode == AppCompatActivity.RESULT_OK) {
 
 //                suministroViewModel.generarArchivo(
 //                    nameImg,

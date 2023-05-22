@@ -10,9 +10,10 @@ import android.view.Menu
 import android.view.MenuItem
 import android.view.View
 import android.widget.TextView
+import androidx.activity.viewModels
 import androidx.appcompat.app.AlertDialog
+import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.view.ContextThemeWrapper
-import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.DividerItemDecoration
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -21,7 +22,7 @@ import com.dsige.lectura.dominion.ui.adapters.DetalleGrupoAdapter
 import com.dsige.lectura.dominion.R
 import com.dsige.lectura.dominion.data.local.model.*
 import com.dsige.lectura.dominion.data.viewModel.SuministroViewModel
-import com.dsige.lectura.dominion.data.viewModel.ViewModelFactory
+import com.dsige.lectura.dominion.databinding.ActivityFormLecturaBinding
 import com.dsige.lectura.dominion.helper.Gps
 import com.dsige.lectura.dominion.helper.Permission.requestPermissions
 import com.dsige.lectura.dominion.helper.Util
@@ -29,61 +30,64 @@ import com.dsige.lectura.dominion.ui.adapters.MenuItemAdapter
 import com.dsige.lectura.dominion.ui.adapters.MotivoAdapter
 import com.dsige.lectura.dominion.ui.listeners.OnItemClickListener
 import com.google.android.material.button.MaterialButton
-import com.permissionx.guolindev.PermissionX
-import com.permissionx.guolindev.request.ExplainScope
-import com.permissionx.guolindev.request.ForwardScope
-import dagger.android.support.DaggerAppCompatActivity
+import dagger.hilt.android.AndroidEntryPoint
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
 import io.reactivex.rxjava3.core.Observer
 import io.reactivex.rxjava3.disposables.Disposable
 import io.reactivex.rxjava3.schedulers.Schedulers
-import kotlinx.android.synthetic.main.activity_form_lectura.*
-import javax.inject.Inject
 
-class FormLecturaActivity : DaggerAppCompatActivity(), View.OnClickListener {
+@AndroidEntryPoint
+class FormLecturaActivity : AppCompatActivity(), View.OnClickListener {
 
+    private val binding by lazy {
+        ActivityFormLecturaBinding.inflate(layoutInflater)
+    }
     override fun onClick(v: View) {
-        when (v.id) {
-            R.id.buttonGrabar -> requestPermissions(
-                arrayOf(
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                        Manifest.permission.ACCESS_FINE_LOCATION
-                    } else {
-                        Manifest.permission.ACCESS_FINE_LOCATION
-                        Manifest.permission.READ_EXTERNAL_STORAGE
-                        Manifest.permission.WRITE_EXTERNAL_STORAGE
-                    }
-                ),
-                getString(R.string.dialog_accept_permission)
-            ) {
-                formRegistro()
-            }
-            R.id.editTextMotivo -> dialogSpinner(1)
-            R.id.editTextDialogObservacion -> dialogSpinner(2)
-            R.id.editTextArtefacto -> dialogSpinner(3)
-            R.id.editTextResultado -> dialogSpinner(4)
-            R.id.editTextUbicacion -> dialogSpinner(5)
-            R.id.checkBoxUbicacion -> {
-                if (checkBoxUbicacion.isChecked) {
-                    r.registro_Desplaza = "2"
-                } else {
-                    r.registro_Desplaza = "1"
+        with(binding) {
+            when (v.id) {
+                R.id.buttonGrabar -> requestPermissions(
+                    arrayOf(
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                            Manifest.permission.ACCESS_FINE_LOCATION
+                        } else {
+                            Manifest.permission.ACCESS_FINE_LOCATION
+                            Manifest.permission.READ_EXTERNAL_STORAGE
+                            Manifest.permission.WRITE_EXTERNAL_STORAGE
+                        }
+                    ),
+                    getString(R.string.dialog_accept_permission)
+                ) {
+                    formRegistro()
                 }
-            }
-            R.id.imageViewMap -> {
-                if (latitud.isNotEmpty() || longitud.isNotEmpty()) {
-                    Util.hideKeyboard(this)
-                    startActivity(
-                        Intent(this@FormLecturaActivity, MapsActivity::class.java)
-                            .putExtra("latitud", latitud)
-                            .putExtra("longitud", longitud)
-                            .putExtra("title", suministroNumero)
-                    )
-                } else {
-                    Util.toastMensaje(
-                        this@FormLecturaActivity,
-                        "Este suministro no cuenta con coordenadas"
-                    )
+
+                R.id.editTextMotivo -> dialogSpinner(1)
+                R.id.editTextDialogObservacion -> dialogSpinner(2)
+                R.id.editTextArtefacto -> dialogSpinner(3)
+                R.id.editTextResultado -> dialogSpinner(4)
+                R.id.editTextUbicacion -> dialogSpinner(5)
+                R.id.checkBoxUbicacion -> {
+                    if (checkBoxUbicacion.isChecked) {
+                        r.registro_Desplaza = "2"
+                    } else {
+                        r.registro_Desplaza = "1"
+                    }
+                }
+
+                R.id.imageViewMap -> {
+                    if (latitud.isNotEmpty() || longitud.isNotEmpty()) {
+                        Util.hideKeyboard(this@FormLecturaActivity)
+                        startActivity(
+                            Intent(this@FormLecturaActivity, MapsActivity::class.java)
+                                .putExtra("latitud", latitud)
+                                .putExtra("longitud", longitud)
+                                .putExtra("title", suministroNumero)
+                        )
+                    } else {
+                        Util.toastMensaje(
+                            this@FormLecturaActivity,
+                            "Este suministro no cuenta con coordenadas"
+                        )
+                    }
                 }
             }
         }
@@ -103,9 +107,7 @@ class FormLecturaActivity : DaggerAppCompatActivity(), View.OnClickListener {
         return super.onOptionsItemSelected(item)
     }
 
-    @Inject
-    lateinit var viewModelFactory: ViewModelFactory
-    private lateinit var suministroViewModel: SuministroViewModel
+    private val suministroViewModel by viewModels<SuministroViewModel>()
 
     private var orden: Int = 0
     private var ordenOperario: Int = 0
@@ -142,7 +144,7 @@ class FormLecturaActivity : DaggerAppCompatActivity(), View.OnClickListener {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_form_lectura)
+        setContentView(binding.root)
 
         r = Registro()
 
@@ -157,76 +159,75 @@ class FormLecturaActivity : DaggerAppCompatActivity(), View.OnClickListener {
     }
 
     private fun bindUI() {
-        suministroViewModel =
-            ViewModelProvider(this, viewModelFactory)[SuministroViewModel::class.java]
-
-        setSupportActionBar(toolbar)
-        supportActionBar!!.title = titulo
-        supportActionBar!!.setDisplayHomeAsUpEnabled(true)
-        toolbar.setNavigationOnClickListener {
-            Util.hideKeyboard(this)
-            finish()
-        }
-
-        suministroViewModel.getRegistros().observe(this) {
-            if (it != null) {
-                if (it.size >= 10) {
-                    Util.executeLecturaWork(this)
-                }
+        with(binding) {
+            setSupportActionBar(toolbar)
+            supportActionBar!!.title = titulo
+            supportActionBar!!.setDisplayHomeAsUpEnabled(true)
+            toolbar.setNavigationOnClickListener {
+                Util.hideKeyboard(this@FormLecturaActivity)
+                finish()
             }
-        }
 
-        tipo = if (estado == 1 || estado == 7 || estado == 6 || estado == 10) 1 else estado
-        recuperada = if (estado == 10) 10 else 0
-        lecturaManual = if (estado == 7) 1 else 0
-
-
-        suministroViewModel.user.observe(this) {
-            online = it.operario_EnvioEn_Linea
-            r.iD_Operario = it.iD_Operario
-        }
-
-        getLecturaByOrden(orden)
-
-        Util.showKeyboard(editTextLectura, this)
-        editTextLectura.setOnEditorActionListener { v, _, _ ->
-            if (v.text.toString().isNotEmpty()) {
-                Util.hideKeyboard(this)
-                if (estado != 1) {
-                    if (ubicacionId == 1) {
-                        dialogSpinner(5)
+            suministroViewModel.getRegistros().observe(this@FormLecturaActivity) {
+                if (it != null) {
+                    if (it.size >= 10) {
+                        Util.executeLecturaWork(this@FormLecturaActivity)
                     }
                 }
             }
-            true
-        }
 
-        linearLayoutCorte2.visibility = View.GONE
-        linearLayout.visibility = View.VISIBLE
+            tipo = if (estado == 1 || estado == 7 || estado == 6 || estado == 10) 1 else estado
+            recuperada = if (estado == 10) 10 else 0
+            lecturaManual = if (estado == 7) 1 else 0
 
-        buttonGrabar.setOnClickListener(this)
-        editTextMotivo.setOnClickListener(this)
-        editTextUbicacion.setOnClickListener(this)
-        checkBoxUbicacion.setOnClickListener(this)
-        imageViewMap.setOnClickListener(this)
-        editTextDialogObservacion.setOnClickListener(this)
 
-        if (estado == 1) {
-            checkBoxUbicacion.visibility = View.VISIBLE
-            layoutUbicacion.visibility = View.GONE
-        }
-
-        suministroViewModel.mensajeSuccess.observe(this) {
-            if (it == "photo") {
-                goToPhoto()
-            } else {
-                Util.toastMensaje(this, it)
-                clearView()
-                beforeOrAfterSuministro(estado, "Next")
+            suministroViewModel.user.observe(this@FormLecturaActivity) {
+                online = it.operario_EnvioEn_Linea
+                r.iD_Operario = it.iD_Operario
             }
-        }
-        suministroViewModel.mensajeError.observe(this) {
-            Util.toastMensaje(this, it)
+
+            getLecturaByOrden(orden)
+
+            Util.showKeyboard(editTextLectura, this@FormLecturaActivity)
+            editTextLectura.setOnEditorActionListener { v, _, _ ->
+                if (v.text.toString().isNotEmpty()) {
+                    Util.hideKeyboard(this@FormLecturaActivity)
+                    if (estado != 1) {
+                        if (ubicacionId == 1) {
+                            dialogSpinner(5)
+                        }
+                    }
+                }
+                true
+            }
+
+            linearLayoutCorte2.visibility = View.GONE
+            linearLayout.visibility = View.VISIBLE
+
+            buttonGrabar.setOnClickListener(this@FormLecturaActivity)
+            editTextMotivo.setOnClickListener(this@FormLecturaActivity)
+            editTextUbicacion.setOnClickListener(this@FormLecturaActivity)
+            checkBoxUbicacion.setOnClickListener(this@FormLecturaActivity)
+            imageViewMap.setOnClickListener(this@FormLecturaActivity)
+            editTextDialogObservacion.setOnClickListener(this@FormLecturaActivity)
+
+            if (estado == 1) {
+                checkBoxUbicacion.visibility = View.VISIBLE
+                layoutUbicacion.visibility = View.GONE
+            }
+
+            suministroViewModel.mensajeSuccess.observe(this@FormLecturaActivity) {
+                if (it == "photo") {
+                    goToPhoto()
+                } else {
+                    Util.toastMensaje(this@FormLecturaActivity, it)
+                    clearView()
+                    beforeOrAfterSuministro(estado, "Next")
+                }
+            }
+            suministroViewModel.mensajeError.observe(this@FormLecturaActivity) {
+                Util.toastMensaje(this@FormLecturaActivity, it)
+            }
         }
     }
 
@@ -249,232 +250,243 @@ class FormLecturaActivity : DaggerAppCompatActivity(), View.OnClickListener {
         val dialog = builder.create()
         dialog.show()
 
-        when (tipo) {
-            1 -> {
-                textViewTitulo.text = String.format("%s", "Motivo")
-                val motivoAdapter = MotivoAdapter(object : OnItemClickListener.MotivoListener {
-                    override fun onItemClick(m: Motivo, view: View, position: Int) {
-                        r.motivoId = m.codigo
-                        r.motivoNombre = m.descripcion
-                        editTextMotivo.setText(m.descripcion)
-                        dialog.dismiss()
+        with(binding) {
+            when (tipo) {
+                1 -> {
+                    textViewTitulo.text = String.format("%s", "Motivo")
+                    val motivoAdapter = MotivoAdapter(object : OnItemClickListener.MotivoListener {
+                        override fun onItemClick(m: Motivo, view: View, position: Int) {
+                            r.motivoId = m.codigo
+                            r.motivoNombre = m.descripcion
+                            editTextMotivo.setText(m.descripcion)
+                            dialog.dismiss()
+                        }
+                    })
+                    recyclerView.adapter = motivoAdapter
+                    suministroViewModel.getMotivos().observe(this@FormLecturaActivity) {
+                        motivoAdapter.addItems(it)
                     }
-                })
-                recyclerView.adapter = motivoAdapter
-                suministroViewModel.getMotivos().observe(this) {
-                    motivoAdapter.addItems(it)
                 }
-            }
-            2 -> {
-                textViewTitulo.text = String.format("%s", "Codigo de Observación")
-                val detalleGrupoAdapter =
-                    DetalleGrupoAdapter(object : OnItemClickListener.DetalleGrupoListener {
-                        override fun onItemClick(d: DetalleGrupo, view: View, position: Int) {
-                            pidePhoto = d.pideFoto
-                            pideLectura = d.pideLectura
-                            r.grupo_Incidencia_Codigo = d.iD_DetalleGrupo.toString()
-                            r.grupoIndicenciaCodigoNombre = d.descripcion
-                            editTextDialogObservacion.setText(d.descripcion)
-                            grupoId = d.iD_DetalleGrupo
-                            if (estado != 3 || estado != 4) {
-                                if (d.iD_DetalleGrupo == 5) {
-                                    layoutMedidor.visibility = View.VISIBLE
-                                    layoutLectura.visibility = View.VISIBLE
-                                    layoutNroLectura.visibility = View.GONE
-//                                layoutObservacion.visibility = View.GONE
-                                    editTextLectura.text = null
-                                } else {
-                                    layoutMedidor.visibility = View.GONE
-                                    layoutLectura.visibility = View.GONE
-                                    layoutNroLectura.visibility = View.VISIBLE
-                                    layoutObservacion.visibility = View.VISIBLE
-                                }
-                            }
-                            if (pideLectura == "NO") {
-                                editTextLectura.text = null
-                                editTextLectura.isEnabled = false
-                            } else {
-                                editTextLectura.isEnabled = true
-                            }
 
-                            if (estado != 1) {
-                                if (d.ubicaMedidor != 0) {
-                                    r.registro_Desplaza = d.ubicaMedidor.toString()
-                                    when (d.ubicaMedidor) {
-                                        1 -> editTextUbicacion.setText(
-                                            String.format("%s", "Externo")
-                                        )
-                                        2 -> editTextUbicacion.setText(
-                                            String.format("%s", "Interno")
-                                        )
-                                        3 -> editTextUbicacion.setText(
-                                            String.format("%s", "Sotano")
-                                        )
-                                        4 -> editTextUbicacion.setText(
-                                            String.format("%s", "Azotea")
-                                        )
+                2 -> {
+                    textViewTitulo.text = String.format("%s", "Codigo de Observación")
+                    val detalleGrupoAdapter =
+                        DetalleGrupoAdapter(object : OnItemClickListener.DetalleGrupoListener {
+                            override fun onItemClick(d: DetalleGrupo, view: View, position: Int) {
+                                pidePhoto = d.pideFoto
+                                pideLectura = d.pideLectura
+                                r.grupo_Incidencia_Codigo = d.iD_DetalleGrupo.toString()
+                                r.grupoIndicenciaCodigoNombre = d.descripcion
+                                editTextDialogObservacion.setText(d.descripcion)
+                                grupoId = d.iD_DetalleGrupo
+                                if (estado != 3 || estado != 4) {
+                                    if (d.iD_DetalleGrupo == 5) {
+                                        layoutMedidor.visibility = View.VISIBLE
+                                        layoutLectura.visibility = View.VISIBLE
+                                        layoutNroLectura.visibility = View.GONE
+                                        //                                layoutObservacion.visibility = View.GONE
+                                        editTextLectura.text = null
+                                    } else {
+                                        layoutMedidor.visibility = View.GONE
+                                        layoutLectura.visibility = View.GONE
+                                        layoutNroLectura.visibility = View.VISIBLE
+                                        layoutObservacion.visibility = View.VISIBLE
                                     }
                                 }
-                            }
-
-                            dialog.dismiss()
-                        }
-                    })
-                recyclerView.adapter = detalleGrupoAdapter
-                val lecturaEstado =
-                    if (estado == 1 || estado == 7 || estado == 6 || estado == 9 || estado == 10) 1 else estado
-
-                suministroViewModel.getDetalleGrupoByLectura(lecturaEstado).observe(this) {
-                    detalleGrupoAdapter.addItems(it)
-                }
-            }
-            3 -> {
-                if (estado == 3) {
-                    textViewTitulo.text = String.format("%s", "Motivo")
-                } else {
-                    textViewTitulo.text = String.format("%s", "Artefacto")
-                }
-
-                val detalleGrupoAdapter =
-                    DetalleGrupoAdapter(object : OnItemClickListener.DetalleGrupoListener {
-                        override fun onItemClick(d: DetalleGrupo, view: View, position: Int) {
-                            pidePhoto = d.pideFoto
-                            pideLectura = d.pideLectura
-                            r.grupo_Incidencia_Codigo = d.iD_DetalleGrupo.toString()
-                            editTextArtefacto.setText(d.descripcion)
-                            if (d.iD_DetalleGrupo == 47) {
-                                suministroViewModel.getDetalleGrupoById(55)
-                                    .subscribeOn(Schedulers.io())
-                                    .observeOn(AndroidSchedulers.mainThread())
-                                    .subscribe(object : Observer<DetalleGrupo> {
-                                        override fun onSubscribe(d: Disposable) {}
-                                        override fun onError(e: Throwable) {}
-                                        override fun onComplete() {}
-                                        override fun onNext(t: DetalleGrupo) {
-                                            r.parentId = t.iD_DetalleGrupo
-                                            editTextResultado.setText(t.descripcion)
-                                            getDetalleTask(89)
-                                        }
-                                    })
-                            }
-
-                            if (d.iD_DetalleGrupo == 50) {
-                                suministroViewModel.getDetalleGrupoById(55)
-                                    .subscribeOn(Schedulers.io())
-                                    .observeOn(AndroidSchedulers.mainThread())
-                                    .subscribe(object : Observer<DetalleGrupo> {
-                                        override fun onSubscribe(d: Disposable) {}
-                                        override fun onError(e: Throwable) {}
-                                        override fun onComplete() {}
-                                        override fun onNext(t: DetalleGrupo) {
-                                            r.parentId = t.iD_DetalleGrupo
-                                            editTextResultado.setText(t.descripcion)
-                                            editTextCausa.text = null
-
-                                        }
-                                    })
-                            }
-
-                            dialog.dismiss()
-                        }
-                    })
-                recyclerView.adapter = detalleGrupoAdapter
-
-
-                suministroViewModel.getDetalleGrupoByMotivo(estado, "1").observe(this) {
-                    detalleGrupoAdapter.addItems(it)
-                }
-            }
-            4 -> {
-                textViewTitulo.text = String.format("%s", "Resultado")
-                val detalleGrupoAdapter =
-                    DetalleGrupoAdapter(object : OnItemClickListener.DetalleGrupoListener {
-                        override fun onItemClick(d: DetalleGrupo, view: View, position: Int) {
-                            r.parentId = d.iD_DetalleGrupo
-                            editTextResultado.setText(d.descripcion)
-                            when (r.grupo_Incidencia_Codigo) {
-                                "47" -> if (d.iD_DetalleGrupo == 55) {
-                                    getDetalleTask(89)
-                                }
-                                "50" -> if (d.iD_DetalleGrupo == 55) {
-                                    getDetalleTask(90)
-                                }
-                            }
-
-                            if (d.iD_DetalleGrupo != 55) {
-                                pidePhoto = ""
-                                pideLectura = ""
-                                r.codigo_Resultado = ""
-                                editTextCausa.text = null
-                                editTextCausa.isEnabled = true
-
-                                if (d.iD_DetalleGrupo == 92) {
-                                    editTextArtefacto.setText("")
-                                    editTextArtefacto.isEnabled = false
-                                }
-                                if (d.iD_DetalleGrupo == 93) {
+                                if (pideLectura == "NO") {
                                     editTextLectura.text = null
+                                    editTextLectura.isEnabled = false
+                                } else {
                                     editTextLectura.isEnabled = true
-                                    r.grupo_Incidencia_Codigo = ""
-                                    editTextArtefacto.setText("")
-                                    editTextArtefacto.isEnabled = true
                                 }
-                            }
-                            dialog.dismiss()
-                        }
-                    })
-                recyclerView.adapter = detalleGrupoAdapter
 
-                suministroViewModel.getDetalleGrupoByParentId(if (estado == 3) 1 else 2)
-                    .observe(this) {
+                                if (estado != 1) {
+                                    if (d.ubicaMedidor != 0) {
+                                        r.registro_Desplaza = d.ubicaMedidor.toString()
+                                        when (d.ubicaMedidor) {
+                                            1 -> editTextUbicacion.setText(
+                                                String.format("%s", "Externo")
+                                            )
+
+                                            2 -> editTextUbicacion.setText(
+                                                String.format("%s", "Interno")
+                                            )
+
+                                            3 -> editTextUbicacion.setText(
+                                                String.format("%s", "Sotano")
+                                            )
+
+                                            4 -> editTextUbicacion.setText(
+                                                String.format("%s", "Azotea")
+                                            )
+                                        }
+                                    }
+                                }
+
+                                dialog.dismiss()
+                            }
+                        })
+                    recyclerView.adapter = detalleGrupoAdapter
+                    val lecturaEstado =
+                        if (estado == 1 || estado == 7 || estado == 6 || estado == 9 || estado == 10) 1 else estado
+
+                    suministroViewModel.getDetalleGrupoByLectura(lecturaEstado).observe(this@FormLecturaActivity) {
                         detalleGrupoAdapter.addItems(it)
                     }
-            }
-            5 -> {
-                textViewTitulo.text = String.format("%s", "Ubicación del Medidor")
-                val menuAdapter = MenuItemAdapter(object : OnItemClickListener.MenuListener {
-                    override fun onItemClick(m: MenuPrincipal, v: View, position: Int) {
-                        r.registro_Desplaza = m.menuId.toString()
-                        editTextUbicacion.setText(m.title)
-                        dialog.dismiss()
-                    }
-                })
-                recyclerView.itemAnimator = DefaultItemAnimator()
-                recyclerView.layoutManager = layoutManager
-                recyclerView.adapter = menuAdapter
-
-                val menus: ArrayList<MenuPrincipal> = ArrayList()
-                menus.add(MenuPrincipal(1, "Externo", 0, 0))
-                menus.add(MenuPrincipal(2, "Interno", 0, 0))
-                if (estado != 3 && estado != 4) {
-                    menus.add(MenuPrincipal(3, "Sotano", 0, 0))
-                    menus.add(MenuPrincipal(4, "Azotea", 0, 0))
                 }
-                menuAdapter.addItems(menus)
-            }
-            6 -> {
-                textViewTitulo.text = String.format("%s", "Causa")
-                val detalleGrupoAdapter =
-                    DetalleGrupoAdapter(object : OnItemClickListener.DetalleGrupoListener {
-                        override fun onItemClick(d: DetalleGrupo, view: View, position: Int) {
-                            pidePhoto = d.pideFoto
-                            pideLectura = d.pideLectura
-                            r.codigo_Resultado = d.iD_DetalleGrupo.toString()
-                            editTextCausa.setText(d.descripcion)
 
-                            if (pideLectura == "NO") {
-                                editTextLectura.text = null
-                                editTextLectura.isEnabled = false
-                            } else {
-                                editTextLectura.isEnabled = true
+                3 -> {
+                    if (estado == 3) {
+                        textViewTitulo.text = String.format("%s", "Motivo")
+                    } else {
+                        textViewTitulo.text = String.format("%s", "Artefacto")
+                    }
+
+                    val detalleGrupoAdapter =
+                        DetalleGrupoAdapter(object : OnItemClickListener.DetalleGrupoListener {
+                            override fun onItemClick(d: DetalleGrupo, view: View, position: Int) {
+                                pidePhoto = d.pideFoto
+                                pideLectura = d.pideLectura
+                                r.grupo_Incidencia_Codigo = d.iD_DetalleGrupo.toString()
+                                editTextArtefacto.setText(d.descripcion)
+                                if (d.iD_DetalleGrupo == 47) {
+                                    suministroViewModel.getDetalleGrupoById(55)
+                                        .subscribeOn(Schedulers.io())
+                                        .observeOn(AndroidSchedulers.mainThread())
+                                        .subscribe(object : Observer<DetalleGrupo> {
+                                            override fun onSubscribe(d: Disposable) {}
+                                            override fun onError(e: Throwable) {}
+                                            override fun onComplete() {}
+                                            override fun onNext(t: DetalleGrupo) {
+                                                r.parentId = t.iD_DetalleGrupo
+                                                editTextResultado.setText(t.descripcion)
+                                                getDetalleTask(89)
+                                            }
+                                        })
+                                }
+
+                                if (d.iD_DetalleGrupo == 50) {
+                                    suministroViewModel.getDetalleGrupoById(55)
+                                        .subscribeOn(Schedulers.io())
+                                        .observeOn(AndroidSchedulers.mainThread())
+                                        .subscribe(object : Observer<DetalleGrupo> {
+                                            override fun onSubscribe(d: Disposable) {}
+                                            override fun onError(e: Throwable) {}
+                                            override fun onComplete() {}
+                                            override fun onNext(t: DetalleGrupo) {
+                                                r.parentId = t.iD_DetalleGrupo
+                                                editTextResultado.setText(t.descripcion)
+                                                editTextCausa.text = null
+
+                                            }
+                                        })
+                                }
+
+                                dialog.dismiss()
                             }
+                        })
+                    recyclerView.adapter = detalleGrupoAdapter
+
+
+                    suministroViewModel.getDetalleGrupoByMotivo(estado, "1").observe(this@FormLecturaActivity) {
+                        detalleGrupoAdapter.addItems(it)
+                    }
+                }
+
+                4 -> {
+                    textViewTitulo.text = String.format("%s", "Resultado")
+                    val detalleGrupoAdapter =
+                        DetalleGrupoAdapter(object : OnItemClickListener.DetalleGrupoListener {
+                            override fun onItemClick(d: DetalleGrupo, view: View, position: Int) {
+                                r.parentId = d.iD_DetalleGrupo
+                                editTextResultado.setText(d.descripcion)
+                                when (r.grupo_Incidencia_Codigo) {
+                                    "47" -> if (d.iD_DetalleGrupo == 55) {
+                                        getDetalleTask(89)
+                                    }
+
+                                    "50" -> if (d.iD_DetalleGrupo == 55) {
+                                        getDetalleTask(90)
+                                    }
+                                }
+
+                                if (d.iD_DetalleGrupo != 55) {
+                                    pidePhoto = ""
+                                    pideLectura = ""
+                                    r.codigo_Resultado = ""
+                                    editTextCausa.text = null
+                                    editTextCausa.isEnabled = true
+
+                                    if (d.iD_DetalleGrupo == 92) {
+                                        editTextArtefacto.setText("")
+                                        editTextArtefacto.isEnabled = false
+                                    }
+                                    if (d.iD_DetalleGrupo == 93) {
+                                        editTextLectura.text = null
+                                        editTextLectura.isEnabled = true
+                                        r.grupo_Incidencia_Codigo = ""
+                                        editTextArtefacto.setText("")
+                                        editTextArtefacto.isEnabled = true
+                                    }
+                                }
+                                dialog.dismiss()
+                            }
+                        })
+                    recyclerView.adapter = detalleGrupoAdapter
+
+                    suministroViewModel.getDetalleGrupoByParentId(if (estado == 3) 1 else 2)
+                        .observe(this@FormLecturaActivity) {
+                            detalleGrupoAdapter.addItems(it)
+                        }
+                }
+
+                5 -> {
+                    textViewTitulo.text = String.format("%s", "Ubicación del Medidor")
+                    val menuAdapter = MenuItemAdapter(object : OnItemClickListener.MenuListener {
+                        override fun onItemClick(m: MenuPrincipal, v: View, position: Int) {
+                            r.registro_Desplaza = m.menuId.toString()
+                            editTextUbicacion.setText(m.title)
                             dialog.dismiss()
                         }
                     })
-                recyclerView.adapter = detalleGrupoAdapter
+                    recyclerView.itemAnimator = DefaultItemAnimator()
+                    recyclerView.layoutManager = layoutManager
+                    recyclerView.adapter = menuAdapter
 
-                suministroViewModel.getDetalleGrupoByParentId(r.parentId).observe(this) {
-                    detalleGrupoAdapter.addItems(it)
+                    val menus: ArrayList<MenuPrincipal> = ArrayList()
+                    menus.add(MenuPrincipal(1, "Externo", 0, 0))
+                    menus.add(MenuPrincipal(2, "Interno", 0, 0))
+                    if (estado != 3 && estado != 4) {
+                        menus.add(MenuPrincipal(3, "Sotano", 0, 0))
+                        menus.add(MenuPrincipal(4, "Azotea", 0, 0))
+                    }
+                    menuAdapter.addItems(menus)
+                }
+
+                6 -> {
+                    textViewTitulo.text = String.format("%s", "Causa")
+                    val detalleGrupoAdapter =
+                        DetalleGrupoAdapter(object : OnItemClickListener.DetalleGrupoListener {
+                            override fun onItemClick(d: DetalleGrupo, view: View, position: Int) {
+                                pidePhoto = d.pideFoto
+                                pideLectura = d.pideLectura
+                                r.codigo_Resultado = d.iD_DetalleGrupo.toString()
+                                editTextCausa.setText(d.descripcion)
+
+                                if (pideLectura == "NO") {
+                                    editTextLectura.text = null
+                                    editTextLectura.isEnabled = false
+                                } else {
+                                    editTextLectura.isEnabled = true
+                                }
+                                dialog.dismiss()
+                            }
+                        })
+                    recyclerView.adapter = detalleGrupoAdapter
+
+                    suministroViewModel.getDetalleGrupoByParentId(r.parentId).observe(this@FormLecturaActivity) {
+                        detalleGrupoAdapter.addItems(it)
+                    }
                 }
             }
         }
@@ -492,12 +504,14 @@ class FormLecturaActivity : DaggerAppCompatActivity(), View.OnClickListener {
                     pidePhoto = t.pideFoto
                     pideLectura = t.pideLectura
                     r.codigo_Resultado = t.iD_DetalleGrupo.toString()
-                    editTextCausa.setText(t.descripcion)
-                    if (pideLectura == "NO") {
-                        editTextLectura.text = null
-                        editTextLectura.isEnabled = false
-                    } else {
-                        editTextLectura.isEnabled = true
+                    with(binding) {
+                        editTextCausa.setText(t.descripcion)
+                        if (pideLectura == "NO") {
+                            editTextLectura.text = null
+                            editTextLectura.isEnabled = false
+                        } else {
+                            editTextLectura.isEnabled = true
+                        }
                     }
                 }
             })
@@ -505,7 +519,9 @@ class FormLecturaActivity : DaggerAppCompatActivity(), View.OnClickListener {
 
     private fun clearView() {
         r = Registro()
-        editTextLectura.text = null
+        with(binding) {
+            editTextLectura.text = null
+        }
     }
 
     /**
@@ -555,104 +571,114 @@ class FormLecturaActivity : DaggerAppCompatActivity(), View.OnClickListener {
     }
 
     private fun showSuministro(it: SuministroLectura) {
-        if (it.estado == 1 && it.tipoCliente == 1) {
-            Util.setMultiTextColor(
-                arrayListOf(
-                    textViewCliente, textView7, textViewDireccion, textViewContrato, textViewMedidor
-                ), this, R.color.colorRed
-            )
-        } else {
-            Util.setMultiTextColor(
-                arrayListOf(
-                    textViewCliente, textView7, textViewDireccion, textViewContrato, textViewMedidor
-                ), this, R.color.colorPrimary
-            )
+        with(binding) {
+            if (it.estado == 1 && it.tipoCliente == 1) {
+                Util.setMultiTextColor(
+                    arrayListOf(
+                        textViewCliente,
+                        textView7,
+                        textViewDireccion,
+                        textViewContrato,
+                        textViewMedidor
+                    ), this@FormLecturaActivity, R.color.colorRed
+                )
+            } else {
+                Util.setMultiTextColor(
+                    arrayListOf(
+                        textViewCliente,
+                        textView7,
+                        textViewDireccion,
+                        textViewContrato,
+                        textViewMedidor
+                    ), this@FormLecturaActivity, R.color.colorPrimary
+                )
+            }
+
+            lecturaMax = it.suministro_LecturaMaxima.toDouble()
+            lecturaMin = it.suministro_LecturaMinima.toDouble()
+
+            textViewContrato.text = String.format("Cuenta contrato : %s", it.suministro_Numero)
+            contrato = it.suministro_Numero
+            fechaAsignacion = it.fechaAsignacion
+            textViewMedidor.text = String.format("Medidor : %s", it.suministro_Medidor)
+            textViewCliente.text = it.suministro_Cliente
+            textViewDireccion.text = it.suministro_Direccion
+            direccion = it.suministro_Direccion
+            textViewOrden.text = String.format("Orden : %s", it.orden)
+
+            // For Lectura
+            r.iD_Suministro = it.iD_Suministro
+            r.registro_TipoProceso = it.suministro_TipoProceso
+            r.fecha_Sincronizacion_Android = Util.getFechaActual()
+            lecturaAnterior = it.lecturaAnterior.toDouble()
+            r.suministro_Numero = it.suministro_Numero.toInt()
+            tipoCliente = it.tipoCliente
+            orden = it.orden
+            ordenOperario = it.suministroOperario_Orden
+
+            textViewTelefono.visibility = View.VISIBLE
+            textViewNota.visibility = View.VISIBLE
+            textViewTelefono.text = String.format("Telf : %s", it.telefono)
+            textViewNota.text = it.nota
+
+            latitud = it.latitud
+            longitud = it.longitud
+            suministroNumero = it.suministro_Numero
+            namePhoto = it.namePhoto
+            lecturaId = it.lecturaId
+
+            suministroViewModel.getRegistroBySuministroTask(it.iD_Suministro)
+                .subscribeOn(Schedulers.io())
+                .observeOn(AndroidSchedulers.mainThread())
+                .subscribe(object : Observer<Registro> {
+                    override fun onComplete() {}
+                    override fun onSubscribe(d: Disposable) {}
+                    override fun onError(e: Throwable) {
+                        getComboObservacion()
+                    }
+
+                    override fun onNext(d: Registro) {
+                        r = d
+                        editTextMotivo.setText(d.motivoNombre)
+
+                        if (estado == 1) {
+                            if (d.registro_Desplaza == "2") {
+                                checkBoxUbicacion.isChecked = true
+                            }
+                        } else {
+                            when (d.registro_Desplaza) {
+                                "1" -> editTextUbicacion.setText(String.format("%s", "Externo"))
+                                "2" -> editTextUbicacion.setText(String.format("%s", "Interno"))
+                                "3" -> editTextUbicacion.setText(String.format("%s", "Sotano"))
+                                "4" -> editTextUbicacion.setText(String.format("%s", "Azotea"))
+                            }
+                        }
+
+                        grupoId = d.grupo_Incidencia_Codigo.toInt()
+                        editTextDialogObservacion.setText(d.grupoIndicenciaCodigoNombre)
+                        if (grupoId == 5) {
+                            layoutMedidor.visibility = View.VISIBLE
+                            layoutLectura.visibility = View.VISIBLE
+                            layoutNroLectura.visibility = View.GONE
+                            editTextLectura.text = null
+
+                            val obs: List<String> = d.registro_Observacion.split("/")
+                            if (obs.isNotEmpty()) {
+                                editTextMedidor.setText(obs[0])
+                                editTextLectura2.setText(obs[1])
+                            }
+                        } else {
+                            layoutMedidor.visibility = View.GONE
+                            layoutLectura.visibility = View.GONE
+                            layoutNroLectura.visibility = View.VISIBLE
+                            layoutObservacion.visibility = View.VISIBLE
+                            editTextObservacion.setText(d.registro_Observacion)
+                        }
+
+                        editTextLectura.setText(d.registro_Lectura)
+                    }
+                })
         }
-
-        lecturaMax = it.suministro_LecturaMaxima.toDouble()
-        lecturaMin = it.suministro_LecturaMinima.toDouble()
-
-        textViewContrato.text = String.format("Cuenta contrato : %s", it.suministro_Numero)
-        contrato = it.suministro_Numero
-        fechaAsignacion = it.fechaAsignacion
-        textViewMedidor.text = String.format("Medidor : %s", it.suministro_Medidor)
-        textViewCliente.text = it.suministro_Cliente
-        textViewDireccion.text = it.suministro_Direccion
-        direccion = it.suministro_Direccion
-        textViewOrden.text = String.format("Orden : %s", it.orden)
-
-        // For Lectura
-        r.iD_Suministro = it.iD_Suministro
-        r.registro_TipoProceso = it.suministro_TipoProceso
-        r.fecha_Sincronizacion_Android = Util.getFechaActual()
-        lecturaAnterior = it.lecturaAnterior.toDouble()
-        r.suministro_Numero = it.suministro_Numero.toInt()
-        tipoCliente = it.tipoCliente
-        orden = it.orden
-        ordenOperario = it.suministroOperario_Orden
-
-        textViewTelefono.visibility = View.VISIBLE
-        textViewNota.visibility = View.VISIBLE
-        textViewTelefono.text = String.format("Telf : %s", it.telefono)
-        textViewNota.text = it.nota
-
-        latitud = it.latitud
-        longitud = it.longitud
-        suministroNumero = it.suministro_Numero
-        namePhoto = it.namePhoto
-        lecturaId = it.lecturaId
-
-        suministroViewModel.getRegistroBySuministroTask(it.iD_Suministro)
-            .subscribeOn(Schedulers.io())
-            .observeOn(AndroidSchedulers.mainThread())
-            .subscribe(object : Observer<Registro> {
-                override fun onComplete() {}
-                override fun onSubscribe(d: Disposable) {}
-                override fun onError(e: Throwable) {
-                    getComboObservacion()
-                }
-
-                override fun onNext(d: Registro) {
-                    r = d
-                    editTextMotivo.setText(d.motivoNombre)
-
-                    if (estado == 1) {
-                        if (d.registro_Desplaza == "2") {
-                            checkBoxUbicacion.isChecked = true
-                        }
-                    } else {
-                        when (d.registro_Desplaza) {
-                            "1" -> editTextUbicacion.setText(String.format("%s", "Externo"))
-                            "2" -> editTextUbicacion.setText(String.format("%s", "Interno"))
-                            "3" -> editTextUbicacion.setText(String.format("%s", "Sotano"))
-                            "4" -> editTextUbicacion.setText(String.format("%s", "Azotea"))
-                        }
-                    }
-
-                    grupoId = d.grupo_Incidencia_Codigo.toInt()
-                    editTextDialogObservacion.setText(d.grupoIndicenciaCodigoNombre)
-                    if (grupoId == 5) {
-                        layoutMedidor.visibility = View.VISIBLE
-                        layoutLectura.visibility = View.VISIBLE
-                        layoutNroLectura.visibility = View.GONE
-                        editTextLectura.text = null
-
-                        val obs: List<String> = d.registro_Observacion.split("/")
-                        if (obs.isNotEmpty()) {
-                            editTextMedidor.setText(obs[0])
-                            editTextLectura2.setText(obs[1])
-                        }
-                    } else {
-                        layoutMedidor.visibility = View.GONE
-                        layoutLectura.visibility = View.GONE
-                        layoutNroLectura.visibility = View.VISIBLE
-                        layoutObservacion.visibility = View.VISIBLE
-                        editTextObservacion.setText(d.registro_Observacion)
-                    }
-
-                    editTextLectura.setText(d.registro_Lectura)
-                }
-            })
     }
 
     private fun getComboObservacion() {
@@ -674,52 +700,58 @@ class FormLecturaActivity : DaggerAppCompatActivity(), View.OnClickListener {
                     pideLectura = d.pideLectura
                     r.grupo_Incidencia_Codigo = d.iD_DetalleGrupo.toString()
                     r.grupoIndicenciaCodigoNombre = d.descripcion
-                    editTextDialogObservacion.setText(d.descripcion)
-                    if (pideLectura == "NO") {
-                        editTextLectura.text = null
-                        editTextLectura.isEnabled = false
-                    } else {
-                        editTextLectura.isEnabled = true
+                    with(binding) {
+                        editTextDialogObservacion.setText(d.descripcion)
+                        if (pideLectura == "NO") {
+                            editTextLectura.text = null
+                            editTextLectura.isEnabled = false
+                        } else {
+                            editTextLectura.isEnabled = true
+                        }
                     }
                 }
             })
     }
 
     private fun formRegistro() {
-        val valConfirm: String = editTextLectura.text.toString()
-        val lectura: Int = if (valConfirm.isEmpty()) 0 else valConfirm.toInt()
-        val gps = Gps(this)
-        if (gps.isLocationEnabled()) {
-            if (gps.getLatitude().toString() == "0.0" || gps.getLongitude().toString() == "0.0") {
-                gps.showAlert(this)
-            } else {
-                Util.hideKeyboard(this)
-                r.registro_Latitud = gps.getLatitude().toString()
-                r.registro_Longitud = gps.getLongitude().toString()
-                r.registro_Lectura = editTextLectura.text.toString()
-                r.registro_Confirmar_Lectura = editTextLectura.text.toString()
-
-                r.registro_Observacion = if (grupoId == 5) {
-                    editTextMedidor.text.toString() + "/" + editTextLectura2.text.toString()
+        with(binding) {
+            val valConfirm: String = editTextLectura.text.toString()
+            val lectura: Int = if (valConfirm.isEmpty()) 0 else valConfirm.toInt()
+            val gps = Gps(this@FormLecturaActivity)
+            if (gps.isLocationEnabled()) {
+                if (gps.getLatitude().toString() == "0.0" || gps.getLongitude()
+                        .toString() == "0.0"
+                ) {
+                    gps.showAlert(this@FormLecturaActivity)
                 } else {
-                    editTextObservacion.text.toString()
-                }
+                    Util.hideKeyboard(this@FormLecturaActivity)
+                    r.registro_Latitud = gps.getLatitude().toString()
+                    r.registro_Longitud = gps.getLongitude().toString()
+                    r.registro_Lectura = editTextLectura.text.toString()
+                    r.registro_Confirmar_Lectura = editTextLectura.text.toString()
 
-                if (pideLectura == "SI") {
-                    if (editTextLectura.text.toString().isEmpty()) {
-                        Util.toastMensaje(this, "Digite Lectura..")
-                        return
+                    r.registro_Observacion = if (grupoId == 5) {
+                        editTextMedidor.text.toString() + "/" + editTextLectura2.text.toString()
+                    } else {
+                        editTextObservacion.text.toString()
+                    }
+
+                    if (pideLectura == "SI") {
+                        if (editTextLectura.text.toString().isEmpty()) {
+                            Util.toastMensaje(this@FormLecturaActivity, "Digite Lectura..")
+                            return
+                        }
+                    }
+
+                    when (estado) {
+                        1, 10 -> validarLectura(lectura, 1)
+                        7 -> validarLectura(lectura, 0)
+                        else -> saveRegistro("1", 2)
                     }
                 }
-
-                when (estado) {
-                    1, 10 -> validarLectura(lectura, 1)
-                    7 -> validarLectura(lectura, 0)
-                    else -> saveRegistro("1", 2)
-                }
+            } else {
+                gps.showSettingsAlert(this@FormLecturaActivity)
             }
-        } else {
-            gps.showSettingsAlert(this)
         }
     }
 
@@ -771,7 +803,7 @@ class FormLecturaActivity : DaggerAppCompatActivity(), View.OnClickListener {
 
         buttonAceptar.setOnClickListener {
             val confirm = editTextLecturaConfirm.text.toString()
-            if (confirm == editTextLectura.text.toString()) {
+            if (confirm == binding.editTextLectura.text.toString()) {
                 saveRegistro("1", 2)
 //                goToPhoto()
                 dialog.dismiss()

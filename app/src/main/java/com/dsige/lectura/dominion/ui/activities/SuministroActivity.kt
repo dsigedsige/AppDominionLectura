@@ -9,8 +9,9 @@ import android.view.KeyEvent
 import android.view.Menu
 import android.view.MenuItem
 import android.view.View
+import androidx.activity.viewModels
+import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.SearchView
-import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.dsige.lectura.dominion.R
@@ -19,7 +20,7 @@ import com.dsige.lectura.dominion.data.local.model.SuministroCortes
 import com.dsige.lectura.dominion.data.local.model.SuministroLectura
 import com.dsige.lectura.dominion.data.local.model.SuministroReconexion
 import com.dsige.lectura.dominion.data.viewModel.SuministroViewModel
-import com.dsige.lectura.dominion.data.viewModel.ViewModelFactory
+import com.dsige.lectura.dominion.databinding.ActivitySuministroBinding
 import com.dsige.lectura.dominion.helper.Permission.requestPermissions
 import com.dsige.lectura.dominion.helper.Util
 import com.dsige.lectura.dominion.ui.adapters.ClientesAdapter
@@ -27,12 +28,14 @@ import com.dsige.lectura.dominion.ui.adapters.SuministroCortesAdapter
 import com.dsige.lectura.dominion.ui.adapters.SuministroLecturaAdapter
 import com.dsige.lectura.dominion.ui.adapters.SuministroReconexionAdapter
 import com.dsige.lectura.dominion.ui.listeners.OnItemClickListener
-import dagger.android.support.DaggerAppCompatActivity
-import kotlinx.android.synthetic.main.activity_suministro.*
-import javax.inject.Inject
+import dagger.hilt.android.AndroidEntryPoint
 
-class SuministroActivity : DaggerAppCompatActivity(), View.OnClickListener {
+@AndroidEntryPoint
+class SuministroActivity : AppCompatActivity(), View.OnClickListener {
 
+    private val binding by lazy{
+        ActivitySuministroBinding.inflate(layoutInflater)
+    }
     override fun onClick(v: View) {
         when (v.id) {
             R.id.fabMap -> startActivity(
@@ -43,9 +46,7 @@ class SuministroActivity : DaggerAppCompatActivity(), View.OnClickListener {
         }
     }
 
-    @Inject
-    lateinit var viewModelFactory: ViewModelFactory
-    private lateinit var suministroViewModel: SuministroViewModel
+    private val suministroViewModel by viewModels<SuministroViewModel>()
 
     private lateinit var lecturaAdapter: SuministroLecturaAdapter
     private lateinit var corteAdapter: SuministroCortesAdapter
@@ -58,7 +59,7 @@ class SuministroActivity : DaggerAppCompatActivity(), View.OnClickListener {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_suministro)
+        setContentView(binding.root)
         val b = intent.extras
         if (b != null) {
             estado = b.getInt("estado")
@@ -69,24 +70,22 @@ class SuministroActivity : DaggerAppCompatActivity(), View.OnClickListener {
     }
 
     private fun bindUI() {
-        suministroViewModel =
-            ViewModelProvider(this, viewModelFactory)[SuministroViewModel::class.java]
 
-        setSupportActionBar(toolbar)
+        setSupportActionBar(binding.toolbar)
         supportActionBar!!.title = nombre
         supportActionBar!!.setDisplayHomeAsUpEnabled(true)
-        toolbar.setNavigationOnClickListener {
+        binding.toolbar.setNavigationOnClickListener {
             finish()
         }
 
         val layoutManager = LinearLayoutManager(this)
-        recyclerView.itemAnimator = DefaultItemAnimator()
-        recyclerView.layoutManager = layoutManager
+        binding.recyclerView.itemAnimator = DefaultItemAnimator()
+        binding.recyclerView.layoutManager = layoutManager
 
         when {
             estado <= 2 -> {
                 if (estado == 2) {
-                    fabMap.visibility = View.VISIBLE
+                    binding.fabMap.visibility = View.VISIBLE
                 }
                 lecturaAdapter =
                     SuministroLecturaAdapter(object : OnItemClickListener.LecturaListener {
@@ -122,14 +121,14 @@ class SuministroActivity : DaggerAppCompatActivity(), View.OnClickListener {
                             }
                         }
                     })
-                recyclerView.adapter = lecturaAdapter
+                binding.recyclerView.adapter = lecturaAdapter
 
                 suministroViewModel.getSuministroLectura(estado, 1, 0).observe(this) {
                     lecturaAdapter.addItems(it)
                 }
             }
             estado == 3 -> {
-                fabMap.visibility = View.VISIBLE
+                binding.fabMap.visibility = View.VISIBLE
                 corteAdapter =
                     SuministroCortesAdapter(object : OnItemClickListener.CorteListener {
                         override fun onItemClick(s: SuministroCortes, v: View, position: Int) {
@@ -166,14 +165,14 @@ class SuministroActivity : DaggerAppCompatActivity(), View.OnClickListener {
                             }
                         }
                     })
-                recyclerView.adapter = corteAdapter
+                binding.recyclerView.adapter = corteAdapter
 
                 suministroViewModel.getSuministroCortes(estado, 1).observe(this) {
                     corteAdapter.addItems(it)
                 }
             }
             estado == 4 -> {
-                fabMap.visibility = View.VISIBLE
+                binding.fabMap.visibility = View.VISIBLE
                 reconexionAdapter =
                     SuministroReconexionAdapter(object : OnItemClickListener.ReconexionListener {
                         override fun onItemClick(s: SuministroReconexion, v: View, position: Int) {
@@ -218,7 +217,7 @@ class SuministroActivity : DaggerAppCompatActivity(), View.OnClickListener {
                             }
                         }
                     })
-                recyclerView.adapter = reconexionAdapter
+                binding.recyclerView.adapter = reconexionAdapter
                 suministroViewModel.getSuministroReconexion(estado, 1).observe(this) {
                     reconexionAdapter.addItems(it)
                 }
@@ -245,13 +244,13 @@ class SuministroActivity : DaggerAppCompatActivity(), View.OnClickListener {
                         }
                     }
                 })
-                recyclerView.adapter = clienteAdapter
+                binding.recyclerView.adapter = clienteAdapter
                 suministroViewModel.getGrandesClientes().observe(this) {
                     clienteAdapter.addItems(it)
                 }
             }
             estado == 9 -> {
-                fabMap.visibility = View.VISIBLE
+                binding.fabMap.visibility = View.VISIBLE
                 lecturaAdapter =
                     SuministroLecturaAdapter(object : OnItemClickListener.LecturaListener {
                         override fun onItemClick(s: SuministroLectura, v: View, position: Int) {
@@ -290,7 +289,7 @@ class SuministroActivity : DaggerAppCompatActivity(), View.OnClickListener {
                             }
                         }
                     })
-                recyclerView.adapter = lecturaAdapter
+                binding.recyclerView.adapter = lecturaAdapter
                 suministroViewModel.getSuministroReclamos(estado.toString(), 1).observe(this) {
                     lecturaAdapter.addItems(it)
                 }
@@ -334,7 +333,7 @@ class SuministroActivity : DaggerAppCompatActivity(), View.OnClickListener {
                             }
                         }
                     })
-                recyclerView.adapter = lecturaAdapter
+                binding.recyclerView.adapter = lecturaAdapter
                 suministroViewModel.getSuministroLectura(estado, 1, 0).observe(this) {
                     lecturaAdapter.addItems(it)
                 }
@@ -384,7 +383,7 @@ class SuministroActivity : DaggerAppCompatActivity(), View.OnClickListener {
                             }
                         }
                     })
-                recyclerView.adapter = lecturaAdapter
+                binding.recyclerView.adapter = lecturaAdapter
                 val suministrosLectura = when (estado) {
                     6 -> suministroViewModel.getSuministroLectura(1, 1, 1)
                     8 -> suministroViewModel.getSuministroLectura(1, 1, 0)
@@ -398,7 +397,7 @@ class SuministroActivity : DaggerAppCompatActivity(), View.OnClickListener {
 
         }
 
-        fabMap.setOnClickListener(this)
+        binding.fabMap.setOnClickListener(this)
     }
 
     override fun onCreateOptionsMenu(menu: Menu): Boolean {

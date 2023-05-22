@@ -8,10 +8,10 @@ import android.view.ViewGroup
 import androidx.core.content.ContextCompat
 import com.dsige.lectura.dominion.R
 import com.dsige.lectura.dominion.data.local.model.Photo
+import com.dsige.lectura.dominion.databinding.CardviewPhotoBinding
 import com.dsige.lectura.dominion.helper.Util
 import com.squareup.picasso.Callback
 import com.squareup.picasso.Picasso
-import kotlinx.android.synthetic.main.cardview_photo.view.*
 import java.io.File
 
 class PhotoAdapter(private var listener: OnItemClickListener) :
@@ -26,9 +26,10 @@ class PhotoAdapter(private var listener: OnItemClickListener) :
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
-        val v = LayoutInflater.from(parent.context).inflate(R.layout.cardview_photo, parent, false)
-        return ViewHolder(v)
+        return from(parent)
     }
+
+    fun from(parent: ViewGroup) = ViewHolder(CardviewPhotoBinding.inflate(LayoutInflater.from(parent.context), parent, false))
 
     override fun onBindViewHolder(holder: ViewHolder, position: Int) {
         holder.bind(photos[position], listener)
@@ -38,18 +39,18 @@ class PhotoAdapter(private var listener: OnItemClickListener) :
         return photos.size
     }
 
-    inner class ViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
+    inner class ViewHolder(private val binding : CardviewPhotoBinding) : RecyclerView.ViewHolder(binding.root) {
         internal fun bind(photo: Photo, listener: OnItemClickListener) = with(itemView) {
             val f = File(Util.getFolder(itemView.context), photo.rutaFoto)
             Picasso.get().load(f)
-                .into(imageViewPhoto, object : Callback {
+                .into(binding.imageViewPhoto, object : Callback {
                     override fun onSuccess() {
-                        progress.visibility = View.GONE
+                        binding.progress.visibility = View.GONE
                     }
 
                     override fun onError(e: Exception?) {
-                        progress.visibility = View.GONE
-                        imageViewPhoto.setImageDrawable(
+                        binding.progress.visibility = View.GONE
+                        binding.imageViewPhoto.setImageDrawable(
                             ContextCompat.getDrawable(
                                 itemView.context,
                                 R.drawable.no_imagen
@@ -57,7 +58,7 @@ class PhotoAdapter(private var listener: OnItemClickListener) :
                         )
                     }
                 })
-            textViewPhoto.text = photo.rutaFoto
+            binding.textViewPhoto.text = photo.rutaFoto
             itemView.setOnClickListener { v -> listener.onItemClick(photo, v, bindingAdapterPosition) }
         }
     }

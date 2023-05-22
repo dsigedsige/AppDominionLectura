@@ -7,30 +7,33 @@ import android.view.LayoutInflater
 import android.view.Menu
 import android.view.View
 import android.widget.TextView
+import androidx.activity.viewModels
 import androidx.appcompat.app.AlertDialog
+import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.view.ContextThemeWrapper
 import androidx.appcompat.widget.PopupMenu
-import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.dsige.lectura.dominion.R
 import com.dsige.lectura.dominion.data.local.model.Photo
 import com.dsige.lectura.dominion.data.viewModel.SuministroViewModel
-import com.dsige.lectura.dominion.data.viewModel.ViewModelFactory
+import com.dsige.lectura.dominion.databinding.ActivityReconexionFirmBinding
 import com.dsige.lectura.dominion.helper.Util
 import com.dsige.lectura.dominion.ui.adapters.FirmAdapter
 import com.dsige.lectura.dominion.ui.listeners.OnItemClickListener
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
-import dagger.android.support.DaggerAppCompatActivity
+import dagger.hilt.android.AndroidEntryPoint
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
 import io.reactivex.rxjava3.core.Observer
 import io.reactivex.rxjava3.disposables.Disposable
 import io.reactivex.rxjava3.schedulers.Schedulers
-import kotlinx.android.synthetic.main.activity_reconexion_firm.*
-import javax.inject.Inject
 
-class ReconexionFirmActivity : DaggerAppCompatActivity(), View.OnClickListener {
+@AndroidEntryPoint
+class ReconexionFirmActivity : AppCompatActivity(), View.OnClickListener {
 
+    private val binding by lazy {
+        ActivityReconexionFirmBinding.inflate(layoutInflater)
+    }
     override fun onClick(v: View) {
         when (v.id) {
             R.id.fabFirm ->
@@ -52,9 +55,7 @@ class ReconexionFirmActivity : DaggerAppCompatActivity(), View.OnClickListener {
         }
     }
 
-    @Inject
-    lateinit var viewModelFactory: ViewModelFactory
-    private lateinit var suministroViewModel: SuministroViewModel
+    private val suministroViewModel by viewModels<SuministroViewModel>()
     private lateinit var builder: AlertDialog.Builder
     private var dialog: AlertDialog? = null
 
@@ -74,7 +75,7 @@ class ReconexionFirmActivity : DaggerAppCompatActivity(), View.OnClickListener {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_reconexion_firm)
+        setContentView(binding.root)
         val b = intent.extras
         if (b != null) {
             receive = b.getInt("envioId")
@@ -94,12 +95,10 @@ class ReconexionFirmActivity : DaggerAppCompatActivity(), View.OnClickListener {
     }
 
     private fun bindUI() {
-        suministroViewModel =
-            ViewModelProvider(this, viewModelFactory)[SuministroViewModel::class.java]
-        setSupportActionBar(toolbar)
+        setSupportActionBar(binding.toolbar)
         supportActionBar!!.title = "Reconexión de Firmas"
         supportActionBar!!.setDisplayHomeAsUpEnabled(true)
-        toolbar.setNavigationOnClickListener {
+        binding.toolbar.setNavigationOnClickListener {
             val intent = Intent(this, PhotoActivity::class.java)
             intent.putExtra("envioId", receive)
             intent.putExtra("nombre", titulo)
@@ -117,7 +116,7 @@ class ReconexionFirmActivity : DaggerAppCompatActivity(), View.OnClickListener {
         }
 
         if (online == 0) {
-            fabSend.text = String.format("%s", "Guardar")
+            binding.fabSend.text = String.format("%s", "Guardar")
         }
 
         val layoutManager = LinearLayoutManager(this)
@@ -126,9 +125,9 @@ class ReconexionFirmActivity : DaggerAppCompatActivity(), View.OnClickListener {
                 showPopupMenu(f, view)
             }
         })
-        recyclerView.itemAnimator = DefaultItemAnimator()
-        recyclerView.layoutManager = layoutManager
-        recyclerView.adapter = firmAdapter
+        binding.recyclerView.itemAnimator = DefaultItemAnimator()
+        binding.recyclerView.layoutManager = layoutManager
+        binding.recyclerView.adapter = firmAdapter
 
 
         suministroViewModel.getPhotoFirm(receive).observe(this) {
@@ -147,20 +146,20 @@ class ReconexionFirmActivity : DaggerAppCompatActivity(), View.OnClickListener {
         }
 
 
-        fabFirm.setOnClickListener(this)
-        fabSend.setOnClickListener(this)
-        fabSend.visibility = View.GONE
+        binding.fabFirm.setOnClickListener(this)
+        binding.fabSend.setOnClickListener(this)
+        binding.fabSend.visibility = View.GONE
     }
 
     private fun openSend(p: List<Photo>?) {
         when (p?.size) {
             1 -> {
-                fabFirm.visibility = View.GONE
-                fabSend.visibility = View.VISIBLE
+                binding.fabFirm.visibility = View.GONE
+                binding.fabSend.visibility = View.VISIBLE
             }
             else -> {
-                fabFirm.visibility = View.VISIBLE
-                fabSend.visibility = View.GONE
+                binding.fabFirm.visibility = View.VISIBLE
+                binding.fabSend.visibility = View.GONE
             }
         }
 

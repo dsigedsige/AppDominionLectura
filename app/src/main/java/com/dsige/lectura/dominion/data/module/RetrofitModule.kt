@@ -5,6 +5,8 @@ import com.dsige.lectura.dominion.data.local.repository.*
 import com.google.gson.GsonBuilder
 import dagger.Module
 import dagger.Provides
+import dagger.hilt.InstallIn
+import dagger.hilt.components.SingletonComponent
 import okhttp3.OkHttpClient
 import retrofit2.Retrofit
 import retrofit2.adapter.rxjava3.RxJava3CallAdapterFactory
@@ -14,6 +16,7 @@ import java.net.SocketTimeoutException
 import java.util.concurrent.TimeUnit
 
 @Module
+@InstallIn(SingletonComponent::class)
 class RetrofitModule {
 
     @Provides

@@ -7,9 +7,10 @@ import android.os.Build
 import android.os.Bundle
 import android.view.*
 import android.widget.TextView
+import androidx.activity.viewModels
 import androidx.appcompat.app.AlertDialog
+import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.view.ContextThemeWrapper
-import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.DividerItemDecoration
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -17,7 +18,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.dsige.lectura.dominion.R
 import com.dsige.lectura.dominion.data.local.model.*
 import com.dsige.lectura.dominion.data.viewModel.SuministroViewModel
-import com.dsige.lectura.dominion.data.viewModel.ViewModelFactory
+import com.dsige.lectura.dominion.databinding.ActivityFormCorteBinding
 import com.dsige.lectura.dominion.helper.Gps
 import com.dsige.lectura.dominion.helper.Permission.requestPermissions
 import com.dsige.lectura.dominion.helper.PreferencesManager
@@ -28,15 +29,18 @@ import com.dsige.lectura.dominion.ui.adapters.MotivoAdapter
 import com.dsige.lectura.dominion.ui.listeners.OnItemClickListener
 import com.faltenreich.skeletonlayout.Skeleton
 import com.faltenreich.skeletonlayout.createSkeleton
-import dagger.android.support.DaggerAppCompatActivity
+import dagger.hilt.android.AndroidEntryPoint
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
 import io.reactivex.rxjava3.core.Observer
 import io.reactivex.rxjava3.disposables.Disposable
 import io.reactivex.rxjava3.schedulers.Schedulers
-import kotlinx.android.synthetic.main.activity_form_corte.*
-import javax.inject.Inject
 
-class FormCorteActivity : DaggerAppCompatActivity(), View.OnClickListener {
+@AndroidEntryPoint
+class FormCorteActivity : AppCompatActivity(), View.OnClickListener {
+
+    private val binding by lazy  {
+        ActivityFormCorteBinding.inflate(layoutInflater)
+    }
 
     override fun onClick(v: View) {
         when (v.id) {
@@ -80,7 +84,7 @@ class FormCorteActivity : DaggerAppCompatActivity(), View.OnClickListener {
                 inicioTrabajo = Util.getFechaActual()
                 preferences?.setFechaInicio(Util.getFechaActual())
                 skeleton.showOriginal()
-                buttonInicio.visibility = View.GONE
+                binding.buttonInicio.visibility = View.GONE
             }
         }
     }
@@ -99,9 +103,7 @@ class FormCorteActivity : DaggerAppCompatActivity(), View.OnClickListener {
         return super.onOptionsItemSelected(item)
     }
 
-    @Inject
-    lateinit var viewModelFactory: ViewModelFactory
-    private lateinit var suministroViewModel: SuministroViewModel
+    private val suministroViewModel by viewModels<SuministroViewModel>()
 
     private var orden: Int = 0
     private var ordenOperario: Int = 0
@@ -138,7 +140,7 @@ class FormCorteActivity : DaggerAppCompatActivity(), View.OnClickListener {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_form_corte)
+        setContentView(binding.root)
 
         r = Registro()
 
@@ -155,13 +157,10 @@ class FormCorteActivity : DaggerAppCompatActivity(), View.OnClickListener {
     }
 
     private fun bindUI() {
-        suministroViewModel =
-            ViewModelProvider(this, viewModelFactory)[SuministroViewModel::class.java]
-
-        setSupportActionBar(toolbar)
+        setSupportActionBar(binding.toolbar)
         supportActionBar!!.title = titulo
         supportActionBar!!.setDisplayHomeAsUpEnabled(true)
-        toolbar.setNavigationOnClickListener {
+        binding.toolbar.setNavigationOnClickListener {
             Util.hideKeyboard(this)
             finish()
         }
@@ -171,12 +170,12 @@ class FormCorteActivity : DaggerAppCompatActivity(), View.OnClickListener {
             r.iD_Operario = it.iD_Operario
         }
 
-        skeleton = skeletonLayout
-        skeleton = skeletonBody.createSkeleton()
+        skeleton = binding.skeletonLayout
+        skeleton = binding.skeletonBody.createSkeleton()
         getLecturaByOrden(orden)
 
-        Util.showKeyboard(editTextLectura, this)
-        editTextLectura.setOnEditorActionListener { v, _, _ ->
+        Util.showKeyboard(binding.editTextLectura, this)
+        binding.editTextLectura.setOnEditorActionListener { v, _, _ ->
             if (v.text.toString().isNotEmpty()) {
                 Util.hideKeyboard(this)
                 if (ubicacionId == 1) {
@@ -186,23 +185,23 @@ class FormCorteActivity : DaggerAppCompatActivity(), View.OnClickListener {
             true
         }
 
-        textInputLayoutArtefacto.hint = String.format("%s", "Motivo")
-        textViewUnidadLectura.visibility = View.VISIBLE
-        textViewAvisoCorte.visibility = View.VISIBLE
+        binding.textInputLayoutArtefacto.hint = String.format("%s", "Motivo")
+        binding.textViewUnidadLectura.visibility = View.VISIBLE
+        binding.textViewAvisoCorte.visibility = View.VISIBLE
 
-        buttonGrabar.setOnClickListener(this)
-        editTextMotivo.setOnClickListener(this)
-        editTextUbicacion.setOnClickListener(this)
-        imageViewMap.setOnClickListener(this)
-        editTextDialogObservacion.setOnClickListener(this)
-        buttonInicio.setOnClickListener(this)
+        binding.buttonGrabar.setOnClickListener(this)
+        binding.editTextMotivo.setOnClickListener(this)
+        binding.editTextUbicacion.setOnClickListener(this)
+        binding.imageViewMap.setOnClickListener(this)
+        binding.editTextDialogObservacion.setOnClickListener(this)
+        binding.buttonInicio.setOnClickListener(this)
 
-        textViewContrato.visibility = View.VISIBLE
-        linearLayoutCorte2.visibility = View.VISIBLE
-        linearLayout.visibility = View.GONE
-        editTextArtefacto.setOnClickListener(this)
-        editTextResultado.setOnClickListener(this)
-        editTextCausa.setOnClickListener(this)
+        binding.textViewContrato.visibility = View.VISIBLE
+        binding.linearLayoutCorte2.visibility = View.VISIBLE
+        binding.linearLayout.visibility = View.GONE
+        binding.editTextArtefacto.setOnClickListener(this)
+        binding.editTextResultado.setOnClickListener(this)
+        binding.editTextCausa.setOnClickListener(this)
 
         suministroViewModel.mensajeSuccess.observe(this) {
             if (it == "photo") {
@@ -230,12 +229,12 @@ class FormCorteActivity : DaggerAppCompatActivity(), View.OnClickListener {
                     pideLectura = t.pideLectura
                     r.codigo_Resultado = t.iD_DetalleGrupo.toString()
                     r.causaNombre = t.descripcion
-                    editTextCausa.setText(t.descripcion)
+                    binding.editTextCausa.setText(t.descripcion)
                     if (pideLectura == "NO") {
-                        editTextLectura.text = null
-                        editTextLectura.isEnabled = false
+                        binding.editTextLectura.text = null
+                        binding.editTextLectura.isEnabled = false
                     } else {
-                        editTextLectura.isEnabled = true
+                        binding.editTextLectura.isEnabled = true
                     }
                 }
             })
@@ -293,31 +292,31 @@ class FormCorteActivity : DaggerAppCompatActivity(), View.OnClickListener {
         lecturaMax = it.suministro_LecturaMaxima.toDouble()
         lecturaMin = it.suministro_LecturaMinima.toDouble()
 
-        textViewContrato.text = String.format("C: %s", it.suministro_Numero)
+        binding.textViewContrato.text = String.format("C: %s", it.suministro_Numero)
         contrato = it.suministro_Numero
         fechaAsignacion = it.fechaAsignacion
-        textViewMedidor.text = String.format("Medidor: %s", it.suministro_Medidor)
-        textViewCliente.text = it.suministro_Cliente
-        textViewDireccion.text = it.suministro_Direccion
+        binding.textViewMedidor.text = String.format("Medidor: %s", it.suministro_Medidor)
+        binding.textViewCliente.text = it.suministro_Cliente
+        binding.textViewDireccion.text = it.suministro_Direccion
         direccion = it.suministro_Direccion
-        textViewOrden.text = String.format("Orden: %s", it.orden)
-        textViewUnidadLectura.text = String.format("U.L: %s", it.suministro_UnidadLectura)
-        textViewAvisoCorte.text = String.format("A.C: %s", it.avisoCorte)
+        binding.textViewOrden.text = String.format("Orden: %s", it.orden)
+        binding.textViewUnidadLectura.text = String.format("U.L: %s", it.suministro_UnidadLectura)
+        binding.textViewAvisoCorte.text = String.format("A.C: %s", it.avisoCorte)
 
         if (it.vence.isNotEmpty()) {
             if (it.vence.toInt() > 0) {
-                textViewVence.visibility = View.VISIBLE
-                textViewVence.text = String.format("Vence en: %s", it.vence)
+                binding.textViewVence.visibility = View.VISIBLE
+                binding.textViewVence.text = String.format("Vence en: %s", it.vence)
             } else {
-                textViewVence.visibility = View.GONE
+                binding.textViewVence.visibility = View.GONE
             }
         } else {
-            textViewVence.visibility = View.GONE
+            binding.textViewVence.visibility = View.GONE
         }
 
-        textViewFHAviso.text = String.format("%s %s", it.fechaAviso, it.horaAviso)
-        textViewCodificacion.text = it.codificacion
-        textViewFVencimiento.text = it.fechaVencimiento
+        binding.textViewFHAviso.text = String.format("%s %s", it.fechaAviso, it.horaAviso)
+        binding.textViewCodificacion.text = it.codificacion
+        binding.textViewFVencimiento.text = it.fechaVencimiento
 
         r.iD_Suministro = it.iD_Suministro
         r.registro_TipoProceso = it.suministro_TipoProceso
@@ -343,46 +342,46 @@ class FormCorteActivity : DaggerAppCompatActivity(), View.OnClickListener {
 
                 override fun onNext(d: Registro) {
                     r = d
-                    editTextResultado.setText(d.parentIdNombre)
+                    binding.editTextResultado.setText(d.parentIdNombre)
                     if (d.parentId == 55) {
-                        editTextCausa.isEnabled = false
+                        binding.editTextCausa.isEnabled = false
                     }
 
-                    editTextArtefacto.setText(r.artefactoNombre)
-                    editTextCausa.setText(r.causaNombre)
-                    editTextMotivo.setText(d.motivoNombre)
+                    binding.editTextArtefacto.setText(r.artefactoNombre)
+                    binding.editTextCausa.setText(r.causaNombre)
+                    binding.editTextMotivo.setText(d.motivoNombre)
 
                     when (d.registro_Desplaza) {
-                        "1" -> editTextUbicacion.setText(String.format("%s", "Externo"))
-                        "2" -> editTextUbicacion.setText(String.format("%s", "Interno"))
-                        "3" -> editTextUbicacion.setText(String.format("%s", "Sotano"))
-                        "4" -> editTextUbicacion.setText(String.format("%s", "Azotea"))
+                        "1" -> binding.editTextUbicacion.setText(String.format("%s", "Externo"))
+                        "2" -> binding.editTextUbicacion.setText(String.format("%s", "Interno"))
+                        "3" -> binding.editTextUbicacion.setText(String.format("%s", "Sotano"))
+                        "4" -> binding.editTextUbicacion.setText(String.format("%s", "Azotea"))
                     }
 
                     grupoId = d.grupo_Incidencia_Codigo.toInt()
-                    editTextDialogObservacion.setText(d.grupoIndicenciaCodigoNombre)
+                    binding.editTextDialogObservacion.setText(d.grupoIndicenciaCodigoNombre)
                     if (grupoId == 5) {
-                        layoutMedidor.visibility = View.VISIBLE
-                        layoutLectura.visibility = View.VISIBLE
-                        layoutNroLectura.visibility = View.GONE
-                        editTextLectura.text = null
+                        binding.layoutMedidor.visibility = View.VISIBLE
+                        binding.layoutLectura.visibility = View.VISIBLE
+                        binding.layoutNroLectura.visibility = View.GONE
+                        binding.editTextLectura.text = null
 
                         val obs: List<String> = d.registro_Observacion.split("/")
                         if (obs.isNotEmpty()) {
-                            editTextMedidor.setText(obs[0])
-                            editTextLectura2.setText(obs[1])
+                            binding.editTextMedidor.setText(obs[0])
+                            binding.editTextLectura2.setText(obs[1])
                         }
                     } else {
-                        layoutMedidor.visibility = View.GONE
-                        layoutLectura.visibility = View.GONE
-                        layoutNroLectura.visibility = View.VISIBLE
-                        layoutObservacion.visibility = View.VISIBLE
-                        editTextObservacion.setText(d.registro_Observacion)
+                        binding.layoutMedidor.visibility = View.GONE
+                        binding.layoutLectura.visibility = View.GONE
+                        binding.layoutNroLectura.visibility = View.VISIBLE
+                        binding.layoutObservacion.visibility = View.VISIBLE
+                        binding.editTextObservacion.setText(d.registro_Observacion)
                     }
 
-                    editTextLectura.setText(d.registro_Lectura)
+                    binding.editTextLectura.setText(d.registro_Lectura)
                     skeleton.showOriginal()
-                    buttonInicio.visibility = View.GONE
+                    binding.buttonInicio.visibility = View.GONE
                 }
             })
     }
@@ -400,11 +399,11 @@ class FormCorteActivity : DaggerAppCompatActivity(), View.OnClickListener {
                     pideLectura = d.pideLectura
                     r.grupo_Incidencia_Codigo = d.iD_DetalleGrupo.toString()
                     r.artefactoNombre = d.descripcion
-                    editTextArtefacto.setText(d.descripcion)
+                    binding.editTextArtefacto.setText(d.descripcion)
                 }
             })
         skeleton.showSkeleton()
-        buttonInicio.visibility = View.VISIBLE
+        binding.buttonInicio.visibility = View.VISIBLE
     }
 
     private fun formRegistro() {
@@ -416,17 +415,17 @@ class FormCorteActivity : DaggerAppCompatActivity(), View.OnClickListener {
                 Util.hideKeyboard(this)
                 r.registro_Latitud = gps.getLatitude().toString()
                 r.registro_Longitud = gps.getLongitude().toString()
-                r.registro_Lectura = editTextLectura.text.toString()
-                r.registro_Confirmar_Lectura = editTextLectura.text.toString()
+                r.registro_Lectura = binding.editTextLectura.text.toString()
+                r.registro_Confirmar_Lectura = binding.editTextLectura.text.toString()
 
                 r.registro_Observacion = if (grupoId == 5) {
-                    editTextMedidor.text.toString() + "/" + editTextLectura2.text.toString()
+                    binding.editTextMedidor.text.toString() + "/" + binding.editTextLectura2.text.toString()
                 } else {
-                    editTextObservacion.text.toString()
+                    binding.editTextObservacion.text.toString()
                 }
 
                 if (pideLectura == "SI") {
-                    if (editTextLectura.text.toString().isEmpty()) {
+                    if (binding.editTextLectura.text.toString().isEmpty()) {
                         Util.toastMensaje(this, "Digite Lectura..")
                         return
                     }
@@ -450,9 +449,9 @@ class FormCorteActivity : DaggerAppCompatActivity(), View.OnClickListener {
 //                }
 
                 if (pideLectura == "SI") {
-                    if (editTextLectura.text.toString().isEmpty()) {
-                        editTextLectura.error = "Ingrese Lectura"
-                        editTextLectura.requestFocus()
+                    if (binding.editTextLectura.text.toString().isEmpty()) {
+                        binding.editTextLectura.error = "Ingrese Lectura"
+                        binding.editTextLectura.requestFocus()
                         return
                     }
                 }
@@ -514,7 +513,7 @@ class FormCorteActivity : DaggerAppCompatActivity(), View.OnClickListener {
                     override fun onItemClick(m: Motivo, view: View, position: Int) {
                         r.motivoId = m.codigo
                         r.motivoNombre = m.descripcion
-                        editTextMotivo.setText(m.descripcion)
+                        binding.editTextMotivo.setText(m.descripcion)
                         dialog.dismiss()
                     }
                 })
@@ -532,36 +531,36 @@ class FormCorteActivity : DaggerAppCompatActivity(), View.OnClickListener {
                             pideLectura = d.pideLectura
                             r.grupo_Incidencia_Codigo = d.iD_DetalleGrupo.toString()
                             r.grupoIndicenciaCodigoNombre = d.descripcion
-                            editTextDialogObservacion.setText(d.descripcion)
+                            binding.editTextDialogObservacion.setText(d.descripcion)
                             grupoId = d.iD_DetalleGrupo
                             if (estado != 3 || estado != 4) {
                                 if (d.iD_DetalleGrupo == 5) {
-                                    layoutMedidor.visibility = View.VISIBLE
-                                    layoutLectura.visibility = View.VISIBLE
-                                    layoutNroLectura.visibility = View.GONE
-//                                layoutObservacion.visibility = View.GONE
-                                    editTextLectura.text = null
+                                    binding.layoutMedidor.visibility = View.VISIBLE
+                                    binding.layoutLectura.visibility = View.VISIBLE
+                                    binding.layoutNroLectura.visibility = View.GONE
+//                                binding.layoutObservacion.visibility = View.GONE
+                                    binding.editTextLectura.text = null
                                 } else {
-                                    layoutMedidor.visibility = View.GONE
-                                    layoutLectura.visibility = View.GONE
-                                    layoutNroLectura.visibility = View.VISIBLE
-                                    layoutObservacion.visibility = View.VISIBLE
+                                    binding.layoutMedidor.visibility = View.GONE
+                                    binding.layoutLectura.visibility = View.GONE
+                                    binding.layoutNroLectura.visibility = View.VISIBLE
+                                    binding.layoutObservacion.visibility = View.VISIBLE
                                 }
                             }
                             if (pideLectura == "NO") {
-                                editTextLectura.text = null
-                                editTextLectura.isEnabled = false
+                                binding.editTextLectura.text = null
+                                binding.editTextLectura.isEnabled = false
                             } else {
-                                editTextLectura.isEnabled = true
+                                binding.editTextLectura.isEnabled = true
                             }
 
                             if (d.ubicaMedidor != 0) {
                                 r.registro_Desplaza = d.ubicaMedidor.toString()
                                 when (d.ubicaMedidor) {
-                                    1 -> editTextUbicacion.setText(String.format("%s", "Externo"))
-                                    2 -> editTextUbicacion.setText(String.format("%s", "Interno"))
-                                    3 -> editTextUbicacion.setText(String.format("%s", "Sotano"))
-                                    4 -> editTextUbicacion.setText(String.format("%s", "Azotea"))
+                                    1 -> binding.editTextUbicacion.setText(String.format("%s", "Externo"))
+                                    2 -> binding.editTextUbicacion.setText(String.format("%s", "Interno"))
+                                    3 -> binding.editTextUbicacion.setText(String.format("%s", "Sotano"))
+                                    4 -> binding.editTextUbicacion.setText(String.format("%s", "Azotea"))
                                 }
                             }
 
@@ -590,7 +589,7 @@ class FormCorteActivity : DaggerAppCompatActivity(), View.OnClickListener {
                             pideLectura = d.pideLectura
                             r.grupo_Incidencia_Codigo = d.iD_DetalleGrupo.toString()
                             r.artefactoNombre = d.descripcion
-                            editTextArtefacto.setText(d.descripcion)
+                            binding.editTextArtefacto.setText(d.descripcion)
                             if (d.iD_DetalleGrupo == 47) {
                                 suministroViewModel.getDetalleGrupoById(55)
                                     .subscribeOn(Schedulers.io())
@@ -602,7 +601,7 @@ class FormCorteActivity : DaggerAppCompatActivity(), View.OnClickListener {
                                         override fun onNext(t: DetalleGrupo) {
                                             r.parentId = t.iD_DetalleGrupo
                                             r.parentIdNombre = t.descripcion
-                                            editTextResultado.setText(t.descripcion)
+                                            binding.editTextResultado.setText(t.descripcion)
                                             getDetalleTask(89)
                                         }
                                     })
@@ -619,8 +618,8 @@ class FormCorteActivity : DaggerAppCompatActivity(), View.OnClickListener {
                                         override fun onNext(t: DetalleGrupo) {
                                             r.parentId = t.iD_DetalleGrupo
                                             r.parentIdNombre = t.descripcion
-                                            editTextResultado.setText(t.descripcion)
-                                            editTextCausa.text = null
+                                            binding.editTextResultado.setText(t.descripcion)
+                                            binding.editTextCausa.text = null
 
                                         }
                                     })
@@ -643,7 +642,7 @@ class FormCorteActivity : DaggerAppCompatActivity(), View.OnClickListener {
                         override fun onItemClick(d: DetalleGrupo, view: View, position: Int) {
                             r.parentId = d.iD_DetalleGrupo
                             r.parentIdNombre = d.descripcion
-                            editTextResultado.setText(d.descripcion)
+                            binding.editTextResultado.setText(d.descripcion)
                             when (r.grupo_Incidencia_Codigo) {
                                 "47" -> if (d.iD_DetalleGrupo == 55) {
                                     getDetalleTask(89)
@@ -657,19 +656,19 @@ class FormCorteActivity : DaggerAppCompatActivity(), View.OnClickListener {
                                 pidePhoto = ""
                                 pideLectura = ""
                                 r.codigo_Resultado = ""
-                                editTextCausa.text = null
-                                editTextCausa.isEnabled = true
+                                binding.editTextCausa.text = null
+                                binding.editTextCausa.isEnabled = true
 
                                 if (d.iD_DetalleGrupo == 92) {
-                                    editTextArtefacto.setText("")
-                                    editTextArtefacto.isEnabled = false
+                                    binding.editTextArtefacto.setText("")
+                                    binding.editTextArtefacto.isEnabled = false
                                 }
                                 if (d.iD_DetalleGrupo == 93) {
-                                    editTextLectura.text = null
-                                    editTextLectura.isEnabled = true
+                                    binding.editTextLectura.text = null
+                                    binding.editTextLectura.isEnabled = true
                                     r.grupo_Incidencia_Codigo = ""
-                                    editTextArtefacto.setText("")
-                                    editTextArtefacto.isEnabled = true
+                                    binding.editTextArtefacto.setText("")
+                                    binding.editTextArtefacto.isEnabled = true
                                 }
                             }
                             dialog.dismiss()
@@ -687,7 +686,7 @@ class FormCorteActivity : DaggerAppCompatActivity(), View.OnClickListener {
                 val menuAdapter = MenuItemAdapter(object : OnItemClickListener.MenuListener {
                     override fun onItemClick(m: MenuPrincipal, v: View, position: Int) {
                         r.registro_Desplaza = m.menuId.toString()
-                        editTextUbicacion.setText(m.title)
+                        binding.editTextUbicacion.setText(m.title)
                         dialog.dismiss()
                     }
                 })
@@ -713,13 +712,13 @@ class FormCorteActivity : DaggerAppCompatActivity(), View.OnClickListener {
                             pideLectura = d.pideLectura
                             r.codigo_Resultado = d.iD_DetalleGrupo.toString()
                             r.causaNombre = d.descripcion
-                            editTextCausa.setText(d.descripcion)
+                            binding.editTextCausa.setText(d.descripcion)
 
                             if (pideLectura == "NO") {
-                                editTextLectura.text = null
-                                editTextLectura.isEnabled = false
+                                binding.editTextLectura.text = null
+                                binding.editTextLectura.isEnabled = false
                             } else {
-                                editTextLectura.isEnabled = true
+                                binding.editTextLectura.isEnabled = true
                             }
                             dialog.dismiss()
                         }

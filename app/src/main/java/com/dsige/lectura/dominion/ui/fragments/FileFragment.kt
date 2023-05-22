@@ -8,22 +8,25 @@ import android.view.ViewGroup
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.view.ContextThemeWrapper
-import androidx.lifecycle.ViewModelProvider
+import androidx.fragment.app.Fragment
+import androidx.fragment.app.viewModels
 import androidx.viewpager.widget.ViewPager
 import com.dsige.lectura.dominion.R
 import com.dsige.lectura.dominion.data.local.model.GrandesClientes
 import com.dsige.lectura.dominion.data.viewModel.ClienteViewModel
-import com.dsige.lectura.dominion.data.viewModel.ViewModelFactory
+import com.dsige.lectura.dominion.databinding.FragmentFileBinding
 import com.dsige.lectura.dominion.helper.Util
-import dagger.android.support.DaggerFragment
-import kotlinx.android.synthetic.main.fragment_file.*
-import javax.inject.Inject
+import dagger.hilt.android.AndroidEntryPoint
 
 private const val ARG_PARAM1 = "param1"
 private const val ARG_PARAM2 = "param2"
 
-class FileFragment : DaggerFragment(), View.OnClickListener {
+@AndroidEntryPoint
+class FileFragment : Fragment(), View.OnClickListener {
 
+    private val binding by lazy {
+        FragmentFileBinding.inflate(layoutInflater)
+    }
     override fun onClick(v: View) {
         when (v.id) {
             R.id.fabVerificate -> if (c.estado == 7) {
@@ -36,9 +39,8 @@ class FileFragment : DaggerFragment(), View.OnClickListener {
         }
     }
 
-    @Inject
-    lateinit var viewModelFactory: ViewModelFactory
-    lateinit var clienteViewModel: ClienteViewModel
+
+    private val clienteViewModel by viewModels<ClienteViewModel>()
 
     lateinit var c: GrandesClientes
     private var clienteId: Int = 0
@@ -55,32 +57,27 @@ class FileFragment : DaggerFragment(), View.OnClickListener {
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?
-    ): View? {
-        return inflater.inflate(R.layout.fragment_file, container, false)
-    }
-
+    ) = binding.root
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         bindUI()
     }
 
     private fun bindUI() {
-        clienteViewModel =
-            ViewModelProvider(this, viewModelFactory).get(ClienteViewModel::class.java)
-        viewPager = activity!!.findViewById(R.id.viewPager)
+        viewPager = requireActivity().findViewById(R.id.viewPager)
         clienteViewModel.getClienteById(clienteId).observe(viewLifecycleOwner) {
             c = it
-            editTextCodigoEMR.setText(c.codigoEMR)
+            binding.editTextCodigoEMR.setText(c.codigoEMR)
         }
 
         clienteViewModel.mensajeError.observe(viewLifecycleOwner) { s ->
             if (s != null) {
                 closeLoad()
                 if (s == "Favor de completar el primer formulario.") {
-                    Util.dialogMensaje(context!!, "Mensaje", s)
+                    Util.dialogMensaje(requireContext(), "Mensaje", s)
                     viewPager?.currentItem = 0
                 } else {
-                    textViewMensaje.text = s
+                    binding.textViewMensaje.text = s
                 }
             }
         }
@@ -88,14 +85,14 @@ class FileFragment : DaggerFragment(), View.OnClickListener {
         clienteViewModel.mensajeSuccess.observe(viewLifecycleOwner) { s ->
             if (s != null) {
                 closeLoad()
-                fabVerificate.visibility = View.GONE
-                fabClose.visibility = View.VISIBLE
-                textViewMensaje.text = s
+                binding.fabVerificate.visibility = View.GONE
+                binding.fabClose.visibility = View.VISIBLE
+                binding.textViewMensaje.text = s
             }
         }
 
-        fabVerificate.setOnClickListener(this)
-        fabClose.setOnClickListener(this)
+        binding.fabVerificate.setOnClickListener(this)
+        binding.fabClose.setOnClickListener(this)
     }
 
     private fun load() {

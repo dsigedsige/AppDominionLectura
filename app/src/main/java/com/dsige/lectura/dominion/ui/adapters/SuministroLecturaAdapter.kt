@@ -2,18 +2,17 @@ package com.dsige.lectura.dominion.ui.adapters
 
 import android.annotation.SuppressLint
 import android.view.LayoutInflater
-import android.view.View
 import android.view.ViewGroup
 import android.widget.Filter
 import androidx.recyclerview.widget.RecyclerView
 import com.dsige.lectura.dominion.R
 import com.dsige.lectura.dominion.data.local.model.SuministroLectura
+import com.dsige.lectura.dominion.databinding.CardviewSuministroBinding
 import com.dsige.lectura.dominion.helper.Util.setMultiTextColor
 import com.dsige.lectura.dominion.helper.Util.locale
 import com.dsige.lectura.dominion.helper.annotation.Status.Companion.LECTURA
 import com.dsige.lectura.dominion.helper.annotation.Status.Companion.RELECTURA
 import com.dsige.lectura.dominion.ui.listeners.OnItemClickListener
-import kotlinx.android.synthetic.main.cardview_suministro.view.*
 import java.util.*
 
 class SuministroLecturaAdapter(private var listener: OnItemClickListener.LecturaListener) :
@@ -30,10 +29,10 @@ class SuministroLecturaAdapter(private var listener: OnItemClickListener.Lectura
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
-        return ViewHolder(
-            LayoutInflater.from(parent.context).inflate(R.layout.cardview_suministro, parent, false)
-        )
+        return from(parent)
     }
+
+    fun from(parent: ViewGroup) = ViewHolder(CardviewSuministroBinding.inflate(LayoutInflater.from(parent.context), parent, false))
 
     override fun onBindViewHolder(holder: ViewHolder, position: Int) {
         holder.bind(suministrosList[position], listener)
@@ -43,43 +42,43 @@ class SuministroLecturaAdapter(private var listener: OnItemClickListener.Lectura
         return suministrosList.size
     }
 
-    inner class ViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
+    inner class ViewHolder(private val binding: CardviewSuministroBinding) : RecyclerView.ViewHolder(binding.root) {
         internal fun bind(s: SuministroLectura, listener: OnItemClickListener.LecturaListener) =
             with(itemView) {
                 if ((s.estado == LECTURA || s.estado == RELECTURA) && s.tipoCliente == 1) {
                     setMultiTextColor(
                         arrayListOf(
-                            textViewContrato,
-                            textViewMedidor,
-                            textViewCliente,
-                            textViewDireccion,
-                            textViewTelefono
+                            binding.textViewContrato,
+                            binding.textViewMedidor,
+                            binding.textViewCliente,
+                            binding.textViewDireccion,
+                            binding.textViewTelefono
                         ), itemView.context, R.color.colorRed
                     )
                 } else {
                      setMultiTextColor(
                         arrayListOf(
-                            textViewContrato,
-                            textViewMedidor,
-                            textViewCliente,
-                            textViewDireccion,
-                            textViewTelefono
+                            binding.textViewContrato,
+                            binding.textViewMedidor,
+                            binding.textViewCliente,
+                            binding.textViewDireccion,
+                            binding.textViewTelefono
                         ), itemView.context, R.color.colorPrimary
                     )
                 }
-                textViewOrden.text = String.format("Orden : %s", s.orden)
-                textViewContrato.text = String.format("C : %s", s.suministro_Numero)
-                textViewMedidor.text = String.format("M : %s", s.suministro_Medidor)
-                textViewCliente.text = s.suministro_Cliente
-                textViewTelefono.text = String.format("Telf : %s", s.telefono)
-                textViewNota.text = s.nota
-                textViewDireccion.text = s.suministro_Direccion
+                binding.textViewOrden.text = String.format("Orden : %s", s.orden)
+                binding.textViewContrato.text = String.format("C : %s", s.suministro_Numero)
+                binding.textViewMedidor.text = String.format("M : %s", s.suministro_Medidor)
+                binding.textViewCliente.text = s.suministro_Cliente
+                binding.textViewTelefono.text = String.format("Telf : %s", s.telefono)
+                binding.textViewNota.text = s.nota
+                binding.textViewDireccion.text = s.suministro_Direccion
                 itemView.setOnClickListener { v ->
                     listener.onItemClick(
                         s, v, bindingAdapterPosition
                     )
                 }
-                imageViewMap.setOnClickListener { v ->
+                binding.imageViewMap.setOnClickListener { v ->
                     listener.onItemClick(
                         s, v, bindingAdapterPosition
                     )

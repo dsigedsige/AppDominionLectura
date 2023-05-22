@@ -7,6 +7,7 @@ import com.dsige.lectura.dominion.data.local.model.Registro
 import com.dsige.lectura.dominion.data.local.model.Sync
 import com.dsige.lectura.dominion.data.local.model.Usuario
 import com.dsige.lectura.dominion.data.local.repository.AppRepository
+import dagger.hilt.android.lifecycle.HiltViewModel
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
 import io.reactivex.rxjava3.core.CompletableObserver
 import io.reactivex.rxjava3.core.Observer
@@ -15,8 +16,8 @@ import io.reactivex.rxjava3.schedulers.Schedulers
 import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 
-class UsuarioViewModel @Inject
-internal constructor(private val roomRepository: AppRepository) : ViewModel() {
+@HiltViewModel
+class UsuarioViewModel @Inject constructor(private val roomRepository: AppRepository) : ViewModel() {
 
     val mensajeError = MutableLiveData<String>()
     val mensajeSuccess = MutableLiveData<String>()
