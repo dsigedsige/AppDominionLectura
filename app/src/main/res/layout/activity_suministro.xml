@@ -12,7 +12,7 @@
         android:layout_height="wrap_content"
         android:theme="@style/AppTheme.AppBarOverlay">
 
-        <androidx.appcompat.widget.Toolbar
+        <com.google.android.material.appbar.MaterialToolbar
             android:id="@+id/toolbar"
             android:layout_width="match_parent"
             android:layout_height="?attr/actionBarSize"
@@ -34,7 +34,5 @@
         android:layout_gravity="end|bottom"
         android:layout_marginEnd="16dp"
         android:layout_marginBottom="16dp"
-        app:tint="@null"
-        app:backgroundTint="@color/colorWhite"
-        app:srcCompat="@drawable/ic_map" />
+        app:srcCompat="@drawable/baseline_location_on_24" />
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

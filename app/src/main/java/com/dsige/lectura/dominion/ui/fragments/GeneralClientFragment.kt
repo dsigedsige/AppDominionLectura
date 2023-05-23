@@ -41,6 +41,7 @@ import com.dsige.lectura.dominion.ui.adapters.MarcAdapter
 import com.dsige.lectura.dominion.ui.adapters.MenuItemAdapter
 import com.dsige.lectura.dominion.ui.listeners.OnItemClickListener
 import com.google.android.material.button.MaterialButton
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import dagger.hilt.android.AndroidEntryPoint
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
 import io.reactivex.rxjava3.core.CompletableObserver
@@ -467,7 +468,7 @@ class GeneralClientFragment : Fragment(), View.OnClickListener, TextWatcher {
     }
 
     private fun dialogSpinner(title: String, tipo: Int) {
-        val builder = AlertDialog.Builder(ContextThemeWrapper(context, R.style.AppTheme))
+        val builder = MaterialAlertDialogBuilder(ContextThemeWrapper(context, R.style.AppTheme))
         @SuppressLint("InflateParams") val v =
             LayoutInflater.from(context).inflate(R.layout.dialog_combo, null)
         val textViewTitulo: TextView = v.findViewById(R.id.textViewTitulo)
@@ -676,7 +677,7 @@ class GeneralClientFragment : Fragment(), View.OnClickListener, TextWatcher {
     }
 
     private fun confirmLectura() {
-        val builder = AlertDialog.Builder(ContextThemeWrapper(context, R.style.AppTheme))
+        val builder = MaterialAlertDialogBuilder(ContextThemeWrapper(context, R.style.AppTheme))
         @SuppressLint("InflateParams") val v =
             LayoutInflater.from(context).inflate(R.layout.dialog_confirm, null)
         val editTextLecturaConfirm = v.findViewById<TextView>(R.id.editTextLecturaConfirm)

@@ -1,16 +1,16 @@
 <resources>
 
-    <style name="AppTheme" parent="Theme.MaterialComponents.Light.NoActionBar">
+    <style name="AppTheme" parent="Theme.Material3.Light.NoActionBar">
         <item name="colorPrimary">@color/colorPrimary</item>
         <item name="colorPrimaryDark">@color/colorPrimaryDark</item>
         <item name="colorAccent">@color/colorAccent</item>
     </style>
 
-    <style name="AppTheme.AppBarOverlay" parent="ThemeOverlay.AppCompat.Dark.ActionBar" />
+    <style name="AppTheme.AppBarOverlay" parent="ThemeOverlay.Material3.Dark.ActionBar" />
 
-    <style name="AppTheme.PopupOverlay" parent="ThemeOverlay.AppCompat.Light" />
+    <style name="AppTheme.PopupOverlay" parent="ThemeOverlay.Material3.Light" />
 
-    <style name="TextInputLayoutColor" parent="Widget.MaterialComponents.TextInputLayout.OutlinedBox.Dense">
+    <style name="TextInputLayoutColor" parent="Widget.Material3.TextInputLayout.OutlinedBox.Dense">
         <item name="hintTextColor">@color/colorPrimary</item>
         <item name="android:textColorHint">@color/colorPrimary</item>
         <item name="boxStrokeColor">@color/colorPrimary</item>
@@ -21,12 +21,12 @@
         <item name="android:textSize">@color/colorRed</item>
     </style>
 
-    <style name="Button" parent="Widget.AppCompat.Button.Colored">
+    <style name="Button" parent="Widget.Material3.Button">
         <item name="colorButtonNormal">@color/colorPrimary</item>
         <item name="android:textColorPrimary">@color/colorWhite</item>
     </style>
 
-    <style name="ButtonInverse" parent="Widget.AppCompat.Button.Colored">
+    <style name="ButtonInverse" parent="Widget.Material3.Button">
         <item name="colorButtonNormal">@color/colorWhite</item>
         <item name="android:textColorPrimary">@color/colorBlack</item>
     </style>

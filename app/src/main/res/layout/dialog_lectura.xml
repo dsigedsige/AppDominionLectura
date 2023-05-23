@@ -1,100 +1,106 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.appcompat.widget.LinearLayoutCompat xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:padding="?attr/dialogPreferredPadding"
     android:orientation="vertical">
 
-    <TextView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_margin="25dp"
-        android:text="@string/title_dialog_lectura"
-        android:textSize="25sp"
-        android:textStyle="bold"
-        tools:ignore="RtlSymmetry" />
-
-    <LinearLayout
+    <androidx.appcompat.widget.LinearLayoutCompat
         android:id="@+id/linearLayoutNormales"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_margin="10dp"
         android:clickable="true"
         android:focusable="true"
         android:orientation="horizontal"
         tools:ignore="UseCompoundDrawables,UselessParent">
 
-        <TextView
-            android:layout_width="0dp"
+        <androidx.appcompat.widget.AppCompatTextView
+            android:layout_width="wrap_content"
+            android:layout_weight="1"
             android:layout_height="wrap_content"
             android:layout_gravity="center"
-            android:layout_weight="1"
             android:paddingStart="15sp"
             android:text="@string/lecturas_normales"
-            android:textSize="20sp"
-            android:textStyle="bold"
+            android:textAppearance="@style/TextAppearance.Material3.TitleMedium"
             tools:ignore="RtlSymmetry" />
 
-        <TextView
+        <androidx.appcompat.widget.AppCompatTextView
+            tools:text="500"
             android:id="@+id/textViewCountNormales"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="center|end"
             android:background="@drawable/notification"
             android:gravity="center"
-            android:text="500"
             android:textAlignment="center"
             android:textColor="@android:color/white"
             android:visibility="gone"
+            android:textAppearance="@style/TextAppearance.Material3.TitleSmall"
+            android:padding="6dp"
+            tools:visibility="visible"
             tools:ignore="HardcodedText" />
-    </LinearLayout>
+    </androidx.appcompat.widget.LinearLayoutCompat>
 
-    <LinearLayout
+    <com.google.android.material.divider.MaterialDivider
+        android:layout_marginTop="16dp"
+        android:layout_marginBottom="16dp"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content" />
+
+    <androidx.appcompat.widget.LinearLayoutCompat
         android:id="@+id/linearLayoutObservadas"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_margin="10dp"
         android:clickable="true"
         android:focusable="true"
         android:orientation="horizontal"
         tools:ignore="UseCompoundDrawables,UselessParent">
 
-        <TextView
+        <androidx.appcompat.widget.AppCompatTextView
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_gravity="center"
             android:layout_weight="1"
             android:paddingStart="15sp"
             android:text="@string/lecturas_observadas"
-            android:textSize="20sp"
-            android:textStyle="bold"
+            android:textAppearance="@style/TextAppearance.Material3.TitleMedium"
             tools:ignore="RtlSymmetry" />
 
-        <TextView
+        <androidx.appcompat.widget.AppCompatTextView
             android:id="@+id/textViewCountObservadas"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="center|end"
             android:background="@drawable/notification"
             android:gravity="center"
+            android:textAppearance="@style/TextAppearance.Material3.TitleSmall"
+            android:padding="6dp"
             android:text="500"
             android:textAlignment="center"
             android:textColor="@android:color/white"
             android:visibility="gone"
+            tools:visibility="visible"
             tools:ignore="HardcodedText" />
-    </LinearLayout>
+    </androidx.appcompat.widget.LinearLayoutCompat>
 
-    <LinearLayout
+    <com.google.android.material.divider.MaterialDivider
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:layout_marginBottom="16dp"/>
+
+    <androidx.appcompat.widget.LinearLayoutCompat
         android:id="@+id/linearLayoutReclamos"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_margin="10dp"
         android:clickable="true"
         android:focusable="true"
         android:orientation="horizontal"
         tools:ignore="UseCompoundDrawables,UselessParent">
 
-        <TextView
+        <androidx.appcompat.widget.AppCompatTextView
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_gravity="center"
@@ -102,8 +108,7 @@
             android:paddingStart="15sp"
             android:text="@string/reclamos"
             android:textColor="@color/colorGreen"
-            android:textSize="20sp"
-            android:textStyle="bold"
+            android:textAppearance="@style/TextAppearance.Material3.TitleMedium"
             tools:ignore="RtlSymmetry" />
 
         <TextView
@@ -115,17 +120,21 @@
             android:gravity="center"
             android:text="500"
             android:textAlignment="center"
+            android:textAppearance="@style/TextAppearance.Material3.TitleSmall"
+            android:padding="6dp"
             android:textColor="@android:color/white"
             android:visibility="gone"
+            tools:visibility="visible"
             tools:ignore="HardcodedText" />
-    </LinearLayout>
+    </androidx.appcompat.widget.LinearLayoutCompat>
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/buttonAceptar"
-        style="@style/Widget.MaterialComponents.Button"
+        style="@style/Widget.Material3.Button"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="end"
-        android:layout_margin="5dp"
+        android:layout_marginTop="16dp"
+        app:icon="@drawable/ic_exit"
         android:text="@string/close" />
-</LinearLayout>
+</androidx.appcompat.widget.LinearLayoutCompat>

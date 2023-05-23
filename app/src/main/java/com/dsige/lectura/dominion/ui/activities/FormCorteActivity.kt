@@ -29,6 +29,7 @@ import com.dsige.lectura.dominion.ui.adapters.MotivoAdapter
 import com.dsige.lectura.dominion.ui.listeners.OnItemClickListener
 import com.faltenreich.skeletonlayout.Skeleton
 import com.faltenreich.skeletonlayout.createSkeleton
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import dagger.hilt.android.AndroidEntryPoint
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
 import io.reactivex.rxjava3.core.Observer
@@ -488,7 +489,7 @@ class FormCorteActivity : AppCompatActivity(), View.OnClickListener {
     }
 
     private fun dialogSpinner(tipo: Int) {
-        val builder = AlertDialog.Builder(ContextThemeWrapper(this, R.style.AppTheme))
+        val builder = MaterialAlertDialogBuilder(ContextThemeWrapper(this, R.style.AppTheme))
         @SuppressLint("InflateParams") val v =
             LayoutInflater.from(this).inflate(R.layout.dialog_combo, null)
         val textViewTitulo: TextView = v.findViewById(R.id.textViewTitulo)

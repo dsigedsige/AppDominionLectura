@@ -8,39 +8,31 @@
     android:layout_margin="8dp"
     android:clickable="true"
     android:focusable="true"
-    android:foreground="?android:attr/selectableItemBackground"
-    app:cardElevation="3dp"
-    app:cardMaxElevation="3dp"
+    style="@style/Widget.Material3.CardView.Elevated"
     tools:context=".ui.adapters.SuministroCortesAdapter">
 
+    <View
+        android:id="@+id/view"
+        android:layout_width="5dp"
+        android:layout_height="match_parent"
+        android:background="@color/colorAccent" />
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_margin="4dp">
+        android:layout_margin="16dp">
 
-        <View
-            android:id="@+id/view"
-            android:layout_width="5dp"
-            android:layout_height="0dp"
-            android:background="@color/colorAccent"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent" />
-
-        <TextView
+        <androidx.appcompat.widget.AppCompatTextView
             android:id="@+id/textViewOrden"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginStart="5dp"
             android:ellipsize="end"
             android:text="@string/orden"
             android:textIsSelectable="false"
-            android:textSize="20sp"
-            android:textStyle="bold"
-            app:layout_constraintStart_toEndOf="@+id/view"
+            android:textAppearance="@style/TextAppearance.Material3.TitleMedium"
+            app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent" />
 
-        <TextView
+        <androidx.appcompat.widget.AppCompatTextView
             android:id="@+id/textViewVence"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -49,20 +41,23 @@
             android:textColor="@color/colorGreen"
             android:textIsSelectable="false"
             android:textStyle="bold"
-            android:textSize="18sp"
+            tools:visibility="visible"
+            tools:text="AAA"
+            android:textAppearance="@style/TextAppearance.Material3.TitleSmall"
             app:layout_constraintEnd_toStartOf="@+id/imageViewMap"
             app:layout_constraintTop_toTopOf="parent" />
 
-        <ImageView
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/imageViewMap"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:contentDescription="@string/img"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintTop_toTopOf="parent"
-            app:srcCompat="@drawable/ic_map" />
+            style="@style/Widget.Material3.Button.IconButton.Filled"
+            app:icon="@drawable/baseline_location_on_24" />
 
-        <TextView
+        <androidx.appcompat.widget.AppCompatTextView
             android:id="@+id/textViewContrato"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -72,10 +67,11 @@
             android:text="@string/contrato"
             android:textColor="@color/colorPrimary"
             android:textStyle="bold"
-            app:layout_constraintStart_toEndOf="@+id/view"
+            android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
+            app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@+id/textViewOrden" />
 
-        <TextView
+        <androidx.appcompat.widget.AppCompatTextView
             android:id="@+id/textViewMedidor"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -86,21 +82,23 @@
             android:text="@string/medidor"
             android:textColor="@color/colorPrimary"
             android:textStyle="bold"
+            android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toEndOf="@+id/textViewContrato"
             app:layout_constraintTop_toBottomOf="@+id/textViewOrden" />
 
-        <TextView
+        <androidx.appcompat.widget.AppCompatTextView
             android:id="@+id/textViewCliente"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="5dp"
             android:layout_marginTop="4dp"
             android:text="@string/client"
-            app:layout_constraintStart_toEndOf="@+id/view"
+            app:layout_constraintStart_toStartOf="parent"
+            android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
             app:layout_constraintTop_toBottomOf="@+id/textViewContrato" />
 
-        <TextView
+        <androidx.appcompat.widget.AppCompatTextView
             android:id="@+id/textViewDireccion"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
@@ -111,10 +109,11 @@
             android:maxLines="2"
             android:text="@string/direccion"
             app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toEndOf="@+id/view"
+            app:layout_constraintStart_toStartOf="parent"
+            android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
             app:layout_constraintTop_toBottomOf="@+id/textViewCliente" />
 
-        <TextView
+        <androidx.appcompat.widget.AppCompatTextView
             android:id="@+id/textViewFHA"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -122,10 +121,11 @@
             android:layout_marginTop="4dp"
             android:ellipsize="end"
             android:text="@string/fecha_y_hora_aviso"
-            app:layout_constraintStart_toEndOf="@+id/view"
+            app:layout_constraintStart_toStartOf="parent"
+            android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
             app:layout_constraintTop_toBottomOf="@+id/textViewDireccion" />
 
-        <TextView
+        <androidx.appcompat.widget.AppCompatTextView
             android:id="@+id/textViewFV"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -133,10 +133,11 @@
             android:layout_marginTop="4dp"
             android:ellipsize="end"
             android:text="@string/fecha_de_vencimiento"
-            app:layout_constraintStart_toEndOf="@+id/view"
+            app:layout_constraintStart_toStartOf="parent"
+            android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
             app:layout_constraintTop_toBottomOf="@+id/textViewFHA" />
 
-        <TextView
+        <androidx.appcompat.widget.AppCompatTextView
             android:id="@+id/textViewFHAviso"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -145,10 +146,11 @@
             android:ellipsize="end"
             android:textColor="@color/colorPrimary"
             android:textStyle="bold"
+            android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintTop_toBottomOf="@+id/textViewDireccion" />
 
-        <TextView
+        <androidx.appcompat.widget.AppCompatTextView
             android:id="@+id/textViewFVencimiento"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -157,10 +159,11 @@
             android:ellipsize="end"
             android:textColor="@color/colorPrimary"
             android:textStyle="bold"
+            android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintTop_toBottomOf="@+id/textViewFHAviso" />
 
-        <TextView
+        <androidx.appcompat.widget.AppCompatTextView
             android:id="@+id/textViewUnidadLectura"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -170,10 +173,10 @@
             android:textColor="@color/colorPrimary"
             android:textStyle="bold"
             app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintStart_toEndOf="@+id/view"
+            app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@+id/textViewFV" />
 
-        <TextView
+        <androidx.appcompat.widget.AppCompatTextView
             android:id="@+id/textViewAvisoCorte"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -182,6 +185,7 @@
             android:ellipsize="end"
             android:textColor="@color/colorPrimary"
             android:textStyle="bold"
+            android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintTop_toBottomOf="@+id/textViewFV" />

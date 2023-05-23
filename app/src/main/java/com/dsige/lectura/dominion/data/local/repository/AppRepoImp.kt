@@ -6,6 +6,7 @@ import com.dsige.lectura.dominion.data.local.AppDataBase
 import com.dsige.lectura.dominion.data.local.model.*
 import com.dsige.lectura.dominion.helper.Mensaje
 import com.dsige.lectura.dominion.helper.Util
+import com.dsige.lectura.dominion.helper.noInternet
 import com.google.gson.Gson
 import io.reactivex.rxjava3.core.Completable
 import io.reactivex.rxjava3.core.Observable
@@ -243,7 +244,7 @@ class AppRepoImp(private val apiService: ApiService, private val dataBase: AppDa
         val json = Gson().toJson(e)
 //        Log.i("TAG", json)
         val body = RequestBody.create(MediaType.parse("application/json; charset=utf-8"), json)
-        return apiService.saveOperarioGps(body)
+        return apiService.saveOperarioGps(body).onErrorReturnItem(Mensaje().noInternet())
     }
 
 
@@ -271,7 +272,7 @@ class AppRepoImp(private val apiService: ApiService, private val dataBase: AppDa
         val json = Gson().toJson(e)
 //        Log.i("TAG", json)
         val body = RequestBody.create(MediaType.parse("application/json; charset=utf-8"), json)
-        return apiService.saveOperarioBattery(body)
+        return apiService.saveOperarioBattery(body).onErrorReturnItem(Mensaje().noInternet())
     }
 
     override fun updateEnabledBattery(t: Mensaje): Completable {
@@ -360,11 +361,11 @@ class AppRepoImp(private val apiService: ApiService, private val dataBase: AppDa
     }
 
     override fun sendCliente(body: RequestBody): Observable<Mensaje> {
-        return apiService.sendClientes(body)
+        return apiService.sendClientes(body).onErrorReturnItem(Mensaje().noInternet())
     }
 
     override fun getVerificateFile(clienteId: Int, fecha: String): Observable<Mensaje> {
-        return apiService.getVerificateFile(clienteId, fecha)
+        return apiService.getVerificateFile(clienteId, fecha).onErrorReturnItem(Mensaje().noInternet())
     }
 
     override fun closeFileClienteById(id: Int): Completable {
@@ -586,7 +587,7 @@ class AppRepoImp(private val apiService: ApiService, private val dataBase: AppDa
     }
 
     override fun getVerificateCorte(s: String): Observable<Mensaje> {
-        return apiService.getVerificateCorte(s)
+        return apiService.getVerificateCorte(s).onErrorReturnItem(Mensaje().noInternet())
     }
 
     override fun getSuministroCorteByOrdenTask(orden: Int): Observable<SuministroCortes> {
@@ -620,7 +621,7 @@ class AppRepoImp(private val apiService: ApiService, private val dataBase: AppDa
     }
 
     override fun sendRegistro(body: RequestBody): Observable<Mensaje> {
-        return apiService.sendRegistro(body)
+        return apiService.sendRegistro(body).onErrorReturnItem(Mensaje().noInternet())
     }
 
     override fun updateEnableRegistro(t: Mensaje): Completable {

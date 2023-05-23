@@ -24,6 +24,7 @@ import com.dsige.lectura.dominion.databinding.ActivitySuministroBinding
 import com.dsige.lectura.dominion.helper.Permission.requestPermissions
 import com.dsige.lectura.dominion.helper.Util
 import com.dsige.lectura.dominion.ui.adapters.ClientesAdapter
+import com.dsige.lectura.dominion.ui.adapters.EmptyAdapter
 import com.dsige.lectura.dominion.ui.adapters.SuministroCortesAdapter
 import com.dsige.lectura.dominion.ui.adapters.SuministroLecturaAdapter
 import com.dsige.lectura.dominion.ui.adapters.SuministroReconexionAdapter
@@ -124,7 +125,12 @@ class SuministroActivity : AppCompatActivity(), View.OnClickListener {
                 binding.recyclerView.adapter = lecturaAdapter
 
                 suministroViewModel.getSuministroLectura(estado, 1, 0).observe(this) {
-                    lecturaAdapter.addItems(it)
+                    if(it.isEmpty()) {
+                        binding.recyclerView.adapter = EmptyAdapter("Sin lecturas pendientes")
+                    } else {
+                        binding.recyclerView.adapter = lecturaAdapter
+                        lecturaAdapter.addItems(it)
+                    }
                 }
             }
             estado == 3 -> {
@@ -168,7 +174,12 @@ class SuministroActivity : AppCompatActivity(), View.OnClickListener {
                 binding.recyclerView.adapter = corteAdapter
 
                 suministroViewModel.getSuministroCortes(estado, 1).observe(this) {
-                    corteAdapter.addItems(it)
+                    if(it.isEmpty()) {
+                        binding.recyclerView.adapter = EmptyAdapter("Sin cortes pendientes")
+                    } else {
+                        binding.recyclerView.adapter = corteAdapter
+                        corteAdapter.addItems(it)
+                    }
                 }
             }
             estado == 4 -> {
@@ -219,7 +230,12 @@ class SuministroActivity : AppCompatActivity(), View.OnClickListener {
                     })
                 binding.recyclerView.adapter = reconexionAdapter
                 suministroViewModel.getSuministroReconexion(estado, 1).observe(this) {
-                    reconexionAdapter.addItems(it)
+                    if(it.isEmpty()) {
+                        binding.recyclerView.adapter = EmptyAdapter("Sin reconexiones pendientes")
+                    } else {
+                        binding.recyclerView.adapter = reconexionAdapter
+                        reconexionAdapter.addItems(it)
+                    }
                 }
             }
             estado == 7 -> {
@@ -246,7 +262,12 @@ class SuministroActivity : AppCompatActivity(), View.OnClickListener {
                 })
                 binding.recyclerView.adapter = clienteAdapter
                 suministroViewModel.getGrandesClientes().observe(this) {
-                    clienteAdapter.addItems(it)
+                    if(it.isEmpty()) {
+                        binding.recyclerView.adapter = EmptyAdapter("Lista de grandes clientes vacía")
+                    } else {
+                        binding.recyclerView.adapter = clienteAdapter
+                        clienteAdapter.addItems(it)
+                    }
                 }
             }
             estado == 9 -> {
@@ -291,7 +312,12 @@ class SuministroActivity : AppCompatActivity(), View.OnClickListener {
                     })
                 binding.recyclerView.adapter = lecturaAdapter
                 suministroViewModel.getSuministroReclamos(estado.toString(), 1).observe(this) {
-                    lecturaAdapter.addItems(it)
+                    if(it.isEmpty()) {
+                        binding.recyclerView.adapter = EmptyAdapter("No hay reclamos pendientes")
+                    } else {
+                        binding.recyclerView.adapter = lecturaAdapter
+                        lecturaAdapter.addItems(it)
+                    }
                 }
             }
             estado == 10 -> {
@@ -335,7 +361,12 @@ class SuministroActivity : AppCompatActivity(), View.OnClickListener {
                     })
                 binding.recyclerView.adapter = lecturaAdapter
                 suministroViewModel.getSuministroLectura(estado, 1, 0).observe(this) {
-                    lecturaAdapter.addItems(it)
+                    if(it.isEmpty()) {
+                        binding.recyclerView.adapter = EmptyAdapter("No hay lecturas pendientes")
+                    } else {
+                        binding.recyclerView.adapter = lecturaAdapter
+                        lecturaAdapter.addItems(it)
+                    }
                 }
             }
             else -> {
@@ -391,7 +422,13 @@ class SuministroActivity : AppCompatActivity(), View.OnClickListener {
                     else -> null
                 }
                 suministrosLectura?.observe(this) {
-                    lecturaAdapter.addItems(it)
+                    if(it.isEmpty()) {
+                        binding.recyclerView.adapter = EmptyAdapter("No hay lecturas pendientes")
+                    } else {
+                        binding.recyclerView.adapter = lecturaAdapter
+                        lecturaAdapter.addItems(it)
+                    }
+
                 }
             }
 

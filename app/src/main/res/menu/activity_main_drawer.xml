@@ -7,27 +7,27 @@
 
         <item
             android:id="@+id/inicio"
-            android:icon="@drawable/ic_points"
+            android:icon="@drawable/baseline_home_24"
             android:title="@string/inicio_de_actividades" />
 
         <item
             android:id="@+id/sync"
-            android:icon="@drawable/ic_points"
+            android:icon="@drawable/baseline_cloud_sync_24"
             android:title="@string/sincronizar" />
 
         <item
             android:id="@+id/gps"
-            android:icon="@drawable/ic_points"
+            android:icon="@drawable/baseline_my_location_24"
             android:title="@string/title_servicio_gps" />
 
         <item
             android:id="@+id/recuperacion"
-            android:icon="@drawable/ic_points"
+            android:icon="@drawable/baseline_photo_library_24"
             android:title="@string/recuperacion" />
 
         <item
             android:id="@+id/envio"
-            android:icon="@drawable/ic_points"
+            android:icon="@drawable/baseline_schedule_send_24"
             android:title="@string/envio_de_pendientes" />
     </group>
 
@@ -35,6 +35,7 @@
         <menu>
             <item
                 android:id="@+id/logout"
+                android:icon="@drawable/ic_exit"
                 android:title="@string/logout" />
         </menu>
     </item>

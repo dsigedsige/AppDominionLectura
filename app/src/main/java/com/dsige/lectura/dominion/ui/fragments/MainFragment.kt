@@ -17,11 +17,13 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import com.dsige.lectura.dominion.R
 import com.dsige.lectura.dominion.data.local.model.Servicio
 import com.dsige.lectura.dominion.data.viewModel.SuministroViewModel
+import com.dsige.lectura.dominion.databinding.DialogLecturaBinding
 import com.dsige.lectura.dominion.databinding.FragmentMainBinding
 import com.dsige.lectura.dominion.ui.activities.SuministroActivity
 import com.dsige.lectura.dominion.ui.adapters.ServicioAdapter
 import com.dsige.lectura.dominion.ui.listeners.OnItemClickListener
 import com.google.android.material.button.MaterialButton
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import dagger.hilt.android.AndroidEntryPoint
 
 private const val ARG_PARAM1 = "param1"
@@ -83,66 +85,64 @@ class MainFragment : Fragment() {
 
 
     private fun tipoLectura(s: Servicio) {
-        val builder = AlertDialog.Builder(ContextThemeWrapper(requireContext(), R.style.AppTheme))
-        @SuppressLint("InflateParams") val v =
-            LayoutInflater.from(requireContext()).inflate(R.layout.dialog_lectura, null)
-        val linearLayoutNormales: LinearLayout = v.findViewById(R.id.linearLayoutNormales)
-        val linearLayoutObservadas: LinearLayout = v.findViewById(R.id.linearLayoutObservadas)
-        val linearLayoutReclamos: LinearLayout = v.findViewById(R.id.linearLayoutReclamos)
-        val textViewCountNormales: TextView = v.findViewById(R.id.textViewCountNormales)
-        val textViewCountObservadas: TextView = v.findViewById(R.id.textViewCountObservadas)
-        val textViewCountReclamos = v.findViewById<TextView>(R.id.textViewCountReclamos)
-        val buttonAceptar: MaterialButton = v.findViewById(R.id.buttonAceptar)
-        builder.setView(v)
-        val dialog = builder.create()
-        dialog.show()
+        val dialogBinding = DialogLecturaBinding.inflate(LayoutInflater.from(requireContext()))
+        val dialog = MaterialAlertDialogBuilder(ContextThemeWrapper(requireContext(), R.style.AppTheme)).apply {
+            setTitle("Elija una opción")
+            setView(dialogBinding.root)
+            setIcon(R.mipmap.ic_launcher_round)
+
+        }.create().apply {
+            show()
+        }
 
         suministroViewModel.getTipoLectura()
 
-        linearLayoutNormales.setOnClickListener {
-            val intent = Intent(context, SuministroActivity::class.java)
-            intent.putExtra("estado", 1)
-            intent.putExtra("nombre", "Lectura")
-            intent.putExtra("ubicacionId", s.ubicacion)
-            startActivity(intent)
-            dialog.dismiss()
-        }
-
-        linearLayoutObservadas.setOnClickListener {
-            val intent = Intent(context, SuministroActivity::class.java)
-            intent.putExtra("estado", 6)
-            intent.putExtra("nombre", "Lectura Observadas")
-            intent.putExtra("ubicacionId", s.ubicacion)
-            startActivity(intent)
-            dialog.dismiss()
-        }
-
-        linearLayoutReclamos.setOnClickListener {
-            val intent = Intent(requireContext(), SuministroActivity::class.java)
-            intent.putExtra("estado", 9)
-            intent.putExtra("nombre", "Reclamos")
-            intent.putExtra("ubicacionId", s.ubicacion)
-            startActivity(intent)
-            dialog.dismiss()
-        }
-
-        suministroViewModel.getLecturas().observe(viewLifecycleOwner) {
-            if (it[0] != 0) {
-                textViewCountNormales.visibility = View.VISIBLE
-                textViewCountNormales.text = it[0].toString()
+        dialogBinding.apply {
+            linearLayoutNormales.setOnClickListener {
+                val intent = Intent(context, SuministroActivity::class.java)
+                intent.putExtra("estado", 1)
+                intent.putExtra("nombre", "Lectura")
+                intent.putExtra("ubicacionId", s.ubicacion)
+                startActivity(intent)
+                dialog.dismiss()
             }
-            if (it[1] != 0) {
-                textViewCountObservadas.visibility = View.VISIBLE
-                textViewCountObservadas.text = it[1].toString()
-            }
-            if (it[2] != 0) {
-                textViewCountReclamos.visibility = View.VISIBLE
-                textViewCountReclamos.text = it[2].toString()
-            }
-        }
 
-        buttonAceptar.setOnClickListener {
-            dialog.dismiss()
+            linearLayoutObservadas.setOnClickListener {
+                val intent = Intent(context, SuministroActivity::class.java)
+                intent.putExtra("estado", 6)
+                intent.putExtra("nombre", "Lectura Observadas")
+                intent.putExtra("ubicacionId", s.ubicacion)
+                startActivity(intent)
+                dialog.dismiss()
+            }
+
+            linearLayoutReclamos.setOnClickListener {
+                val intent = Intent(requireContext(), SuministroActivity::class.java)
+                intent.putExtra("estado", 9)
+                intent.putExtra("nombre", "Reclamos")
+                intent.putExtra("ubicacionId", s.ubicacion)
+                startActivity(intent)
+                dialog.dismiss()
+            }
+
+            suministroViewModel.getLecturas().observe(viewLifecycleOwner) {
+                if (it[0] != 0) {
+                    textViewCountNormales.visibility = View.VISIBLE
+                    textViewCountNormales.text = it[0].toString()
+                }
+                if (it[1] != 0) {
+                    textViewCountObservadas.visibility = View.VISIBLE
+                    textViewCountObservadas.text = it[1].toString()
+                }
+                if (it[2] != 0) {
+                    textViewCountReclamos.visibility = View.VISIBLE
+                    textViewCountReclamos.text = it[2].toString()
+                }
+            }
+
+            buttonAceptar.setOnClickListener {
+                dialog.dismiss()
+            }
         }
     }
 

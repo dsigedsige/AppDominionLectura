@@ -66,10 +66,8 @@
         android:layout_gravity="center"
         android:layout_marginBottom="16dp"
         android:text="@string/enviar_ficha"
-        android:textColor="@color/colorWhite"
         android:visibility="gone"
-        app:backgroundTint="@color/colorPrimary"
         app:icon="@drawable/ic_check"
         app:iconGravity="end"
-        app:iconTint="@color/colorWhite" />
+        />
 </FrameLayout>

@@ -24,6 +24,7 @@ import com.dsige.lectura.dominion.data.local.model.SuministroCortes
 import com.dsige.lectura.dominion.data.local.model.SuministroLectura
 import com.dsige.lectura.dominion.data.local.model.SuministroReconexion
 import com.dsige.lectura.dominion.data.viewModel.SuministroViewModel
+import com.dsige.lectura.dominion.databinding.CardviewResumenMapsBinding
 import com.dsige.lectura.dominion.helper.annotation.Status.Companion.CORTE
 import com.dsige.lectura.dominion.helper.annotation.Status.Companion.LECTURA
 import com.dsige.lectura.dominion.helper.annotation.Status.Companion.RECONEXION
@@ -33,6 +34,7 @@ import com.google.android.gms.maps.GoogleMap
 import com.google.android.gms.maps.OnMapReadyCallback
 import com.google.android.gms.maps.SupportMapFragment
 import com.google.android.gms.maps.model.*
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
@@ -126,6 +128,7 @@ class PendingLocationMapsActivity : AppCompatActivity(), OnMapReadyCallback, Loc
                         }
                     }
                 }
+
                 CORTE -> {
                     suministroViewModel.getSuministroCortesMap(estado, 1).observe(this) {
                         mMap.clear()
@@ -150,6 +153,7 @@ class PendingLocationMapsActivity : AppCompatActivity(), OnMapReadyCallback, Loc
                         }
                     }
                 }
+
                 RECONEXION -> {
                     suministroViewModel.getSuministroReconexion(estado, 1).observe(this) {
                         mMap.clear()
@@ -174,6 +178,7 @@ class PendingLocationMapsActivity : AppCompatActivity(), OnMapReadyCallback, Loc
                         }
                     }
                 }
+
                 9 -> {
                     suministroViewModel.getSuministroReclamos(estado.toString(), 1).observe(this) {
                         mMap.clear()
@@ -257,56 +262,60 @@ class PendingLocationMapsActivity : AppCompatActivity(), OnMapReadyCallback, Loc
 
     private fun dialogResumen(t: String) {
         val builder =
-            android.app.AlertDialog.Builder(ContextThemeWrapper(this, R.style.AppTheme))
-        @SuppressLint("InflateParams") val v =
-            LayoutInflater.from(this).inflate(R.layout.cardview_resumen_maps, null)
-
-        val buttonSalir = v.findViewById<Button>(R.id.buttonSalir)
-        val textViewTitle = v.findViewById<TextView>(R.id.textViewTitle)
-        val textViewMedidor = v.findViewById<TextView>(R.id.textViewMedidor)
-        val textViewContrato = v.findViewById<TextView>(R.id.textViewContrato)
-        val textViewDireccion = v.findViewById<TextView>(R.id.textViewDireccion)
-
+            MaterialAlertDialogBuilder(ContextThemeWrapper(this, R.style.AppTheme))
+        val v = CardviewResumenMapsBinding.inflate(LayoutInflater.from(this))
+        builder.setView(v.root)
         when (estado) {
             3 -> {
                 suministroViewModel.getSuministroCorteById(t.toInt()).observe(this) {
-                    if (it != null) {
-                        textViewTitle.text = String.format("Orden : %s", it.orden)
-                        textViewMedidor.text = String.format("Medidor :%s", it.suministro_Medidor)
-                        textViewContrato.text = String.format("Contrato :%s", it.suministro_Numero)
-                        textViewDireccion.text = it.suministro_Direccion
+                    v.apply {
+                        if (it != null) {
+                            builder.setTitle(String.format("Orden : %s", it.orden))
+                            textViewMedidor.text =
+                                String.format("Medidor :%s", it.suministro_Medidor)
+                            textViewContrato.text =
+                                String.format("Contrato :%s", it.suministro_Numero)
+                            textViewDireccion.text = it.suministro_Direccion
+                        }
                     }
                 }
             }
+
             4 -> {
                 suministroViewModel.getSuministroReconexionById(t.toInt()).observe(this) {
-                    if (it != null) {
-                        textViewTitle.text = String.format("Orden : %s", it.orden)
-                        textViewMedidor.text = String.format("Medidor :%s", it.suministro_Medidor)
-                        textViewContrato.text = String.format("Contrato :%s", it.suministro_Numero)
-                        textViewDireccion.text = it.suministro_Direccion
+                    v.apply {
+                        if (it != null) {
+                            builder.setTitle(String.format("Orden : %s", it.orden))
+                            textViewMedidor.text =
+                                String.format("Medidor :%s", it.suministro_Medidor)
+                            textViewContrato.text =
+                                String.format("Contrato :%s", it.suministro_Numero)
+                            textViewDireccion.text = it.suministro_Direccion
+                        }
                     }
                 }
             }
+
             else -> {
                 suministroViewModel.getSuministroLecturaById(t.toInt()).observe(this) {
-                    if (it != null) {
-                        textViewTitle.text = String.format("Orden : %s", it.orden)
-                        textViewMedidor.text = String.format("Medidor :%s", it.suministro_Medidor)
-                        textViewContrato.text = String.format("Contrato :%s", it.suministro_Numero)
-                        textViewDireccion.text = it.suministro_Direccion
+                    v.apply {
+                        if (it != null) {
+                            builder.setTitle(String.format("Orden : %s", it.orden))
+                            textViewMedidor.text =
+                                String.format("Medidor :%s", it.suministro_Medidor)
+                            textViewContrato.text =
+                                String.format("Contrato :%s", it.suministro_Numero)
+                            textViewDireccion.text = it.suministro_Direccion
+                        }
                     }
                 }
             }
         }
 
-        builder.setView(v)
         val dialog = builder.create()
         dialog.show()
-
-        buttonSalir.setOnClickListener {
+        v.buttonSalir.setOnClickListener {
             dialog.dismiss()
         }
-
     }
 }

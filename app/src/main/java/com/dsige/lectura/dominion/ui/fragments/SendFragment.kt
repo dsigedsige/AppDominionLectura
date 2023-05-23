@@ -12,14 +12,12 @@ import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.view.ContextThemeWrapper
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
-import androidx.lifecycle.ViewModelProvider
 import com.dsige.lectura.dominion.R
 import com.dsige.lectura.dominion.data.viewModel.SendViewModel
 import com.dsige.lectura.dominion.databinding.FragmentSendBinding
 import com.dsige.lectura.dominion.helper.Util
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import dagger.hilt.android.AndroidEntryPoint
-import javax.inject.Inject
 
 private const val ARG_PARAM1 = "param1"
 private const val ARG_PARAM2 = "param2"
@@ -33,11 +31,11 @@ class SendFragment : Fragment(), View.OnClickListener {
     override fun onClick(v: View) {
         when (v.id) {
             R.id.btnEnvio -> {
-                binding.btnEnvio.visibility = View.INVISIBLE
+                binding.btnEnvio.isEnabled = true
                 confirmSend(1)
             }
             R.id.btnFile -> {
-                binding.btnFile.visibility = View.INVISIBLE
+                binding.btnFile.isEnabled = true
                 confirmSend(2)
             }
         }
@@ -70,10 +68,10 @@ class SendFragment : Fragment(), View.OnClickListener {
     private fun bindUI() {
         sendViewModel.getRegistros().observe(viewLifecycleOwner) {
             if (it != null) {
-                if (it.isEmpty()) {
-                    binding.textViewValue.visibility = View.INVISIBLE
-                }
-                binding.textViewValue.text = it.size.toString()
+//                if (it.isEmpty()) {
+//                    binding.textViewValue.visibility = View.INVISIBLE
+//                }
+//                binding.textViewValue.text = it.size.toString()
                 binding.txt1.text = String.format("Registros : %s", it.size)
             }
         }
@@ -85,8 +83,8 @@ class SendFragment : Fragment(), View.OnClickListener {
         }
 
         sendViewModel.mensajeSuccess.observe(viewLifecycleOwner) {
-            binding.btnEnvio.visibility = View.VISIBLE
-            binding.btnFile.visibility = View.VISIBLE
+            binding.btnEnvio.isEnabled = true
+            binding.btnFile.isEnabled = true
             closeLoad()
             if (it == "Ok") {
                 Looper.myLooper()?.let { i ->
@@ -101,8 +99,8 @@ class SendFragment : Fragment(), View.OnClickListener {
         }
 
         sendViewModel.mensajeError.observe(viewLifecycleOwner) {
-            binding.btnEnvio.visibility = View.VISIBLE
-            binding.btnFile.visibility = View.VISIBLE
+            binding.btnEnvio.isEnabled = false
+            binding.btnFile.isEnabled = false
             closeLoad()
             Util.toastMensaje(requireContext(), it)
         }
@@ -138,7 +136,7 @@ class SendFragment : Fragment(), View.OnClickListener {
     }
 
     private fun load(title: String) {
-        builder = AlertDialog.Builder(ContextThemeWrapper(requireContext(), R.style.AppTheme))
+        builder = MaterialAlertDialogBuilder(ContextThemeWrapper(requireContext(), R.style.AppTheme))
         @SuppressLint("InflateParams") val view =
             LayoutInflater.from(requireContext()).inflate(R.layout.dialog_login, null)
         val textViewTitle: TextView = view.findViewById(R.id.textViewTitle)

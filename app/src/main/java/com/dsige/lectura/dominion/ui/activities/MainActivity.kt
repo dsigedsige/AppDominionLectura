@@ -109,6 +109,7 @@ class MainActivity : AppCompatActivity(), NavigationView.OnNavigationItemSelecte
                 SendFragment.newInstance("", ""), item.title.toString()
             )
             "Servicio Gps" -> {
+                Log.d("LOG", "Servicio GGPS")
                 Util.executeGpsWork(this)
                 Util.executeBatteryWork(this)
                 Util.executePhotosWork(this)
