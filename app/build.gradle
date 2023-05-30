@@ -16,7 +16,7 @@ android {
         minSdkVersion 23
         targetSdkVersion 33
         versionCode 22
-        versionName "1.9.12"
+        versionName "2.0.0"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
 
         buildConfigField "String", "BASE_URL", "\"http://dominion-peru.com/webApiDominionLecturas/api/Migration/\""
