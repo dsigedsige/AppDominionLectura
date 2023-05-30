@@ -174,7 +174,7 @@ class AppRepoImp(private val apiService: ApiService, private val dataBase: AppDa
 
     override fun getSuministroCortesMap(
         estado: Int, i: Int, n: Int
-    ): LiveData<List<SuministroCortes>> = dataBase.corteDao().getSuministroCortesMap(estado,i,n)
+    ): LiveData<List<SuministroCortes>> = dataBase.corteDao().getSuministroCortesMap(estado, i, n)
 
     override fun getSuministroReconexion(
         estado: Int, i: Int
@@ -365,7 +365,8 @@ class AppRepoImp(private val apiService: ApiService, private val dataBase: AppDa
     }
 
     override fun getVerificateFile(clienteId: Int, fecha: String): Observable<Mensaje> {
-        return apiService.getVerificateFile(clienteId, fecha).onErrorReturnItem(Mensaje().noInternet())
+        return apiService.getVerificateFile(clienteId, fecha)
+            .onErrorReturnItem(Mensaje().noInternet())
     }
 
     override fun closeFileClienteById(id: Int): Completable {

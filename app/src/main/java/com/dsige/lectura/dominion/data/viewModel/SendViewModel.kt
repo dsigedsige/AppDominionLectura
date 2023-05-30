@@ -152,9 +152,7 @@ class SendViewModel @Inject constructor(private val roomRepository: AppRepositor
             .subscribe(object : CompletableObserver {
                 override fun onSubscribe(d: Disposable) {}
                 override fun onError(e: Throwable) {}
-                override fun onComplete() {
-                    mensajeSuccess.value = t.mensaje
-                }
+                override fun onComplete() {}
             })
     }
 

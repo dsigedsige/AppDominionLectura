@@ -28,6 +28,7 @@ class SendFragment : Fragment(), View.OnClickListener {
     private val binding by lazy {
         FragmentSendBinding.inflate(layoutInflater)
     }
+
     override fun onClick(v: View) {
         when (v.id) {
             R.id.btnEnvio -> {
@@ -136,28 +137,26 @@ class SendFragment : Fragment(), View.OnClickListener {
     }
 
     private fun load(title: String) {
-        builder = MaterialAlertDialogBuilder(ContextThemeWrapper(requireContext(), R.style.AppTheme))
+        builder =
+            MaterialAlertDialogBuilder(ContextThemeWrapper(requireContext(), R.style.AppTheme))
         @SuppressLint("InflateParams") val view =
             LayoutInflater.from(requireContext()).inflate(R.layout.dialog_login, null)
         val textViewTitle: TextView = view.findViewById(R.id.textViewTitle)
         builder.setView(view)
         textViewTitle.text = title
         dialog = builder.create()
-        dialog!!.setCanceledOnTouchOutside(false)
-        dialog!!.setCancelable(false)
-        dialog!!.show()
+        dialog?.setCanceledOnTouchOutside(false)
+        dialog?.setCancelable(false)
+        dialog?.show()
     }
 
     private fun closeLoad() {
-        if (dialog != null) {
-            if (dialog!!.isShowing) {
-                dialog!!.dismiss()
-            }
+        if (dialog?.isShowing == true) {
+            dialog?.dismiss()
         }
     }
 
     companion object {
-        @JvmStatic
         fun newInstance(param1: String, param2: String) =
             SendFragment().apply {
                 arguments = Bundle().apply {
