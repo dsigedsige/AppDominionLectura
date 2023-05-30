@@ -1,5 +1,6 @@
 package com.dsige.lectura.dominion.data.module
 
+import com.dsige.lectura.dominion.BuildConfig
 import com.dsige.lectura.dominion.data.local.AppDataBase
 import com.dsige.lectura.dominion.data.local.repository.*
 import com.google.gson.GsonBuilder
@@ -25,7 +26,7 @@ class RetrofitModule {
         rxJava: RxJava3CallAdapterFactory,
         client: OkHttpClient
     ): Retrofit {
-        return Retrofit.Builder().baseUrl(BASE_URL)
+        return Retrofit.Builder().baseUrl(BuildConfig.BASE_URL)
             .addCallAdapterFactory(rxJava)
             .addConverterFactory(gsonFactory)
             .client(client)
@@ -73,10 +74,5 @@ class RetrofitModule {
     @Provides
     internal fun provideError(retrofit: Retrofit): ApiError {
         return ApiError(retrofit)
-    }
-
-    companion object {
-        private const val BASE_URL =
-            "http://dominion-peru.com/webApiDominionLecturas/api/Migration/"
     }
 }

@@ -2,6 +2,7 @@ package com.dsige.lectura.dominion.ui.activities
 
 import android.Manifest
 import android.annotation.SuppressLint
+import android.app.Activity
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -11,8 +12,6 @@ import android.location.LocationManager
 import android.os.Bundle
 import android.provider.Settings
 import android.view.LayoutInflater
-import android.widget.Button
-import android.widget.TextView
 import androidx.activity.viewModels
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
@@ -266,46 +265,68 @@ class PendingLocationMapsActivity : AppCompatActivity(), OnMapReadyCallback, Loc
         val v = CardviewResumenMapsBinding.inflate(LayoutInflater.from(this))
         builder.setView(v.root)
         when (estado) {
-            3 -> {
-                suministroViewModel.getSuministroCorteById(t.toInt()).observe(this) {
+            CORTE -> {
+                suministroViewModel.getSuministroCorteById(t.toInt()).observe(this) { corte ->
                     v.apply {
-                        if (it != null) {
-                            builder.setTitle(String.format("Orden : %s", it.orden))
+                        if (corte != null) {
+                            builder.setTitle(String.format("Orden : %s", corte.orden))
                             textViewMedidor.text =
-                                String.format("Medidor :%s", it.suministro_Medidor)
+                                String.format("Medidor :%s", corte.suministro_Medidor)
                             textViewContrato.text =
-                                String.format("Contrato :%s", it.suministro_Numero)
-                            textViewDireccion.text = it.suministro_Direccion
+                                String.format("Contrato :%s", corte.suministro_Numero)
+                            textViewDireccion.text = corte.suministro_Direccion
+                            btnGo.setOnClickListener {
+                                openSuministro<FormCorteActivity>(
+                                    corte.orden,
+                                    "Corte",
+                                    corte.estado
+                                )
+                            }
                         }
                     }
                 }
             }
+            RECONEXION -> {
+                suministroViewModel.getSuministroReconexionById(t.toInt())
+                    .observe(this) { reconexion ->
+                        v.apply {
+                            if (reconexion != null) {
+                                builder.setTitle(String.format("Orden : %s", reconexion.orden))
+                                textViewMedidor.text =
+                                    String.format("Medidor :%s", reconexion.suministro_Medidor)
+                                textViewContrato.text =
+                                    String.format("Contrato :%s", reconexion.suministro_Numero)
+                                textViewDireccion.text = reconexion.suministro_Direccion
 
-            4 -> {
-                suministroViewModel.getSuministroReconexionById(t.toInt()).observe(this) {
-                    v.apply {
-                        if (it != null) {
-                            builder.setTitle(String.format("Orden : %s", it.orden))
-                            textViewMedidor.text =
-                                String.format("Medidor :%s", it.suministro_Medidor)
-                            textViewContrato.text =
-                                String.format("Contrato :%s", it.suministro_Numero)
-                            textViewDireccion.text = it.suministro_Direccion
+                                btnGo.setOnClickListener {
+                                    openSuministro<FormReconexionActivity>(
+                                        reconexion.orden,
+                                        "Reconexion",
+                                        reconexion.estado
+                                    )
+                                }
+                            }
                         }
                     }
-                }
             }
-
             else -> {
-                suministroViewModel.getSuministroLecturaById(t.toInt()).observe(this) {
+                suministroViewModel.getSuministroLecturaById(t.toInt()).observe(this) { lectura ->
                     v.apply {
-                        if (it != null) {
-                            builder.setTitle(String.format("Orden : %s", it.orden))
+                        if (lectura != null) {
+                            builder.setTitle(String.format("Orden : %s", lectura.orden))
                             textViewMedidor.text =
-                                String.format("Medidor :%s", it.suministro_Medidor)
+                                String.format("Medidor :%s", lectura.suministro_Medidor)
                             textViewContrato.text =
-                                String.format("Contrato :%s", it.suministro_Numero)
-                            textViewDireccion.text = it.suministro_Direccion
+                                String.format("Contrato :%s", lectura.suministro_Numero)
+                            textViewDireccion.text = lectura.suministro_Direccion
+
+                            btnGo.setOnClickListener { _ ->
+                                openSuministro<FormLecturaActivity>(
+                                    lectura.orden,
+                                    getFormNameByState(lectura.estado),
+                                    lectura.estado
+                                )
+                            }
                         }
                     }
                 }
@@ -314,8 +335,21 @@ class PendingLocationMapsActivity : AppCompatActivity(), OnMapReadyCallback, Loc
 
         val dialog = builder.create()
         dialog.show()
-        v.buttonSalir.setOnClickListener {
-            dialog.dismiss()
-        }
+    }
+
+    private fun getFormNameByState(estado: Int): String {
+        return if (estado == 1) "Lectura" else "Relectura"
+    }
+
+    private inline fun <reified T> Activity.openSuministro(
+        orden: Int,
+        nombre: String,
+        estado: Int
+    ) {
+        val intent = Intent(this, T::class.java)
+        intent.putExtra("orden", orden)
+        intent.putExtra("nombre", nombre)
+        intent.putExtra("estado", estado)
+        startActivity(intent)
     }
 }

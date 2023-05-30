@@ -11,35 +11,31 @@
         android:id="@+id/textViewMedidor"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        tools:text="Medidor"
         android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
-        />
+        tools:text="Medidor" />
 
     <androidx.appcompat.widget.AppCompatTextView
-        tools:text="Contrato"
         android:id="@+id/textViewContrato"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
         android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
-        />
+        tools:text="Contrato" />
 
     <androidx.appcompat.widget.AppCompatTextView
-        tools:text="Direccion"
         android:id="@+id/textViewDireccion"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
         android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
-        />
+        tools:text="Direccion" />
 
     <com.google.android.material.button.MaterialButton
-        android:id="@+id/buttonSalir"
+        android:id="@+id/btnGo"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="16dp"
-        android:text="@string/salir"
         android:layout_gravity="end"
-        app:icon="@drawable/ic_exit"
-         />
+        android:layout_marginTop="16dp"
+        android:text="@string/go"
+        app:icon="@drawable/ic_exit" />
 </androidx.appcompat.widget.LinearLayoutCompat>
