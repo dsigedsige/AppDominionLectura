@@ -18,6 +18,9 @@ android {
         versionCode 22
         versionName "1.9.12"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+
+        buildConfigField "String", "BASE_URL", "\"http://dominion-peru.com/webApiDominionLecturas/api/Migration/\""
+        buildConfigField "String", "MAPS_API_KEY", "\"AIzaSyC4SxeTBzDGbScC3OOPYON_-a2Em8DHIJA\""
     }
 
     buildFeatures {
