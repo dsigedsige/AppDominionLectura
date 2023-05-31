@@ -385,7 +385,7 @@ class AppRepoImp(private val apiService: ApiService, private val dataBase: AppDa
     }
 
     override fun sendCliente(body: RequestBody): Observable<Mensaje> {
-        return apiService.sendClientes(body).onErrorReturnItem(Mensaje().noInternet())
+        return apiService.sendClientes(body)
     }
 
     override fun getVerificateFile(clienteId: Int, fecha: String): Observable<Mensaje> {
@@ -658,7 +658,7 @@ class AppRepoImp(private val apiService: ApiService, private val dataBase: AppDa
     }
 
     override fun sendRegistro(body: RequestBody): Observable<Mensaje> {
-        return apiService.sendRegistro(body).onErrorReturnItem(Mensaje().noInternet())
+        return apiService.sendRegistro(body)
     }
 
     override fun updateEnableRegistro(t: Mensaje): Completable {

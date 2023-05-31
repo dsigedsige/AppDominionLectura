@@ -88,8 +88,9 @@ internal constructor(
             .flatMap { observable ->
                 Observable.fromIterable(observable).flatMap { a ->
                     Observable.zip(
-                        Observable.just(a),
-                        roomRepository.saveOperarioGps(a), { _, mensaje -> mensaje })
+                        Observable.just(a).onErrorComplete(),
+                        roomRepository.saveOperarioGps(a).onErrorComplete()
+                        , { _, mensaje -> mensaje }).onErrorComplete()
                 }
             }.subscribeOn(Schedulers.io())
             .observeOn(AndroidSchedulers.mainThread())

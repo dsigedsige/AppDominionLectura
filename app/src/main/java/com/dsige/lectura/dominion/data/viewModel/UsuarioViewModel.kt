@@ -30,12 +30,13 @@ class UsuarioViewModel @Inject constructor(private val roomRepository: AppReposi
     }
 
     fun getLogin(usuario: String, pass: String, imei: String, version: String, token: String) {
-        roomRepository.getUsuarioService(usuario, pass, imei, version, token)
+        roomRepository
+
+            .getUsuarioService(usuario, pass, imei, version, token)
             .delay(1000, TimeUnit.MILLISECONDS)
             .subscribeOn(Schedulers.io())
             .observeOn(AndroidSchedulers.mainThread())
             .subscribe(object : Observer<Usuario> {
-                override fun onComplete() {}
                 override fun onSubscribe(d: Disposable) {}
                 override fun onNext(usuario: Usuario) {
                     if (usuario.mensaje == "Pass") {
@@ -47,6 +48,10 @@ class UsuarioViewModel @Inject constructor(private val roomRepository: AppReposi
 
                 override fun onError(t: Throwable) {
                     mensajeError.value = t.localizedMessage
+                }
+
+                override fun onComplete() {
+                    TODO("Not yet implemented")
                 }
             })
     }
