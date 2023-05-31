@@ -11,12 +11,10 @@ import com.dsige.lectura.dominion.data.local.repository.AppRepository
 import com.dsige.lectura.dominion.helper.Mensaje
 import com.dsige.lectura.dominion.helper.Util
 import com.google.android.gms.location.LocationServices
-import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
-import io.reactivex.rxjava3.core.CompletableObserver
-import io.reactivex.rxjava3.core.Observable
-import io.reactivex.rxjava3.core.Observer
-import io.reactivex.rxjava3.disposables.Disposable
-import io.reactivex.rxjava3.schedulers.Schedulers
+import kotlinx.coroutines.GlobalScope
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.launch
 import javax.inject.Inject
 import javax.inject.Provider
 
@@ -48,70 +46,59 @@ internal constructor(
     }
 
     private fun getUsuario(l: Location) {
-        roomRepository.getUsuarioId()
-            .subscribeOn(Schedulers.io())
-            .observeOn(AndroidSchedulers.mainThread())
-            .subscribe(object : Observer<Int> {
-                override fun onSubscribe(d: Disposable) {}
-                override fun onComplete() {}
-                override fun onError(e: Throwable) {}
-                override fun onNext(t: Int) {
-                    saveGps(
-                        OperarioGps(
-                            t,
-                            l.latitude.toString(),
-                            l.longitude.toString(),
-                            "",
-                            Util.getFechaActual(),
-                            1
-                        )
+        GlobalScope.launch {
+            try {
+                val t = roomRepository.getUsuarioId()
+                saveGps(
+                    OperarioGps(
+                        t,
+                        l.latitude.toString(),
+                        l.longitude.toString(),
+                        "",
+                        Util.getFechaActual(),
+                        1
                     )
-                }
-            })
+                )
+            } catch (ignored: Exception){}
+        }
     }
 
     private fun saveGps(e: OperarioGps) {
-        roomRepository.insertGps(e)
-            .subscribeOn(Schedulers.io())
-            .observeOn(AndroidSchedulers.mainThread())
-            .subscribe(object : CompletableObserver {
-                override fun onSubscribe(d: Disposable) {}
-                override fun onError(e: Throwable) {}
-                override fun onComplete() {
-                    sendGps()
-                }
-            })
+        GlobalScope.launch {
+            try {
+                roomRepository.insertGps(e)
+                sendGps()
+            } catch (ignored: Exception) {
+            }
+        }
     }
 
     private fun sendGps() {
-        roomRepository.getSendGps()
-            .flatMap { observable ->
-                Observable.fromIterable(observable).flatMap { a ->
-                    Observable.zip(
-                        Observable.just(a).onErrorComplete(),
-                        roomRepository.saveOperarioGps(a).onErrorComplete()
-                        , { _, mensaje -> mensaje }).onErrorComplete()
+        GlobalScope.launch {
+            try {
+                val toSend = roomRepository.getSendGps()
+                val toSendTasks = toSend.map {a ->
+                    async {
+                        try{
+                            val t = roomRepository.saveOperarioGps(a)
+                            updateEnabledGps(t)
+                        } catch (ignored: Exception) {}
+                    }
                 }
-            }.subscribeOn(Schedulers.io())
-            .observeOn(AndroidSchedulers.mainThread())
-            .subscribe(object : Observer<Mensaje> {
-                override fun onComplete() {}
-                override fun onSubscribe(d: Disposable) {}
-                override fun onError(t: Throwable) {}
-                override fun onNext(t: Mensaje) {
-                    updateEnabledGps(t)
-                }
-            })
+                toSendTasks.awaitAll()
+            } catch (ignored: Exception) {
+
+            }
+        }
     }
 
     private fun updateEnabledGps(t: Mensaje) {
-        roomRepository.updateEnabledGps(t)
-            .subscribeOn(Schedulers.io())
-            .observeOn(AndroidSchedulers.mainThread())
-            .subscribe(object : CompletableObserver {
-                override fun onSubscribe(d: Disposable) {}
-                override fun onComplete() {}
-                override fun onError(e: Throwable) {}
-            })
+        GlobalScope.launch {
+            try {
+                roomRepository.updateEnabledGps(t)
+            } catch (e: Exception) {
+
+            }
+        }
     }
 }

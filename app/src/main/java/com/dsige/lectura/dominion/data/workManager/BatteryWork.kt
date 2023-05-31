@@ -1,6 +1,5 @@
 package com.dsige.lectura.dominion.data.workManager
 
-import android.annotation.SuppressLint
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
@@ -14,12 +13,10 @@ import com.dsige.lectura.dominion.data.local.model.OperarioBattery
 import com.dsige.lectura.dominion.data.local.repository.AppRepository
 import com.dsige.lectura.dominion.helper.Mensaje
 import com.dsige.lectura.dominion.helper.Util
-import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
-import io.reactivex.rxjava3.core.CompletableObserver
-import io.reactivex.rxjava3.core.Observable
-import io.reactivex.rxjava3.core.Observer
-import io.reactivex.rxjava3.disposables.Disposable
-import io.reactivex.rxjava3.schedulers.Schedulers
+import kotlinx.coroutines.GlobalScope
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.launch
 import javax.inject.Inject
 import javax.inject.Provider
 
@@ -35,11 +32,12 @@ internal constructor(
         }
     }
 
-    private fun Context.isGPSEnabled() = (getSystemService(Context.LOCATION_SERVICE) as LocationManager).isProviderEnabled(
-        LocationManager.GPS_PROVIDER)
+    private fun Context.isGPSEnabled() =
+        (getSystemService(Context.LOCATION_SERVICE) as LocationManager).isProviderEnabled(
+            LocationManager.GPS_PROVIDER
+        )
 
 
-    @SuppressLint("MissingPermission")
     override fun doWork(): Result {
         getUsuario()
         return Result.success()
@@ -47,17 +45,13 @@ internal constructor(
 
 
     private fun getUsuario() {
-        roomRepository.getUsuarioId()
-            .subscribeOn(Schedulers.io())
-            .observeOn(AndroidSchedulers.mainThread())
-            .subscribe(object : Observer<Int> {
-                override fun onSubscribe(d: Disposable) {}
-                override fun onComplete() {}
-                override fun onError(e: Throwable) {}
-                override fun onNext(t: Int) {
-                    saveBattery(t)
-                }
-            })
+        GlobalScope.launch {
+            try {
+                val userId = roomRepository.getUsuarioId()
+                saveBattery(userId)
+            } catch (ignored: Exception) {
+            }
+        }
     }
 
 
@@ -68,7 +62,7 @@ internal constructor(
         batteryStatus.getIntExtra(BatteryManager.EXTRA_SCALE, -1)
         val batteryPct: Int = level
 
-        val gpsActivo = if(context.isGPSEnabled()) 1 else 0
+        val gpsActivo = if (context.isGPSEnabled()) 1 else 0
         val modoAvion = if (Settings.System.getInt(
                 context.contentResolver,
                 Settings.Global.AIRPLANE_MODE_ON,
@@ -87,46 +81,42 @@ internal constructor(
     }
 
     private fun saveBattery(e: OperarioBattery) {
-        roomRepository.insertBattery(e)
-            .subscribeOn(Schedulers.io())
-            .observeOn(AndroidSchedulers.mainThread())
-            .subscribe(object : CompletableObserver {
-                override fun onSubscribe(d: Disposable) {}
-                override fun onError(e: Throwable) {}
-                override fun onComplete() {
-                    sendBattery()
-                }
-            })
+        GlobalScope.launch {
+            try {
+                roomRepository.insertBattery(e)
+                sendBattery()
+            } catch (ignored: Exception) {
+
+            }
+        }
     }
 
     private fun sendBattery() {
-        roomRepository.getSendBattery()
-            .flatMap { observable ->
-                Observable.fromIterable(observable).flatMap { a ->
-                    Observable.zip(
-                        Observable.just(a),
-                        roomRepository.saveOperarioBattery(a), { _, mensaje -> mensaje })
+        GlobalScope.launch {
+            try {
+                val toSend = roomRepository.getSendBattery()
+                val toSendTasks = toSend.map { a ->
+                    async {
+                        try{
+                            val m = roomRepository.saveOperarioBattery(a)
+                            updateEnabledBattery(m)
+                        } catch (ignored: Exception) {
+
+                        }
+                    }
                 }
-            }.subscribeOn(Schedulers.io())
-            .observeOn(AndroidSchedulers.mainThread())
-            .subscribe(object : Observer<Mensaje> {
-                override fun onComplete() {}
-                override fun onSubscribe(d: Disposable) {}
-                override fun onError(t: Throwable) { }
-                override fun onNext(t: Mensaje) {
-                    updateEnabledBattery(t)
-                }
-            })
+                toSendTasks.awaitAll()
+            } catch (ignored: Exception) {
+            }
+        }
     }
 
     private fun updateEnabledBattery(t: Mensaje) {
-        roomRepository.updateEnabledBattery(t)
-            .subscribeOn(Schedulers.io())
-            .observeOn(AndroidSchedulers.mainThread())
-            .subscribe(object : CompletableObserver {
-                override fun onSubscribe(d: Disposable) {}
-                override fun onComplete() {}
-                override fun onError(e: Throwable) {}
-            })
+        GlobalScope.launch {
+            try {
+                roomRepository.updateEnabledBattery(t)
+            } catch (ignored: Exception) {
+            }
+        }
     }
 }

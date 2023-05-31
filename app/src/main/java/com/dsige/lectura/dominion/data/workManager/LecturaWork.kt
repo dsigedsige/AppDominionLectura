@@ -4,17 +4,14 @@ import android.content.Context
 import androidx.work.ListenableWorker
 import androidx.work.Worker
 import androidx.work.WorkerParameters
-import com.dsige.lectura.dominion.data.local.model.Registro
 import com.dsige.lectura.dominion.data.local.repository.AppRepository
 import com.dsige.lectura.dominion.helper.Mensaje
 import com.dsige.lectura.dominion.helper.Util
 import com.google.gson.Gson
-import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
-import io.reactivex.rxjava3.core.CompletableObserver
-import io.reactivex.rxjava3.core.Observable
-import io.reactivex.rxjava3.core.Observer
-import io.reactivex.rxjava3.disposables.Disposable
-import io.reactivex.rxjava3.schedulers.Schedulers
+import kotlinx.coroutines.GlobalScope
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.launch
 import okhttp3.MediaType
 import okhttp3.MultipartBody
 import okhttp3.RequestBody
@@ -40,72 +37,60 @@ internal constructor(
     }
 
     private fun sendFiles(context: Context) {
-        val files = roomRepository.getPhotoTaskFiles(context)
-        files.flatMap { observable ->
-            Observable.fromIterable(observable).flatMap { a ->
-                val b = MultipartBody.Builder()
-                b.setType(MultipartBody.FORM)
-                val file = File(Util.getFolder(context), a.rutaFoto)
-                if (file.exists()) {
-                    b.addFormDataPart(
-                        "files", file.name,
-                        RequestBody.create(
-                            MediaType.parse("multipart/form-data"), file
-                        )
-                    )
+        GlobalScope.launch {
+            try {
+                val files = roomRepository.getPhotoTaskFiles(context)
+                val filesTasks = files.map { a ->
+                    async {
+                        val b = MultipartBody.Builder()
+                        b.setType(MultipartBody.FORM)
+                        val file = File(Util.getFolder(context), a.rutaFoto)
+                        if (file.exists()) {
+                            b.addFormDataPart(
+                                "files", file.name,
+                                RequestBody.create(
+                                    MediaType.parse("multipart/form-data"), file
+                                )
+                            )
+                        }
+                        val body = b.build()
+                        try {
+                            roomRepository.sendPhotos(body)
+                        } catch (ignored: Exception) {
+
+                        }
+                    }
                 }
-                val body = b.build()
-                Observable.zip(
-                    Observable.just(a), roomRepository.sendPhotos(body)
-                ) { _, t ->
-                    t
-                }
+                filesTasks.awaitAll()
+                sendSuministro()
+            } catch (ignored: Exception) {
 
             }
-        }.subscribeOn(Schedulers.io())
-            .observeOn(AndroidSchedulers.mainThread())
-            .subscribe(object : Observer<String> {
-                override fun onSubscribe(d: Disposable) {}
-                override fun onNext(t: String) {}
-                override fun onError(t: Throwable) {}
-                override fun onComplete() {
-                    sendSuministro()
-                }
-            })
+        }
     }
 
     private fun sendSuministro() {
-        val register: Observable<List<Registro>> = roomRepository.getRegistrosLecturasTask()
-        register.flatMap { observable ->
-            Observable.fromIterable(observable).flatMap { a ->
+        GlobalScope.launch {
+            try {
+                val a = roomRepository.getRegistrosLecturasTask()
                 val json = Gson().toJson(a)
                 val body =
                     RequestBody.create(MediaType.parse("application/json; charset=utf-8"), json)
-                Observable.zip(
-                    Observable.just(a),
-                    roomRepository.sendRegistro(body)
-                ) { _, m -> m }
+                val t = roomRepository.sendRegistro(body)
+                updateEnableRegistro(t)
+            } catch (ignored: Exception) {
+
             }
-        }.subscribeOn(Schedulers.io())
-            .observeOn(AndroidSchedulers.mainThread())
-            .subscribe(object : Observer<Mensaje> {
-                override fun onSubscribe(d: Disposable) {}
-                override fun onComplete() {}
-                override fun onError(t: Throwable) {}
-                override fun onNext(t: Mensaje) {
-                    updateEnableRegistro(t)
-                }
-            })
+        }
     }
 
     private fun updateEnableRegistro(t: Mensaje) {
-        roomRepository.updateEnableRegistro(t)
-            .subscribeOn(Schedulers.io())
-            .observeOn(AndroidSchedulers.mainThread())
-            .subscribe(object : CompletableObserver {
-                override fun onSubscribe(d: Disposable) {}
-                override fun onError(e: Throwable) {}
-                override fun onComplete() {}
-            })
+        GlobalScope.launch {
+            try {
+                roomRepository.updateEnableRegistro(t)
+            } catch (ignored: Exception) {
+
+            }
+        }
     }
 }

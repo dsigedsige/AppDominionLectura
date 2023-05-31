@@ -13,12 +13,13 @@ import com.dsige.lectura.dominion.helper.Mensaje
 import com.dsige.lectura.dominion.helper.Util
 import com.google.gson.Gson
 import dagger.hilt.android.lifecycle.HiltViewModel
-import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
-import io.reactivex.rxjava3.core.CompletableObserver
 import io.reactivex.rxjava3.core.Observable
-import io.reactivex.rxjava3.core.Observer
-import io.reactivex.rxjava3.disposables.Disposable
-import io.reactivex.rxjava3.schedulers.Schedulers
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.launch
 import okhttp3.MediaType
 import okhttp3.MultipartBody
 import okhttp3.RequestBody
@@ -29,6 +30,8 @@ import javax.inject.Inject
 class ClienteViewModel @Inject constructor(private val roomRepository: AppRepository) :
     ViewModel() {
 
+    private val job = Job()
+    private val coroutineScope = CoroutineScope(Dispatchers.Main + job)
     val mensajeError = MutableLiveData<String>()
     val mensajeSuccess = MutableLiveData<String>()
 
@@ -78,12 +81,14 @@ class ClienteViewModel @Inject constructor(private val roomRepository: AppReposi
                             }
                         }
                     }
+
                     2 -> {
                         if (c.porMezclaExplosiva.isEmpty()) {
                             mensajeError.value = "Ingresar Mezcla explosiva."
                             return false
                         }
                     }
+
                     3 -> {
                         if (c.porMezclaExplosiva != "0") {
                             if (c.fotoPorMezclaExplosiva.isEmpty()) {
@@ -96,6 +101,7 @@ class ClienteViewModel @Inject constructor(private val roomRepository: AppReposi
                             return false
                         }
                     }
+
                     4 -> {
                         if (c.fotoTomaLectura.isEmpty()) {
                             mensajeError.value = "Ingresar foto por mezcla explosiva."
@@ -106,6 +112,7 @@ class ClienteViewModel @Inject constructor(private val roomRepository: AppReposi
                             return false
                         }
                     }
+
                     5 -> {
                         if (c.fotovManoPresionEntrada.isEmpty()) {
                             mensajeError.value = "Ingresar foto valor manometro presión entrada."
@@ -123,6 +130,7 @@ class ClienteViewModel @Inject constructor(private val roomRepository: AppReposi
                             }
                         }
                     }
+
                     6 -> {
                         if (c.existeMedidor != "NO") {
                             if (c.vVolumenSCorreMedidor.isEmpty()) {
@@ -142,12 +150,14 @@ class ClienteViewModel @Inject constructor(private val roomRepository: AppReposi
                             return false
                         }
                     }
+
                     7 -> {
                         if (c.fotoBateriaDescargada.isEmpty()) {
                             mensajeError.value = "Tomar foto Bateria Descargada."
                             return false
                         }
                     }
+
                     8 -> {
                         if (c.fotoDisplayMalogrado.isEmpty()) {
                             mensajeError.value = "Tomar foto Display Malogrado."
@@ -170,6 +180,7 @@ class ClienteViewModel @Inject constructor(private val roomRepository: AppReposi
                             }
                         }
                     }
+
                     9 -> {
                         if (c.vVolumenRegUC.isEmpty()) {
                             mensajeError.value =
@@ -177,6 +188,7 @@ class ClienteViewModel @Inject constructor(private val roomRepository: AppReposi
                             return false
                         }
                     }
+
                     10 -> {
                         if (c.fotovVolumenSCorreUC.isEmpty()) {
                             mensajeError.value =
@@ -190,6 +202,7 @@ class ClienteViewModel @Inject constructor(private val roomRepository: AppReposi
                         }
 
                     }
+
                     11 -> {
                         if (c.fotovPresionMedicionUC.isEmpty()) {
                             mensajeError.value =
@@ -203,6 +216,7 @@ class ClienteViewModel @Inject constructor(private val roomRepository: AppReposi
                             return false
                         }
                     }
+
                     12 -> {
                         if (c.marcaCorrectorId != 1) {
                             if (c.fotovTemperaturaMedicionUC.isEmpty()) {
@@ -217,6 +231,7 @@ class ClienteViewModel @Inject constructor(private val roomRepository: AppReposi
                             return false
                         }
                     }
+
                     13 -> {
                         if (c.marcaCorrectorId != 1) {
                             if (c.fotoTiempoVidaBateria.isEmpty()) {
@@ -225,6 +240,7 @@ class ClienteViewModel @Inject constructor(private val roomRepository: AppReposi
                             }
                         }
                     }
+
                     14 -> {
                         if (c.fotoPanomarica.isEmpty()) {
                             mensajeError.value = "Ingresar foto panoramica."
@@ -236,6 +252,7 @@ class ClienteViewModel @Inject constructor(private val roomRepository: AppReposi
                             return false
                         }
                     }
+
                     15 -> {
                         if (c.tieneGabinete == "SI") {
                             if (c.foroSitieneGabinete.isEmpty()) {
@@ -260,88 +277,69 @@ class ClienteViewModel @Inject constructor(private val roomRepository: AppReposi
         return true
     }
 
-    fun updateCliente(c: GrandesClientes, mensaje: String,context:Context) {
-        roomRepository.updateClientes(c)
-            .subscribeOn(Schedulers.io())
-            .observeOn(AndroidSchedulers.mainThread())
-            .subscribe(object : CompletableObserver {
-                override fun onSubscribe(d: Disposable) {}
-                override fun onError(e: Throwable) {
-                    mensajeError.value = e.toString()
+    fun updateCliente(c: GrandesClientes, mensaje: String, context: Context) {
+        coroutineScope.launch {
+            try {
+                roomRepository.updateClientes(c)
+                if (mensaje == "Cliente Actualizado") {
+                    sendFileCliente(c.clienteId, mensaje, context)
+                } else {
+                    mensajeSuccess.value = mensaje
                 }
-
-                override fun onComplete() {
-                    if (mensaje == "Cliente Actualizado") {
-                        sendFileCliente(c.clienteId, mensaje,context)
-                    } else {
-                        mensajeSuccess.value = mensaje
-                    }
-                }
-            })
+            } catch (e: Exception) {
+                mensajeError.value = e.toString()
+            }
+        }
     }
 
-    private fun sendFileCliente(clienteId: Int, mensaje: String,context:Context) {
-        val files = roomRepository.getClienteFiles(clienteId)
-        files.flatMap { obs ->
-            Observable.fromIterable(obs).flatMap { a ->
-                val b = MultipartBody.Builder()
-                if (a.isNotEmpty()) {
-                    val file = File(Util.getFolder(context), a)
-                    if (file.exists()) {
-                        b.addFormDataPart(
-                            "files", file.name,
-                            RequestBody.create(
-                                MediaType.parse("multipart/form-data"), file
-                            )
-                        )
+    private fun sendFileCliente(clienteId: Int, mensaje: String, context: Context) {
+        coroutineScope.launch {
+            try {
+                val files = roomRepository.getClienteFiles(clienteId)
+                val taskList = files.map { a ->
+                    async {
+                        val b = MultipartBody.Builder()
+                        if (a.isNotEmpty()) {
+                            val file = File(Util.getFolder(context), a)
+                            if (file.exists()) {
+                                b.addFormDataPart(
+                                    "files", file.name,
+                                    RequestBody.create(
+                                        MediaType.parse("multipart/form-data"), file
+                                    )
+                                )
+                            }
+                        }
+                        b.setType(MultipartBody.FORM)
+                        val body = b.build()
+                        try {
+                            roomRepository.sendPhotos(body)
+                        } catch (e: Exception) {
+                            mensajeError.postValue(e.localizedMessage)
+                        }
                     }
                 }
-                b.setType(MultipartBody.FORM)
-                val body = b.build()
-                Observable.zip(
-                    Observable.just(a), roomRepository.sendPhotos(body)
-                ) { _, mensaje ->
-                    mensaje
-                }
+                taskList.awaitAll()
+                sendCliente(clienteId, mensaje)
+            } catch (e: Exception) {
+                mensajeError.postValue(e.localizedMessage)
             }
-        }.subscribeOn(Schedulers.computation())
-            .observeOn(AndroidSchedulers.mainThread())
-            .subscribe(object : Observer<String> {
-                override fun onSubscribe(d: Disposable) {}
-                override fun onNext(t: String) {}
-
-                override fun onError(t: Throwable) {
-                    mensajeError.postValue(t.localizedMessage)
-                }
-
-                override fun onComplete() {
-                    sendCliente(clienteId, mensaje)
-                }
-            })
+        }
     }
 
     private fun sendCliente(clienteId: Int, mensaje: String) {
-        val auditorias = roomRepository.getClienteTaskById(clienteId)
-        auditorias.flatMap { c ->
-            val json = Gson().toJson(c)
-//            Log.i("TAG", json)
-            val body = RequestBody.create(MediaType.parse("application/json; charset=utf-8"), json)
-            Observable.zip(Observable.just(c), roomRepository.sendCliente(body)) { _, mensaje ->
-                mensaje
+        coroutineScope.launch {
+            try {
+                val auditorias = roomRepository.getClienteTaskById(clienteId)
+                val json = Gson().toJson(auditorias)
+                val body =
+                    RequestBody.create(MediaType.parse("application/json; charset=utf-8"), json)
+                roomRepository.sendCliente(body)
+                closeClienteById(clienteId, mensaje)
+            } catch (e: Exception) {
+                mensajeError.postValue(e.localizedMessage)
             }
-        }.subscribeOn(Schedulers.computation())
-            .observeOn(AndroidSchedulers.mainThread())
-            .subscribe(object : Observer<Mensaje> {
-                override fun onSubscribe(d: Disposable) {}
-                override fun onNext(t: Mensaje) {}
-                override fun onError(t: Throwable) {
-                    mensajeError.postValue(t.localizedMessage)
-                }
-
-                override fun onComplete() {
-                    closeClienteById(clienteId,mensaje)
-                }
-            })
+        }
     }
 
     fun getMarca(): LiveData<List<Marca>> {
@@ -353,45 +351,40 @@ class ClienteViewModel @Inject constructor(private val roomRepository: AppReposi
     }
 
     fun verificateFile(c: GrandesClientes) {
-        roomRepository.getVerificateFile(c.clienteId, Util.getFecha())
-            .subscribeOn(Schedulers.io())
-            .observeOn(AndroidSchedulers.mainThread())
-            .subscribe(object : Observer<Mensaje> {
-                override fun onComplete() {}
-                override fun onSubscribe(d: Disposable) {}
-                override fun onNext(t: Mensaje) {
-                    closeFileClienteById(c.clienteId, t)
-                }
+        coroutineScope.launch {
+            try {
+                val t = roomRepository.getVerificateFile(c.clienteId, Util.getFecha())
+                closeFileClienteById(c.clienteId, t)
+            } catch (e: Exception) {
+                mensajeError.postValue(e.localizedMessage)
+            }
 
-                override fun onError(t: Throwable) {
-                    mensajeError.postValue(t.localizedMessage)
-                }
-            })
+        }
     }
 
     private fun closeFileClienteById(id: Int, t: Mensaje) {
-        roomRepository.closeFileClienteById(id)
-            .subscribeOn(Schedulers.io())
-            .observeOn(AndroidSchedulers.mainThread())
-            .subscribe(object : CompletableObserver {
-                override fun onSubscribe(d: Disposable) {}
-                override fun onError(e: Throwable) {}
-                override fun onComplete() {
-                    mensajeSuccess.postValue(t.mensaje)
-                }
-            })
+        coroutineScope.launch {
+            try {
+                roomRepository.closeFileClienteById(id)
+            } catch (e: Exception) {
+                mensajeSuccess.postValue(t.mensaje)
+            }
+        }
+
     }
 
-    private fun closeClienteById(id: Int, m:String) {
-        roomRepository.closeFileClienteById(id)
-            .subscribeOn(Schedulers.io())
-            .observeOn(AndroidSchedulers.mainThread())
-            .subscribe(object : CompletableObserver {
-                override fun onSubscribe(d: Disposable) {}
-                override fun onError(e: Throwable) {}
-                override fun onComplete() {
-                    mensajeSuccess.postValue(m)
-                }
-            })
+    private fun closeClienteById(id: Int, m: String) {
+        coroutineScope.launch {
+            try {
+                roomRepository.closeFileClienteById(id)
+            } catch (e: Exception) {
+                mensajeSuccess.postValue(m)
+            }
+        }
+    }
+
+    override fun onCleared() {
+        super.onCleared()
+        job.cancel()
     }
 }

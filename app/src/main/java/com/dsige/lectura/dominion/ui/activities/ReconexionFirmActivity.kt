@@ -145,6 +145,16 @@ class ReconexionFirmActivity : AppCompatActivity(), View.OnClickListener {
             Util.toastMensaje(this, it)
         }
 
+        suministroViewModel.suministroRight.observe(this) {
+            it?.let {
+                if(it.error != null) {
+                    goListaSuministro(suministroNombre, suministroEstado)
+                } else {
+                    goListaSuministro(suministroNombre, suministroEstado)
+                }
+                suministroViewModel.onSuministroRightReceived()
+            }
+        }
 
         binding.fabFirm.setOnClickListener(this)
         binding.fabSend.setOnClickListener(this)
@@ -202,7 +212,7 @@ class ReconexionFirmActivity : AppCompatActivity(), View.OnClickListener {
     }
 
     private fun load() {
-        builder = AlertDialog.Builder(ContextThemeWrapper(this, R.style.AppTheme))
+        builder = MaterialAlertDialogBuilder(ContextThemeWrapper(this, R.style.AppTheme))
         @SuppressLint("InflateParams") val view =
             LayoutInflater.from(this).inflate(R.layout.dialog_login, null)
         val textViewTitle: TextView = view.findViewById(R.id.textViewTitle)
@@ -222,8 +232,10 @@ class ReconexionFirmActivity : AppCompatActivity(), View.OnClickListener {
         }
     }
 
+    private var suministroNombre : String = ""
+    private var suministroEstado = 0
     private fun siguienteOrden(estado: Int) {
-        val nombre = when (estado) {
+        suministroNombre = when (estado) {
             1 -> "Lectura Normales"
             2 -> "Relectura"
             3 -> "Cortes"
@@ -236,22 +248,8 @@ class ReconexionFirmActivity : AppCompatActivity(), View.OnClickListener {
                 ""
             }
         }
-
+        suministroEstado = estado
         suministroViewModel.getSuministroRight(estado, orden, order2)
-            .subscribeOn(Schedulers.io())
-            .observeOn(AndroidSchedulers.mainThread())
-            .subscribe(object : Observer<Int> {
-                override fun onComplete() {}
-                override fun onSubscribe(d: Disposable) {}
-                override fun onError(e: Throwable) {
-                    goListaSuministro(nombre, estado)
-                }
-
-                override fun onNext(t: Int) {
-                    goListaSuministro(nombre, estado)
-
-                }
-            })
     }
 
     private fun goListaSuministro(title: String, tipo: Int) {

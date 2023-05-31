@@ -4,30 +4,28 @@ import android.content.Context
 import androidx.lifecycle.LiveData
 import com.dsige.lectura.dominion.data.local.model.*
 import com.dsige.lectura.dominion.helper.Mensaje
-import io.reactivex.rxjava3.core.Completable
-import io.reactivex.rxjava3.core.Observable
 import okhttp3.RequestBody
 
 interface AppRepository {
 
     //usuario
     fun getUsuario(): LiveData<Usuario>
-    fun getUsuarioService(
+    suspend fun getUsuarioService(
         usuario: String, password: String, imei: String, version: String, token: String
-    ): Observable<Usuario>
+    ): Usuario
 
-    fun getUsuarioId(): Observable<Int>
+    suspend fun getUsuarioId(): Int
 
-    fun insertUsuario(u: Usuario): Completable
-    fun deleteSesion(): Completable
-    fun deleteSync(): Completable
-    fun getSync(u: Int, v: String): Observable<Sync>
-    fun saveSync(s: Sync): Completable
+    suspend fun insertUsuario(u: Usuario)
+    suspend fun deleteSesion()
+    suspend fun deleteSync()
+    suspend fun getSync(u: Int, v: String): Sync
+    suspend fun saveSync(s: Sync)
 
 
     //servicio
-    fun getServices(): Observable<List<Servicio>>
-    fun getTipoLectura(): Observable<IntArray>
+    suspend fun getServices(): List<Servicio>
+    suspend fun getTipoLectura(): IntArray
 
     fun getSuministroLectura(
         estado: Int, activo: Int, observadas: Int
@@ -44,65 +42,65 @@ interface AppRepository {
     fun getMotivos(): LiveData<List<Motivo>>
     fun getMotivoRelectura(id: Int): LiveData<List<DetalleGrupo>>
     fun getDetalleGrupoByLectura(estado: Int): LiveData<List<DetalleGrupo>>
-    fun getDetalleGrupoByFirstLectura(lecturaEstado: Int): Observable<DetalleGrupo>
+    suspend fun getDetalleGrupoByFirstLectura(lecturaEstado: Int): DetalleGrupo
     fun getDetalleGrupoByMotivo(estado: Int, s: String): LiveData<List<DetalleGrupo>>
-    fun getDetalleGrupoByMotivoTask(estado: Int, s: String): Observable<DetalleGrupo>
+    suspend fun getDetalleGrupoByMotivoTask(estado: Int, s: String): DetalleGrupo
     fun getDetalleGrupoByParentId(i: Int): LiveData<List<DetalleGrupo>>
-    fun getDetalleGrupoById(id: Int): Observable<DetalleGrupo>
+    suspend fun getDetalleGrupoById(id: Int): DetalleGrupo
 
     //gps
-    fun insertGps(e: OperarioGps): Completable
-    fun getSendGps(): Observable<List<OperarioGps>>
-    fun saveOperarioGps(e: OperarioGps): Observable<Mensaje>
-    fun updateEnabledGps(t: Mensaje): Completable
+    suspend fun insertGps(e: OperarioGps)
+    suspend fun getSendGps(): List<OperarioGps>
+    suspend fun saveOperarioGps(e: OperarioGps): Mensaje
+    suspend fun updateEnabledGps(t: Mensaje)
 
     //battery
-    fun insertBattery(e: OperarioBattery): Completable
-    fun getSendBattery(): Observable<List<OperarioBattery>>
-    fun saveOperarioBattery(e: OperarioBattery): Observable<Mensaje>
-    fun updateEnabledBattery(t: Mensaje): Completable
+    suspend fun insertBattery(e: OperarioBattery)
+    suspend fun getSendBattery(): List<OperarioBattery>
+    suspend fun saveOperarioBattery(e: OperarioBattery): Mensaje
+    suspend fun updateEnabledBattery(t: Mensaje)
 
     //Grandes Clientes
     fun getClienteById(clienteId: Int): LiveData<GrandesClientes>
-    fun getClienteTaskById(clienteId: Int): Observable<GrandesClientes>
-    fun updateClientes(c: GrandesClientes): Completable
+    suspend fun getClienteTaskById(clienteId: Int): GrandesClientes
+    suspend fun updateClientes(c: GrandesClientes)
     fun getMarca(): LiveData<List<Marca>>
-    fun getClienteFiles(clienteId: Int): Observable<List<String>>
-    fun sendPhotos(body: RequestBody): Observable<String>
-    fun sendCliente(body: RequestBody): Observable<Mensaje>
-    fun getVerificateFile(clienteId: Int, fecha: String): Observable<Mensaje>
-    fun closeFileClienteById(id: Int): Completable
+    suspend fun getClienteFiles(clienteId: Int): List<String>
+    suspend fun sendPhotos(body: RequestBody): String
+    suspend fun sendCliente(body: RequestBody): Mensaje
+    suspend fun getVerificateFile(clienteId: Int, fecha: String): Mensaje
+    suspend fun closeFileClienteById(id: Int)
     fun getGrandesClientes(): LiveData<List<GrandesClientes>>
 
     //Lectura
-    fun suministroLecturaByOrden(orden: Int): Observable<SuministroLectura>
-    fun getRegistroBySuministroTask(id: Int): Observable<Registro>
-    fun getSuministroLeft(estado: Int, orden: Int, suministroOrden: Int): Observable<Int>
-    fun getSuministroRight(estado: Int, orden: Int, suministroOrden: Int): Observable<Int>
+    suspend fun suministroLecturaByOrden(orden: Int): SuministroLectura
+    suspend fun getRegistroBySuministroTask(id: Int): Registro
+    suspend fun getSuministroLeft(estado: Int, orden: Int, suministroOrden: Int): Int
+    suspend fun getSuministroRight(estado: Int, orden: Int, suministroOrden: Int): Int
     fun getRegistroBySuministro(id: Int): LiveData<Registro>
-    fun insertRegistro(r: Registro): Completable
-    fun updateRegistro(id: Int, tipo: Int, estado: Int): Completable
+    suspend fun insertRegistro(r: Registro)
+    suspend fun updateRegistro(id: Int, tipo: Int, estado: Int)
 
 
     //Photo
     fun getPhotoAllBySuministro(id: Int, tipo: Int, i: Int): LiveData<List<Photo>>
-    fun deletePhoto(p: Photo, context: Context): Completable
-    fun insertPhoto(p: Photo): Completable
-    fun getPhotoTaskFile(id: Int): Observable<List<Photo>>
+    suspend fun deletePhoto(p: Photo, context: Context)
+    suspend fun insertPhoto(p: Photo)
+    suspend fun getPhotoTaskFile(id: Int): List<Photo>
 
     //Corte y Reconexión
-    fun getVerificateCorte(s: String): Observable<Mensaje>
-    fun getSuministroCorteByOrdenTask(orden: Int): Observable<SuministroCortes>
-    fun getSuministroReconexionByOrdenTask(orden: Int): Observable<SuministroReconexion>
+    suspend fun getVerificateCorte(s: String): Mensaje
+    suspend fun getSuministroCorteByOrdenTask(orden: Int): SuministroCortes
+    suspend fun getSuministroReconexionByOrdenTask(orden: Int): SuministroReconexion
     fun getPhotoFirm(id: Int): LiveData<List<Photo>>
 
     //Envio
-    fun getRegistroByIdTask(id: Int): Observable<Registro>
-    fun sendRegistro(body: RequestBody): Observable<Mensaje>
-    fun updateEnableRegistro(t: Mensaje): Completable
-    fun getPhotoTaskFiles(context: Context): Observable<List<Photo>>
-    fun getRegistrosTask(): Observable<List<Registro>>
-    fun getRegistrosLecturasTask(): Observable<List<Registro>>
+    suspend fun getRegistroByIdTask(id: Int): Registro
+    suspend fun sendRegistro(body: RequestBody): Mensaje
+    suspend fun updateEnableRegistro(t: Mensaje)
+    suspend fun getPhotoTaskFiles(context: Context): List<Photo>
+    suspend fun getRegistrosTask(): List<Registro>
+    suspend fun getRegistrosLecturasTask(): List<Registro>
     fun getRegistros(): LiveData<List<Registro>>
     fun getPhotos(): LiveData<List<Photo>>
 
@@ -113,9 +111,9 @@ interface AppRepository {
     fun getSuministroReconexionById(id: Int): LiveData<SuministroReconexion>
 
     //Nuevo recuperación de fotos
-    fun getRecoveredPhotos(): Observable<List<Photo>>
-    fun getAllPhotos(context: Context): Observable<ArrayList<String>>
-    fun getAllBackupPhotos(context: Context): Observable<ArrayList<String>>
+    suspend fun getRecoveredPhotos(): List<Photo>
+    suspend fun getAllPhotos(context: Context): ArrayList<String>
+    suspend fun getAllBackupPhotos(context: Context): ArrayList<String>
 
 
 }

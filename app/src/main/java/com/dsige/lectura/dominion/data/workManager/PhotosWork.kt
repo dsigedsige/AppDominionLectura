@@ -5,11 +5,10 @@ import androidx.work.ListenableWorker
 import androidx.work.Worker
 import androidx.work.WorkerParameters
 import com.dsige.lectura.dominion.data.local.repository.AppRepository
-import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
-import io.reactivex.rxjava3.core.Observable
-import io.reactivex.rxjava3.core.Observer
-import io.reactivex.rxjava3.disposables.Disposable
-import io.reactivex.rxjava3.schedulers.Schedulers
+import kotlinx.coroutines.GlobalScope
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.launch
 import okhttp3.MediaType
 import okhttp3.MultipartBody
 import okhttp3.RequestBody
@@ -35,33 +34,31 @@ internal constructor(
     }
 
     private fun sendPhoto(context: Context) {
-        val photos = roomRepository.getAllPhotos(context)
-        photos.flatMap { observable ->
-            Observable.fromIterable(observable).flatMap { i ->
-                val b = MultipartBody.Builder()
-                b.setType(MultipartBody.FORM)
-                val file = File(i)
-                if (file.exists()) {
-                    b.addFormDataPart(
-                        "files",
-                        file.name,
-                        RequestBody.create(MediaType.parse("multipart/form-data"), file)
-                    )
+        GlobalScope.launch {
+            try {
+                val photos = roomRepository.getAllPhotos(context)
+                val photosTasks = photos.map { i ->
+                    async {
+                        val b = MultipartBody.Builder()
+                        b.setType(MultipartBody.FORM)
+                        val file = File(i)
+                        if (file.exists()) {
+                            b.addFormDataPart(
+                                "files",
+                                file.name,
+                                RequestBody.create(MediaType.parse("multipart/form-data"), file)
+                            )
+                        }
+                        try {
+                            roomRepository.sendPhotos(b.build())
+                        } catch (ignored: Exception) {
+
+                        }
+                    }
                 }
-                val body = b.build()
-                Observable.zip(
-                    Observable.just(i), roomRepository.sendPhotos(body),
-                    { _, t ->
-                        t
-                    })
+                photosTasks.awaitAll()
+            } catch (ignored: Exception) {
             }
-        }.subscribeOn(Schedulers.computation())
-            .observeOn(AndroidSchedulers.mainThread())
-            .subscribe(object : Observer<String> {
-                override fun onSubscribe(d: Disposable) {}
-                override fun onNext(t: String) {}
-                override fun onError(t: Throwable) {}
-                override fun onComplete() {}
-            })
+        }
     }
 }
