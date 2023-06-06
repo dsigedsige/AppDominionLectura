@@ -70,7 +70,7 @@ class PendingLocationMapsActivity : AppCompatActivity(), OnMapReadyCallback, Loc
         }
     }
 
-    @SuppressLint("MissingPermission")
+    @SuppressLint("MissingPermission", "PotentialBehaviorOverride")
     override fun onMapReady(p: GoogleMap) {
         val permisos = arrayOf(
             Manifest.permission.ACCESS_FINE_LOCATION,
@@ -269,7 +269,7 @@ class PendingLocationMapsActivity : AppCompatActivity(), OnMapReadyCallback, Loc
                 suministroViewModel.getSuministroCorteById(t.toInt()).observe(this) { corte ->
                     v.apply {
                         if (corte != null) {
-                            builder.setTitle(String.format("Orden : %s", corte.orden))
+                            textViewOrden.text = String.format("Orden: %s", corte.orden)
                             textViewMedidor.text =
                                 String.format("Medidor :%s", corte.suministro_Medidor)
                             textViewContrato.text =
@@ -277,9 +277,7 @@ class PendingLocationMapsActivity : AppCompatActivity(), OnMapReadyCallback, Loc
                             textViewDireccion.text = corte.suministro_Direccion
                             btnGo.setOnClickListener {
                                 openSuministro<FormCorteActivity>(
-                                    corte.orden,
-                                    "Corte",
-                                    corte.estado
+                                    corte.orden, "Corte", corte.estado
                                 )
                             }
                         }
@@ -291,7 +289,7 @@ class PendingLocationMapsActivity : AppCompatActivity(), OnMapReadyCallback, Loc
                     .observe(this) { reconexion ->
                         v.apply {
                             if (reconexion != null) {
-                                builder.setTitle(String.format("Orden : %s", reconexion.orden))
+                                textViewOrden.text = String.format("Orden: %s", reconexion.orden)
                                 textViewMedidor.text =
                                     String.format("Medidor :%s", reconexion.suministro_Medidor)
                                 textViewContrato.text =
@@ -300,9 +298,7 @@ class PendingLocationMapsActivity : AppCompatActivity(), OnMapReadyCallback, Loc
 
                                 btnGo.setOnClickListener {
                                     openSuministro<FormReconexionActivity>(
-                                        reconexion.orden,
-                                        "Reconexion",
-                                        reconexion.estado
+                                        reconexion.orden, "Reconexion", reconexion.estado
                                     )
                                 }
                             }
@@ -313,7 +309,7 @@ class PendingLocationMapsActivity : AppCompatActivity(), OnMapReadyCallback, Loc
                 suministroViewModel.getSuministroLecturaById(t.toInt()).observe(this) { lectura ->
                     v.apply {
                         if (lectura != null) {
-                            builder.setTitle(String.format("Orden : %s", lectura.orden))
+                            textViewOrden.text = String.format("Orden: %s", lectura.orden)
                             textViewMedidor.text =
                                 String.format("Medidor :%s", lectura.suministro_Medidor)
                             textViewContrato.text =
@@ -332,7 +328,6 @@ class PendingLocationMapsActivity : AppCompatActivity(), OnMapReadyCallback, Loc
                 }
             }
         }
-
         val dialog = builder.create()
         dialog.show()
     }
