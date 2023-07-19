@@ -6,9 +6,10 @@ import android.content.Intent
 import android.os.Build
 import android.os.Bundle
 import android.view.*
+import android.view.View.GONE
+import android.view.View.VISIBLE
 import android.widget.TextView
 import androidx.activity.viewModels
-import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.view.ContextThemeWrapper
 import androidx.recyclerview.widget.DefaultItemAnimator
@@ -39,7 +40,7 @@ import io.reactivex.rxjava3.schedulers.Schedulers
 @AndroidEntryPoint
 class FormCorteActivity : AppCompatActivity(), View.OnClickListener {
 
-    private val binding by lazy  {
+    private val binding by lazy {
         ActivityFormCorteBinding.inflate(layoutInflater)
     }
 
@@ -59,6 +60,7 @@ class FormCorteActivity : AppCompatActivity(), View.OnClickListener {
             ) {
                 formRegistro()
             }
+
             R.id.editTextMotivo -> dialogSpinner(1)
             R.id.editTextDialogObservacion -> dialogSpinner(2)
             R.id.editTextArtefacto -> dialogSpinner(3)
@@ -81,11 +83,12 @@ class FormCorteActivity : AppCompatActivity(), View.OnClickListener {
                     )
                 }
             }
+
             R.id.buttonInicio -> {
                 inicioTrabajo = Util.getFechaActual()
                 preferences?.setFechaInicio(Util.getFechaActual())
                 skeleton.showOriginal()
-                binding.buttonInicio.visibility = View.GONE
+                binding.buttonInicio.visibility = GONE
             }
         }
     }
@@ -159,8 +162,8 @@ class FormCorteActivity : AppCompatActivity(), View.OnClickListener {
 
     private fun bindUI() {
         setSupportActionBar(binding.toolbar)
-        supportActionBar!!.title = titulo
-        supportActionBar!!.setDisplayHomeAsUpEnabled(true)
+        supportActionBar?.title = titulo
+        supportActionBar?.setDisplayHomeAsUpEnabled(true)
         binding.toolbar.setNavigationOnClickListener {
             Util.hideKeyboard(this)
             finish()
@@ -187,8 +190,8 @@ class FormCorteActivity : AppCompatActivity(), View.OnClickListener {
         }
 
         binding.textInputLayoutArtefacto.hint = String.format("%s", "Motivo")
-        binding.textViewUnidadLectura.visibility = View.VISIBLE
-        binding.textViewAvisoCorte.visibility = View.VISIBLE
+        binding.textViewUnidadLectura.visibility = VISIBLE
+        binding.textViewAvisoCorte.visibility = VISIBLE
 
         binding.buttonGrabar.setOnClickListener(this)
         binding.editTextMotivo.setOnClickListener(this)
@@ -197,9 +200,9 @@ class FormCorteActivity : AppCompatActivity(), View.OnClickListener {
         binding.editTextDialogObservacion.setOnClickListener(this)
         binding.buttonInicio.setOnClickListener(this)
 
-        binding.textViewContrato.visibility = View.VISIBLE
-        binding.linearLayoutCorte2.visibility = View.VISIBLE
-        binding.linearLayout.visibility = View.GONE
+        binding.textViewContrato.visibility = VISIBLE
+        binding.linearLayoutCorte2.visibility = VISIBLE
+        binding.linearLayout.visibility = GONE
         binding.editTextArtefacto.setOnClickListener(this)
         binding.editTextResultado.setOnClickListener(this)
         binding.editTextCausa.setOnClickListener(this)
@@ -260,6 +263,7 @@ class FormCorteActivity : AppCompatActivity(), View.OnClickListener {
                         getLecturaByOrden(t)
                     }
                 })
+
             "Next" -> suministroViewModel.getSuministroRight(estado, orden, ordenOperario)
                 .subscribeOn(Schedulers.io())
                 .observeOn(AndroidSchedulers.mainThread())
@@ -293,6 +297,8 @@ class FormCorteActivity : AppCompatActivity(), View.OnClickListener {
         lecturaMax = it.suministro_LecturaMaxima.toDouble()
         lecturaMin = it.suministro_LecturaMinima.toDouble()
 
+        checkSuministroTomarFoto(it.suministroTomarFoto)
+
         binding.textViewContrato.text = String.format("C: %s", it.suministro_Numero)
         contrato = it.suministro_Numero
         fechaAsignacion = it.fechaAsignacion
@@ -306,13 +312,13 @@ class FormCorteActivity : AppCompatActivity(), View.OnClickListener {
 
         if (it.vence.isNotEmpty()) {
             if (it.vence.toInt() > 0) {
-                binding.textViewVence.visibility = View.VISIBLE
+                binding.textViewVence.visibility = VISIBLE
                 binding.textViewVence.text = String.format("Vence en: %s", it.vence)
             } else {
-                binding.textViewVence.visibility = View.GONE
+                binding.textViewVence.visibility = GONE
             }
         } else {
-            binding.textViewVence.visibility = View.GONE
+            binding.textViewVence.visibility = GONE
         }
 
         binding.textViewFHAviso.text = String.format("%s %s", it.fechaAviso, it.horaAviso)
@@ -362,9 +368,9 @@ class FormCorteActivity : AppCompatActivity(), View.OnClickListener {
                     grupoId = d.grupo_Incidencia_Codigo.toInt()
                     binding.editTextDialogObservacion.setText(d.grupoIndicenciaCodigoNombre)
                     if (grupoId == 5) {
-                        binding.layoutMedidor.visibility = View.VISIBLE
-                        binding.layoutLectura.visibility = View.VISIBLE
-                        binding.layoutNroLectura.visibility = View.GONE
+                        binding.layoutMedidor.visibility = VISIBLE
+                        binding.layoutLectura.visibility = VISIBLE
+                        binding.layoutNroLectura.visibility = GONE
                         binding.editTextLectura.text = null
 
                         val obs: List<String> = d.registro_Observacion.split("/")
@@ -373,16 +379,16 @@ class FormCorteActivity : AppCompatActivity(), View.OnClickListener {
                             binding.editTextLectura2.setText(obs[1])
                         }
                     } else {
-                        binding.layoutMedidor.visibility = View.GONE
-                        binding.layoutLectura.visibility = View.GONE
-                        binding.layoutNroLectura.visibility = View.VISIBLE
-                        binding.layoutObservacion.visibility = View.VISIBLE
+                        binding.layoutMedidor.visibility = GONE
+                        binding.layoutLectura.visibility = GONE
+                        binding.layoutNroLectura.visibility = VISIBLE
+                        binding.layoutObservacion.visibility = VISIBLE
                         binding.editTextObservacion.setText(d.registro_Observacion)
                     }
 
                     binding.editTextLectura.setText(d.registro_Lectura)
                     skeleton.showOriginal()
-                    binding.buttonInicio.visibility = View.GONE
+                    binding.buttonInicio.visibility = GONE
                 }
             })
     }
@@ -404,7 +410,7 @@ class FormCorteActivity : AppCompatActivity(), View.OnClickListener {
                 }
             })
         skeleton.showSkeleton()
-        binding.buttonInicio.visibility = View.VISIBLE
+        binding.buttonInicio.visibility = VISIBLE
     }
 
     private fun formRegistro() {
@@ -523,6 +529,7 @@ class FormCorteActivity : AppCompatActivity(), View.OnClickListener {
                     motivoAdapter.addItems(it)
                 }
             }
+
             2 -> {
                 textViewTitulo.text = String.format("%s", "Codigo de Observación")
                 val detalleGrupoAdapter =
@@ -536,16 +543,16 @@ class FormCorteActivity : AppCompatActivity(), View.OnClickListener {
                             grupoId = d.iD_DetalleGrupo
                             if (estado != 3 || estado != 4) {
                                 if (d.iD_DetalleGrupo == 5) {
-                                    binding.layoutMedidor.visibility = View.VISIBLE
-                                    binding.layoutLectura.visibility = View.VISIBLE
-                                    binding.layoutNroLectura.visibility = View.GONE
+                                    binding.layoutMedidor.visibility = VISIBLE
+                                    binding.layoutLectura.visibility = VISIBLE
+                                    binding.layoutNroLectura.visibility = GONE
 //                                binding.layoutObservacion.visibility = View.GONE
                                     binding.editTextLectura.text = null
                                 } else {
-                                    binding.layoutMedidor.visibility = View.GONE
-                                    binding.layoutLectura.visibility = View.GONE
-                                    binding.layoutNroLectura.visibility = View.VISIBLE
-                                    binding.layoutObservacion.visibility = View.VISIBLE
+                                    binding.layoutMedidor.visibility = GONE
+                                    binding.layoutLectura.visibility = GONE
+                                    binding.layoutNroLectura.visibility = VISIBLE
+                                    binding.layoutObservacion.visibility = VISIBLE
                                 }
                             }
                             if (pideLectura == "NO") {
@@ -558,10 +565,33 @@ class FormCorteActivity : AppCompatActivity(), View.OnClickListener {
                             if (d.ubicaMedidor != 0) {
                                 r.registro_Desplaza = d.ubicaMedidor.toString()
                                 when (d.ubicaMedidor) {
-                                    1 -> binding.editTextUbicacion.setText(String.format("%s", "Externo"))
-                                    2 -> binding.editTextUbicacion.setText(String.format("%s", "Interno"))
-                                    3 -> binding.editTextUbicacion.setText(String.format("%s", "Sotano"))
-                                    4 -> binding.editTextUbicacion.setText(String.format("%s", "Azotea"))
+                                    1 -> binding.editTextUbicacion.setText(
+                                        String.format(
+                                            "%s",
+                                            "Externo"
+                                        )
+                                    )
+
+                                    2 -> binding.editTextUbicacion.setText(
+                                        String.format(
+                                            "%s",
+                                            "Interno"
+                                        )
+                                    )
+
+                                    3 -> binding.editTextUbicacion.setText(
+                                        String.format(
+                                            "%s",
+                                            "Sotano"
+                                        )
+                                    )
+
+                                    4 -> binding.editTextUbicacion.setText(
+                                        String.format(
+                                            "%s",
+                                            "Azotea"
+                                        )
+                                    )
                                 }
                             }
 
@@ -576,6 +606,7 @@ class FormCorteActivity : AppCompatActivity(), View.OnClickListener {
                     detalleGrupoAdapter.addItems(it)
                 }
             }
+
             3 -> {
                 if (estado == 3) {
                     textViewTitulo.text = String.format("%s", "Motivo")
@@ -636,6 +667,7 @@ class FormCorteActivity : AppCompatActivity(), View.OnClickListener {
                     detalleGrupoAdapter.addItems(it)
                 }
             }
+
             4 -> {
                 textViewTitulo.text = String.format("%s", "Resultado")
                 val detalleGrupoAdapter =
@@ -648,6 +680,7 @@ class FormCorteActivity : AppCompatActivity(), View.OnClickListener {
                                 "47" -> if (d.iD_DetalleGrupo == 55) {
                                     getDetalleTask(89)
                                 }
+
                                 "50" -> if (d.iD_DetalleGrupo == 55) {
                                     getDetalleTask(90)
                                 }
@@ -682,6 +715,7 @@ class FormCorteActivity : AppCompatActivity(), View.OnClickListener {
                         detalleGrupoAdapter.addItems(it)
                     }
             }
+
             5 -> {
                 textViewTitulo.text = String.format("%s", "Ubicación del Medidor")
                 val menuAdapter = MenuItemAdapter(object : OnItemClickListener.MenuListener {
@@ -704,6 +738,7 @@ class FormCorteActivity : AppCompatActivity(), View.OnClickListener {
                 }
                 menuAdapter.addItems(menus)
             }
+
             6 -> {
                 textViewTitulo.text = String.format("%s", "Causa")
                 val detalleGrupoAdapter =
@@ -731,5 +766,17 @@ class FormCorteActivity : AppCompatActivity(), View.OnClickListener {
                 }
             }
         }
+    }
+
+    private fun checkSuministroTomarFoto(value: Int) {
+        if (value == 1) showLayoutSuministroTomarFoto() else hideLayoutSuministroTomarFoto()
+    }
+
+    private fun showLayoutSuministroTomarFoto() {
+        binding.cvSuminitroTomarFoto.visibility = VISIBLE
+    }
+
+    private fun hideLayoutSuministroTomarFoto() {
+        binding.cvSuminitroTomarFoto.visibility = GONE
     }
 }

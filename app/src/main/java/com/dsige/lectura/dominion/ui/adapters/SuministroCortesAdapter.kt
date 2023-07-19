@@ -19,6 +19,7 @@ class SuministroCortesAdapter(private var listener: OnItemClickListener.CorteLis
 
     private var suministros = emptyList<SuministroCortes>()
     private var suministrosList: ArrayList<SuministroCortes> = ArrayList()
+
     @SuppressLint("NotifyDataSetChanged")
     fun addItems(list: List<SuministroCortes>) {
         suministros = list
@@ -26,22 +27,21 @@ class SuministroCortesAdapter(private var listener: OnItemClickListener.CorteLis
         notifyDataSetChanged()
     }
 
-    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
-        return from(parent)
-    }
-
-    fun from(parent: ViewGroup) = ViewHolder(CardviewSuministroCortesBinding.inflate(LayoutInflater.from(parent.context), parent, false))
-
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder = ViewHolder(
+        CardviewSuministroCortesBinding.inflate(
+            LayoutInflater.from(parent.context), parent, false
+        )
+    )
 
     override fun onBindViewHolder(holder: ViewHolder, position: Int) {
         holder.bind(suministrosList[position], listener)
     }
 
-    override fun getItemCount(): Int {
-        return suministrosList.size
-    }
+    override fun getItemCount(): Int = suministrosList.size
 
-    inner class ViewHolder(private val binding: CardviewSuministroCortesBinding) : RecyclerView.ViewHolder(binding.root) {
+
+    inner class ViewHolder(private val binding: CardviewSuministroCortesBinding) :
+        RecyclerView.ViewHolder(binding.root) {
         internal fun bind(s: SuministroCortes, listener: OnItemClickListener.CorteListener) =
             with(itemView) {
                 binding.textViewOrden.text = String.format("Orden : %s", s.orden)
@@ -52,22 +52,32 @@ class SuministroCortesAdapter(private var listener: OnItemClickListener.CorteLis
 
                 binding.textViewUnidadLectura.visibility = View.VISIBLE
                 binding.textViewAvisoCorte.visibility = View.VISIBLE
-                binding.textViewUnidadLectura.text = String.format("U.L : %s", s.suministro_UnidadLectura)
+                binding.textViewUnidadLectura.text =
+                    String.format("U.L : %s", s.suministro_UnidadLectura)
                 binding.textViewAvisoCorte.text = String.format("A.C : %s", s.avisoCorte)
                 itemView.setOnClickListener { v ->
                     listener.onItemClick(s, v, bindingAdapterPosition)
                 }
                 binding.imageViewMap.visibility = View.GONE
 
-                if (s.suministro_NoCortar == 1) {
-                    binding.cardViewPrincipal.setCardBackgroundColor(
-                        ContextCompat.getColor(itemView.context, R.color.colorAccent)
-                    )
-                } else {
-                    binding.cardViewPrincipal.setCardBackgroundColor(
-                        ContextCompat.getColor(itemView.context, R.color.colorWhite)
-                    )
+                when (s.suministroTomarFoto) {
+                    1 -> {
+                        binding.cardViewPrincipal.setCardBackgroundColor(
+                            ContextCompat.getColor(itemView.context, R.color.colorYellow)
+                        )
+                    }
+
+                    else -> if (s.suministro_NoCortar == 1) {
+                        binding.cardViewPrincipal.setCardBackgroundColor(
+                            ContextCompat.getColor(itemView.context, R.color.colorAccent)
+                        )
+                    } else {
+                        binding.cardViewPrincipal.setCardBackgroundColor(
+                            ContextCompat.getColor(itemView.context, R.color.colorWhite)
+                        )
+                    }
                 }
+
                 binding.textViewFHAviso.text = String.format("%s %s", s.fechaAviso, s.horaAviso)
                 binding.textViewFVencimiento.text = String.format("%s", s.fechaVencimiento)
                 if (s.vence.isNotEmpty()) {

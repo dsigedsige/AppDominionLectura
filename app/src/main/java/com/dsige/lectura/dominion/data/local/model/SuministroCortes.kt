@@ -36,4 +36,5 @@ open class SuministroCortes {
     var horaAviso:String = ""
     var codificacion: String = ""
     var vence: String = ""
+    var suministroTomarFoto: Int = 0
 }

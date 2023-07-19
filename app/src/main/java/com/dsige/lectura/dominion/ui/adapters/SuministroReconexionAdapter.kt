@@ -6,6 +6,8 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Filter
+import androidx.core.content.ContextCompat
+import com.dsige.lectura.dominion.R
 import com.dsige.lectura.dominion.data.local.model.SuministroReconexion
 import com.dsige.lectura.dominion.databinding.CardviewSuministroReconexionBinding
 import com.dsige.lectura.dominion.helper.Util
@@ -25,11 +27,12 @@ class SuministroReconexionAdapter(private var listener: OnItemClickListener.Reco
         notifyDataSetChanged()
     }
 
-    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
-        return from(parent)
-    }
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder = ViewHolder(
+        CardviewSuministroReconexionBinding.inflate(
+            LayoutInflater.from(parent.context), parent, false
+        )
+    )
 
-    fun from(parent: ViewGroup) = ViewHolder(CardviewSuministroReconexionBinding.inflate(LayoutInflater.from(parent.context), parent, false))
     override fun onBindViewHolder(holder: ViewHolder, position: Int) {
         holder.bind(suministrosList[position], listener)
     }
@@ -38,7 +41,8 @@ class SuministroReconexionAdapter(private var listener: OnItemClickListener.Reco
         return suministrosList.size
     }
 
-    inner class ViewHolder(private val binding: CardviewSuministroReconexionBinding) : RecyclerView.ViewHolder(binding.root) {
+    inner class ViewHolder(private val binding: CardviewSuministroReconexionBinding) :
+        RecyclerView.ViewHolder(binding.root) {
         internal fun bind(
             s: SuministroReconexion, listener: OnItemClickListener.ReconexionListener
         ) = with(itemView) {
@@ -57,6 +61,16 @@ class SuministroReconexionAdapter(private var listener: OnItemClickListener.Reco
                 listener.onItemClick(s, v, bindingAdapterPosition)
             }
             binding.imageViewMap.visibility = View.GONE
+
+            if (s.suministroTomarFoto == 1) {
+                binding.cardViewPrincipal.setCardBackgroundColor(
+                    ContextCompat.getColor(itemView.context, R.color.colorYellow)
+                )
+            } else {
+                binding.cardViewPrincipal.setCardBackgroundColor(
+                    ContextCompat.getColor(itemView.context, R.color.colorWhite)
+                )
+            }
         }
     }
 
@@ -67,7 +81,10 @@ class SuministroReconexionAdapter(private var listener: OnItemClickListener.Reco
             }
 
             @SuppressLint("NotifyDataSetChanged")
-            override fun publishResults(charSequence: CharSequence, filterResults: FilterResults) {
+            override fun publishResults(
+                charSequence: CharSequence,
+                filterResults: FilterResults
+            ) {
                 suministrosList.clear()
                 val keyword = charSequence.toString()
                 if (keyword.isEmpty()) {

@@ -431,7 +431,10 @@ class SuministroActivity : AppCompatActivity(), View.OnClickListener {
 
                 }
             }
+        }
 
+        suministroViewModel.mensajeError.observe(this) {
+            Util.toastMensaje(this, it)
         }
 
         binding.fabMap.setOnClickListener(this)

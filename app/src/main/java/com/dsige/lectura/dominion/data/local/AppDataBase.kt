@@ -23,7 +23,7 @@ import com.dsige.lectura.dominion.data.local.model.*
         GrandesClientes::class,
         Marca::class
     ],
-    version = 7, // version 1 en play store
+    version = 8, // version 1 en play store
     exportSchema = false
 )
 abstract class AppDataBase : RoomDatabase() {
@@ -49,21 +49,5 @@ abstract class AppDataBase : RoomDatabase() {
         @Volatile
         var INSTANCE: AppDataBase? = null
         val DB_NAME = "reparto_db"
-    }
-
-    fun getDatabase(context: Context): AppDataBase {
-        if (INSTANCE == null) {
-            synchronized(AppDataBase::class.java) {
-                if (INSTANCE == null) {
-                    INSTANCE = Room.databaseBuilder(
-                        context.applicationContext,
-                        AppDataBase::class.java, "reparto-db"
-                    )
-                        .fallbackToDestructiveMigration()
-                        .build()
-                }
-            }
-        }
-        return INSTANCE!!
     }
 }

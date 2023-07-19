@@ -32,8 +32,9 @@ open class SuministroReconexion {
     var avisoCorte: String = ""
     var fechaVencimiento: String = ""
     var tiempoVencimiento: String = ""
-    var fechaAviso:String = ""
-    var horaAviso:String = ""
+    var fechaAviso: String = ""
+    var horaAviso: String = ""
     var codificacion: String = ""
     var vence: String = ""
+    var suministroTomarFoto: Int = 0
 }

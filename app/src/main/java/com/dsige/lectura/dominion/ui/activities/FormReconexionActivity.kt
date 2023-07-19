@@ -12,14 +12,12 @@ import android.view.MenuItem
 import android.view.View
 import android.widget.TextView
 import androidx.activity.viewModels
-import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.view.ContextThemeWrapper
 import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.DividerItemDecoration
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import com.dsige.lectura.dominion.ui.adapters.DetalleGrupoAdapter
 import com.dsige.lectura.dominion.R
 import com.dsige.lectura.dominion.data.local.model.*
 import com.dsige.lectura.dominion.data.viewModel.SuministroViewModel
@@ -28,6 +26,7 @@ import com.dsige.lectura.dominion.helper.Gps
 import com.dsige.lectura.dominion.helper.Permission.requestPermissions
 import com.dsige.lectura.dominion.helper.PreferencesManager
 import com.dsige.lectura.dominion.helper.Util
+import com.dsige.lectura.dominion.ui.adapters.DetalleGrupoAdapter
 import com.dsige.lectura.dominion.ui.adapters.MenuItemAdapter
 import com.dsige.lectura.dominion.ui.adapters.MotivoAdapter
 import com.dsige.lectura.dominion.ui.listeners.OnItemClickListener
@@ -46,9 +45,10 @@ class FormReconexionActivity : AppCompatActivity(), View.OnClickListener {
     private val binding by lazy {
         ActivityFormReconexionBinding.inflate(layoutInflater)
     }
+
     override fun onClick(v: View) {
         when (v.id) {
-            R.id.buttonGrabar ->  requestPermissions(
+            R.id.buttonGrabar -> requestPermissions(
                 arrayOf(
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                         Manifest.permission.ACCESS_FINE_LOCATION
@@ -62,6 +62,7 @@ class FormReconexionActivity : AppCompatActivity(), View.OnClickListener {
             ) {
                 formRegistro()
             }
+
             R.id.editTextMotivo -> dialogSpinner(1)
             R.id.editTextDialogObservacion -> dialogSpinner(2)
             R.id.editTextArtefacto -> dialogSpinner(3)
@@ -84,6 +85,7 @@ class FormReconexionActivity : AppCompatActivity(), View.OnClickListener {
                     )
                 }
             }
+
             R.id.buttonInicio -> {
                 inicioTrabajo = Util.getFechaActual()
                 preferences?.setFechaInicio(Util.getFechaActual())
@@ -258,6 +260,7 @@ class FormReconexionActivity : AppCompatActivity(), View.OnClickListener {
                         getLecturaByOrden(t)
                     }
                 })
+
             "Next" -> suministroViewModel.getSuministroRight(estado, orden, ordenOperario)
                 .subscribeOn(Schedulers.io())
                 .observeOn(AndroidSchedulers.mainThread())
@@ -289,6 +292,8 @@ class FormReconexionActivity : AppCompatActivity(), View.OnClickListener {
     private fun showSuministro(s: SuministroReconexion) {
         lecturaMax = s.suministro_LecturaMaxima.toDouble()
         lecturaMin = s.suministro_LecturaMinima.toDouble()
+
+        checkSuministroTomarFoto(s.suministroTomarFoto)
 
         with(binding) {
             textViewContrato.text = String.format("C : %s", s.suministro_Numero)
@@ -437,7 +442,10 @@ class FormReconexionActivity : AppCompatActivity(), View.OnClickListener {
                     if (estado == 4) {
                         if (r.parentId == 93) {
                             if (editTextArtefacto.text.toString().isEmpty()) {
-                                Util.toastMensaje(this@FormReconexionActivity, "Seleccione artefacto")
+                                Util.toastMensaje(
+                                    this@FormReconexionActivity,
+                                    "Seleccione artefacto"
+                                )
                                 return
                             }
                         }
@@ -445,7 +453,10 @@ class FormReconexionActivity : AppCompatActivity(), View.OnClickListener {
 
                     if (estado == 3 || estado == 4) {
                         if (r.registro_Desplaza.isEmpty()) {
-                            Util.toastMensaje(this@FormReconexionActivity, "Eliga una Ubicación de Medidor")
+                            Util.toastMensaje(
+                                this@FormReconexionActivity,
+                                "Eliga una Ubicación de Medidor"
+                            )
                             return
                         }
                     }
@@ -551,6 +562,7 @@ class FormReconexionActivity : AppCompatActivity(), View.OnClickListener {
                     motivoAdapter.addItems(it)
                 }
             }
+
             2 -> {
                 textViewTitulo.text = String.format("%s", "Codigo de Observación")
                 val detalleGrupoAdapter =
@@ -629,6 +641,7 @@ class FormReconexionActivity : AppCompatActivity(), View.OnClickListener {
                     detalleGrupoAdapter.addItems(it)
                 }
             }
+
             3 -> {
                 if (estado == 3) {
                     textViewTitulo.text = String.format("%s", "Motivo")
@@ -689,6 +702,7 @@ class FormReconexionActivity : AppCompatActivity(), View.OnClickListener {
                     detalleGrupoAdapter.addItems(it)
                 }
             }
+
             4 -> {
                 textViewTitulo.text = String.format("%s", "Resultado")
                 val detalleGrupoAdapter =
@@ -738,6 +752,7 @@ class FormReconexionActivity : AppCompatActivity(), View.OnClickListener {
                         detalleGrupoAdapter.addItems(it)
                     }
             }
+
             5 -> {
                 textViewTitulo.text = String.format("%s", "Ubicación del Medidor")
                 val menuAdapter = MenuItemAdapter(object : OnItemClickListener.MenuListener {
@@ -760,6 +775,7 @@ class FormReconexionActivity : AppCompatActivity(), View.OnClickListener {
                 }
                 menuAdapter.addItems(menus)
             }
+
             6 -> {
                 textViewTitulo.text = String.format("%s", "Causa")
                 val detalleGrupoAdapter =
@@ -789,5 +805,17 @@ class FormReconexionActivity : AppCompatActivity(), View.OnClickListener {
                 }
             }
         }
+    }
+
+    private fun checkSuministroTomarFoto(value: Int) {
+        if (value == 1) showLayoutSuministroTomarFoto() else hideLayoutSuministroTomarFoto()
+    }
+
+    private fun showLayoutSuministroTomarFoto() {
+        binding.cvSuminitroTomarFoto.visibility = View.VISIBLE
+    }
+
+    private fun hideLayoutSuministroTomarFoto() {
+        binding.cvSuminitroTomarFoto.visibility = View.GONE
     }
 }
