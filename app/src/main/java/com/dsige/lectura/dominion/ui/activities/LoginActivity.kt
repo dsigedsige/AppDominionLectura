@@ -63,7 +63,7 @@ class LoginActivity : AppCompatActivity(), View.OnClickListener {
                 }
                 load()
                 usuarioViewModel.getLogin(
-                    usuario, pass, pass, Util.getVersion(this), Util.getVersion(this)
+                    usuario, pass, pass, Util.getVersion(), Util.getVersion()
                 )
             }
         }
@@ -88,7 +88,7 @@ class LoginActivity : AppCompatActivity(), View.OnClickListener {
     }
 
     private fun bindUI() {
-        binding.textViewVersion.text = String.format("Versión %s", Util.getVersion(this))
+        binding.textViewVersion.text = String.format("Versión %s", Util.getVersion())
         binding.buttonEnviar.setOnClickListener(this)
 
         permision()

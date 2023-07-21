@@ -167,7 +167,7 @@ class MainActivity : AppCompatActivity(), NavigationView.OnNavigationItemSelecte
         val header = binding.navigationView.getHeaderView(0)
         val headerBinding =NavHeaderMainBinding.bind(header)
         headerBinding.textViewName.text = u.operario_Nombre
-        headerBinding.textViewEmail.text = String.format("Versión: %s", Util.getVersion(this))
+        headerBinding.textViewEmail.text = String.format("Versión: %s", Util.getVersion())
         usuarioId = u.iD_Operario
     }
 
@@ -215,7 +215,7 @@ class MainActivity : AppCompatActivity(), NavigationView.OnNavigationItemSelecte
                 when (tipo) {
                     1 -> {
                         load("Sincronizando..")
-                        usuarioViewModel.sync(usuarioId, Util.getVersion(this))
+                        usuarioViewModel.sync(usuarioId, Util.getVersion())
                     }
                     3 -> {
                         logout = "on"
@@ -250,7 +250,7 @@ class MainActivity : AppCompatActivity(), NavigationView.OnNavigationItemSelecte
                     if (isUpdate) {
                         val version = remoteConfig.getString(Util.KEY_UPDATE_VERSION)
                         Log.d("LOG", version)
-                        val appVersion = Util.getVersion(this)
+                        val appVersion = Util.getVersion()
                         val url = remoteConfig.getString(Util.KEY_UPDATE_URL)
                         val name = remoteConfig.getString(Util.KEY_UPDATE_NAME)
 
