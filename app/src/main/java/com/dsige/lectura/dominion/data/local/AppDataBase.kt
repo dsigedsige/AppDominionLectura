@@ -1,8 +1,6 @@
 package com.dsige.lectura.dominion.data.local
 
-import android.content.Context
 import androidx.room.Database
-import androidx.room.Room
 import androidx.room.RoomDatabase
 import com.dsige.lectura.dominion.data.local.dao.*
 import com.dsige.lectura.dominion.data.local.model.*
@@ -23,7 +21,7 @@ import com.dsige.lectura.dominion.data.local.model.*
         GrandesClientes::class,
         Marca::class
     ],
-    version = 8, // version 1 en play store
+    version = 10, // version 1 en play store
     exportSchema = false
 )
 abstract class AppDataBase : RoomDatabase() {
@@ -48,6 +46,6 @@ abstract class AppDataBase : RoomDatabase() {
     companion object {
         @Volatile
         var INSTANCE: AppDataBase? = null
-        val DB_NAME = "reparto_db"
+        const val DB_NAME = "reparto_db"
     }
 }

@@ -11,7 +11,6 @@ import android.view.MenuItem
 import android.view.View
 import android.widget.TextView
 import androidx.activity.viewModels
-import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.view.ContextThemeWrapper
 import androidx.recyclerview.widget.DefaultItemAnimator
@@ -43,6 +42,7 @@ class FormLecturaActivity : AppCompatActivity(), View.OnClickListener {
     private val binding by lazy {
         ActivityFormLecturaBinding.inflate(layoutInflater)
     }
+
     override fun onClick(v: View) {
         with(binding) {
             when (v.id) {
@@ -66,11 +66,17 @@ class FormLecturaActivity : AppCompatActivity(), View.OnClickListener {
                 R.id.editTextArtefacto -> dialogSpinner(3)
                 R.id.editTextResultado -> dialogSpinner(4)
                 R.id.editTextUbicacion -> dialogSpinner(5)
-                R.id.checkBoxUbicacion -> {
-                    if (checkBoxUbicacion.isChecked) {
+                R.id.checkBoxUbicacionInterno -> {
+                    if (checkBoxUbicacionInterno.isChecked) {
                         r.registro_Desplaza = "2"
-                    } else {
+                        checkBoxUbicacionExterno.isChecked = false
+                    }
+                }
+
+                R.id.checkBoxUbicacionExterno -> {
+                    if (checkBoxUbicacionExterno.isChecked) {
                         r.registro_Desplaza = "1"
+                        checkBoxUbicacionInterno.isChecked = false
                     }
                 }
 
@@ -162,18 +168,16 @@ class FormLecturaActivity : AppCompatActivity(), View.OnClickListener {
     private fun bindUI() {
         with(binding) {
             setSupportActionBar(toolbar)
-            supportActionBar!!.title = titulo
-            supportActionBar!!.setDisplayHomeAsUpEnabled(true)
+            supportActionBar?.title = titulo
+            supportActionBar?.setDisplayHomeAsUpEnabled(true)
             toolbar.setNavigationOnClickListener {
                 Util.hideKeyboard(this@FormLecturaActivity)
                 finish()
             }
 
             suministroViewModel.getRegistros().observe(this@FormLecturaActivity) {
-                if (it != null) {
-                    if (it.size >= 10) {
-                        Util.executeLecturaWork(this@FormLecturaActivity)
-                    }
+                if (it.size >= 10) {
+                    Util.executeLecturaWork(this@FormLecturaActivity)
                 }
             }
 
@@ -208,12 +212,14 @@ class FormLecturaActivity : AppCompatActivity(), View.OnClickListener {
             buttonGrabar.setOnClickListener(this@FormLecturaActivity)
             editTextMotivo.setOnClickListener(this@FormLecturaActivity)
             editTextUbicacion.setOnClickListener(this@FormLecturaActivity)
-            checkBoxUbicacion.setOnClickListener(this@FormLecturaActivity)
+            checkBoxUbicacionInterno.setOnClickListener(this@FormLecturaActivity)
+            checkBoxUbicacionExterno.setOnClickListener(this@FormLecturaActivity)
             imageViewMap.setOnClickListener(this@FormLecturaActivity)
             editTextDialogObservacion.setOnClickListener(this@FormLecturaActivity)
 
             if (estado == 1) {
-                checkBoxUbicacion.visibility = View.VISIBLE
+                checkBoxUbicacionInterno.visibility = View.VISIBLE
+                checkBoxUbicacionExterno.visibility = View.VISIBLE
                 layoutUbicacion.visibility = View.GONE
             }
 
@@ -280,20 +286,20 @@ class FormLecturaActivity : AppCompatActivity(), View.OnClickListener {
                                 r.grupoIndicenciaCodigoNombre = d.descripcion
                                 editTextDialogObservacion.setText(d.descripcion)
                                 grupoId = d.iD_DetalleGrupo
-                                if (estado != 3 || estado != 4) {
-                                    if (d.iD_DetalleGrupo == 5) {
-                                        layoutMedidor.visibility = View.VISIBLE
-                                        layoutLectura.visibility = View.VISIBLE
-                                        layoutNroLectura.visibility = View.GONE
-                                        //                                layoutObservacion.visibility = View.GONE
-                                        editTextLectura.text = null
-                                    } else {
-                                        layoutMedidor.visibility = View.GONE
-                                        layoutLectura.visibility = View.GONE
-                                        layoutNroLectura.visibility = View.VISIBLE
-                                        layoutObservacion.visibility = View.VISIBLE
-                                    }
+
+                                if (d.iD_DetalleGrupo == 5) {
+                                    layoutMedidor.visibility = View.VISIBLE
+                                    layoutLectura.visibility = View.VISIBLE
+                                    layoutNroLectura.visibility = View.GONE
+                                    //                                layoutObservacion.visibility = View.GONE
+                                    editTextLectura.text = null
+                                } else {
+                                    layoutMedidor.visibility = View.GONE
+                                    layoutLectura.visibility = View.GONE
+                                    layoutNroLectura.visibility = View.VISIBLE
+                                    layoutObservacion.visibility = View.VISIBLE
                                 }
+
                                 if (pideLectura == "NO") {
                                     editTextLectura.text = null
                                     editTextLectura.isEnabled = false
@@ -331,9 +337,10 @@ class FormLecturaActivity : AppCompatActivity(), View.OnClickListener {
                     val lecturaEstado =
                         if (estado == 1 || estado == 7 || estado == 6 || estado == 9 || estado == 10) 1 else estado
 
-                    suministroViewModel.getDetalleGrupoByLectura(lecturaEstado).observe(this@FormLecturaActivity) {
-                        detalleGrupoAdapter.addItems(it)
-                    }
+                    suministroViewModel.getDetalleGrupoByLectura(lecturaEstado)
+                        .observe(this@FormLecturaActivity) {
+                            detalleGrupoAdapter.addItems(it)
+                        }
                 }
 
                 3 -> {
@@ -389,9 +396,10 @@ class FormLecturaActivity : AppCompatActivity(), View.OnClickListener {
                     recyclerView.adapter = detalleGrupoAdapter
 
 
-                    suministroViewModel.getDetalleGrupoByMotivo(estado, "1").observe(this@FormLecturaActivity) {
-                        detalleGrupoAdapter.addItems(it)
-                    }
+                    suministroViewModel.getDetalleGrupoByMotivo(estado, "1")
+                        .observe(this@FormLecturaActivity) {
+                            detalleGrupoAdapter.addItems(it)
+                        }
                 }
 
                 4 -> {
@@ -485,9 +493,10 @@ class FormLecturaActivity : AppCompatActivity(), View.OnClickListener {
                         })
                     recyclerView.adapter = detalleGrupoAdapter
 
-                    suministroViewModel.getDetalleGrupoByParentId(r.parentId).observe(this@FormLecturaActivity) {
-                        detalleGrupoAdapter.addItems(it)
-                    }
+                    suministroViewModel.getDetalleGrupoByParentId(r.parentId)
+                        .observe(this@FormLecturaActivity) {
+                            detalleGrupoAdapter.addItems(it)
+                        }
                 }
             }
         }
@@ -542,6 +551,7 @@ class FormLecturaActivity : AppCompatActivity(), View.OnClickListener {
                         getLecturaByOrden(t)
                     }
                 })
+
             "Next" -> suministroViewModel.getSuministroRight(estado, orden, ordenOperario)
                 .subscribeOn(Schedulers.io())
                 .observeOn(AndroidSchedulers.mainThread())
@@ -565,7 +575,6 @@ class FormLecturaActivity : AppCompatActivity(), View.OnClickListener {
                 override fun onSubscribe(d: Disposable) {}
                 override fun onError(e: Throwable) {}
                 override fun onNext(s: SuministroLectura) {
-//                    clearText()
                     showSuministro(s)
                 }
             })
@@ -608,6 +617,7 @@ class FormLecturaActivity : AppCompatActivity(), View.OnClickListener {
             textViewOrden.text = String.format("Orden : %s", it.orden)
 
             // For Lectura
+            r.photoFachada = it.valida6
             r.iD_Suministro = it.iD_Suministro
             r.registro_TipoProceso = it.suministro_TipoProceso
             r.fecha_Sincronizacion_Android = Util.getFechaActual()
@@ -643,8 +653,16 @@ class FormLecturaActivity : AppCompatActivity(), View.OnClickListener {
                         editTextMotivo.setText(d.motivoNombre)
 
                         if (estado == 1) {
-                            if (d.registro_Desplaza == "2") {
-                                checkBoxUbicacion.isChecked = true
+                            when (d.registro_Desplaza) {
+                                "2" -> {
+                                    checkBoxUbicacionInterno.isChecked = true
+                                    checkBoxUbicacionExterno.isChecked = false
+                                }
+
+                                "1" -> {
+                                    checkBoxUbicacionExterno.isChecked = true
+                                    checkBoxUbicacionInterno.isChecked = false
+                                }
                             }
                         } else {
                             when (d.registro_Desplaza) {
@@ -683,9 +701,11 @@ class FormLecturaActivity : AppCompatActivity(), View.OnClickListener {
     }
 
     private fun getComboObservacion() {
-        if (estado == 1) {
-            r.registro_Desplaza = "1"
+        with(binding) {
+            checkBoxUbicacionExterno.isChecked = false
+            checkBoxUbicacionInterno.isChecked = false
         }
+
         val lecturaEstado =
             if (estado == 1 || estado == 7 || estado == 6 || estado == 9 || estado == 10) 1 else estado
 
@@ -742,6 +762,11 @@ class FormLecturaActivity : AppCompatActivity(), View.OnClickListener {
                             Util.toastMensaje(this@FormLecturaActivity, "Digite Lectura..")
                             return
                         }
+                    }
+
+                    if (!checkBoxUbicacionExterno.isChecked && !checkBoxUbicacionInterno.isChecked) {
+                        Util.toastMensaje(this@FormLecturaActivity, "Seleccione INTERNO o EXTERNO.")
+                        return
                     }
 
                     when (estado) {

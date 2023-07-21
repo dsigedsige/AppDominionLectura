@@ -7,7 +7,6 @@ import android.os.Build
 import android.os.Bundle
 import android.os.StrictMode
 import android.provider.MediaStore
-import android.util.Log
 import android.view.KeyEvent
 import android.view.LayoutInflater
 import android.view.Menu
@@ -20,7 +19,6 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.view.ContextThemeWrapper
 import androidx.appcompat.widget.PopupMenu
 import androidx.core.content.FileProvider
-import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.GridLayoutManager
 import com.dsige.lectura.dominion.BuildConfig
@@ -31,6 +29,7 @@ import com.dsige.lectura.dominion.databinding.ActivityPhotoBinding
 import com.dsige.lectura.dominion.helper.Gps
 import com.dsige.lectura.dominion.helper.Util
 import com.dsige.lectura.dominion.helper.annotation.Status.Companion.CORTE
+import com.dsige.lectura.dominion.helper.annotation.Status.Companion.LECTURA
 import com.dsige.lectura.dominion.helper.annotation.Status.Companion.RECONEXION
 import com.dsige.lectura.dominion.ui.adapters.PhotoAdapter
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
@@ -48,6 +47,7 @@ class PhotoActivity : AppCompatActivity(), View.OnClickListener {
     private val binding by lazy {
         ActivityPhotoBinding.inflate(layoutInflater)
     }
+
     companion object {
         private const val REQUEST_SHOW_SETTINGS = 123
     }
@@ -80,20 +80,31 @@ class PhotoActivity : AppCompatActivity(), View.OnClickListener {
             return
         }
         binding.buttonPhoto.visibility = View.INVISIBLE
-        when {
-            tipo <= 2 || tipo == 9 || tipo == 10 -> {
+        when (tipo) {
+            LECTURA -> {
+                val maxAllowedPhotos = if (isPhotoFachada == 1) 2 else 1
+
+                if (cantidad < maxAllowedPhotos) {
+                    goCamera()
+                } else {
+                    suministroViewModel.setAlert("Máximo $maxAllowedPhotos foto${if (maxAllowedPhotos > 1) "s" else ""}")
+                }
+            }
+            2, 9, 10 -> {
                 if (cantidad < 1) {
                     goCamera()
                 } else
                     suministroViewModel.setAlert("Maximo 1 foto")
             }
-            tipo == CORTE -> {
+
+            CORTE -> {
                 if (cantidad < 2) {
                     goCamera()
                 } else
                     suministroViewModel.setAlert("Maximo 2 fotos")
             }
-            tipo == RECONEXION -> {
+
+            RECONEXION -> {
                 if (cantidad < CORTE) {
                     goCamera()
                 } else
@@ -103,14 +114,22 @@ class PhotoActivity : AppCompatActivity(), View.OnClickListener {
     }
 
     private fun formValidate() {
-        when {
-            tipo <= 2 || tipo == 9 || tipo == 10 -> {
+        when (tipo) {
+            LECTURA -> {
+                val maxAllowedPhotos = if (isPhotoFachada == 1) 2 else 1
+                if (cantidad == maxAllowedPhotos) {
+                    updateData(receive, tipo, true)
+                } else {
+                    suministroViewModel.setAlert("Se requiere $maxAllowedPhotos foto${if (maxAllowedPhotos > 1) "s" else ""}")
+                }
+            }
+            2, 9, 10 -> {
                 if (cantidad == 1) {
                     updateData(receive, tipo, true)
                 } else
                     suministroViewModel.setAlert("Se requiere 1 foto")
             }
-            tipo == CORTE -> {
+            CORTE -> {
                 if (cantidad == 2) {
                     if (online == 1) {
                         confirmSend()
@@ -120,7 +139,7 @@ class PhotoActivity : AppCompatActivity(), View.OnClickListener {
                 } else
                     suministroViewModel.setAlert("Se requiere 2 fotos")
             }
-            tipo == RECONEXION -> {
+            RECONEXION -> {
                 if (cantidad == 3) {
                     if (parentId == 92) {
                         if (online == 1) {
@@ -161,6 +180,8 @@ class PhotoActivity : AppCompatActivity(), View.OnClickListener {
     private var lecturaId: String = ""
     private var namePhoto: String = ""
     private var addressText: String = ""
+    private var isPhotoFachada: Int = 0
+    private var amountFotoFachada: Int = 0
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
@@ -226,7 +247,7 @@ class PhotoActivity : AppCompatActivity(), View.OnClickListener {
         setSupportActionBar(binding.toolbar)
         supportActionBar?.title = "Ingresar Foto"
         if (tipo != CORTE) {
-            supportActionBar!!.setDisplayHomeAsUpEnabled(true)
+            supportActionBar?.setDisplayHomeAsUpEnabled(true)
             binding.toolbar.setNavigationOnClickListener {
                 when (tipo) {
                     4 -> goBackActivity(FormReconexionActivity::class.java)
@@ -250,6 +271,9 @@ class PhotoActivity : AppCompatActivity(), View.OnClickListener {
         suministroViewModel.getRegistroBySuministro(id).observe(this) {
             if (it != null) {
                 parentId = it.parentId
+                isPhotoFachada = it.photoFachada
+
+                checkIsPhotoFachada(isPhotoFachada == 1 && amountFotoFachada == 0)
             }
         }
 
@@ -266,6 +290,11 @@ class PhotoActivity : AppCompatActivity(), View.OnClickListener {
 
         suministroViewModel.getPhotoAllBySuministro(id, tipo, 0).observe(this) {
             cantidad = it.size
+
+            amountFotoFachada = it.count { count -> count.tipoEntrada == 1 }
+
+            checkIsPhotoFachada(isPhotoFachada == 1 && amountFotoFachada == 0)
+
             photoAdapter.addItems(it)
         }
 
@@ -345,6 +374,7 @@ class PhotoActivity : AppCompatActivity(), View.OnClickListener {
                     intent.putExtra("nameImg", p.rutaFoto)
                     startActivity(intent)
                 }
+
                 2 -> confirmDeletePhoto(p)
 
             }
@@ -392,7 +422,11 @@ class PhotoActivity : AppCompatActivity(), View.OnClickListener {
         nameImg = if (tipo == CORTE || tipo == RECONEXION)
             Util.getFechaSuministro(suministro.toInt(), tipo, fechaAsignacion)
         else
-            Util.getFechaSuministroNew(namePhoto, lecturaId, cantidad + 1)
+            Util.getFechaSuministroNew(
+                if (isPhotoFachada == 1 && amountFotoFachada == 0) "F_$namePhoto" else namePhoto,
+                lecturaId,
+                cantidad + 1
+            )
 
         Intent(MediaStore.ACTION_IMAGE_CAPTURE).also { takePictureIntent ->
             takePictureIntent.resolveActivity(this.packageManager)?.also {
@@ -433,7 +467,8 @@ class PhotoActivity : AppCompatActivity(), View.OnClickListener {
                     latitud = latitud,
                     longitud = longitud,
                     receive = receive,
-                    tipo = tipo
+                    tipo = tipo,
+                    fachada = isPhotoFachada
                 )
             }
             binding.buttonPhoto.visibility = View.VISIBLE
@@ -444,6 +479,7 @@ class PhotoActivity : AppCompatActivity(), View.OnClickListener {
             tipo <= 2 || tipo == 9 || tipo == 10 -> {
                 suministroViewModel.updateRegistro(receive, tipo, 1)
             }
+
             tipo == RECONEXION -> {
                 if (guardar) {
                     suministroViewModel.updateRegistro(receive, tipo, 1)
@@ -455,6 +491,7 @@ class PhotoActivity : AppCompatActivity(), View.OnClickListener {
                     suministroViewModel.updateRegistro(receive, tipo, 1)
                 }
             }
+
             tipo == CORTE -> {
                 if (guardar) {
                     suministroViewModel.updateRegistro(receive, tipo, 1)
@@ -538,5 +575,17 @@ class PhotoActivity : AppCompatActivity(), View.OnClickListener {
                 dialog.cancel()
             }
         dialog.show()
+    }
+
+    private fun checkIsPhotoFachada(value: Boolean) {
+        if (value) showLayoutPhotoFachada() else hideLayoutPhotoFachada()
+    }
+
+    private fun showLayoutPhotoFachada() {
+        binding.tvPhotoFachada.visibility = View.VISIBLE
+    }
+
+    private fun hideLayoutPhotoFachada() {
+        binding.tvPhotoFachada.visibility = View.GONE
     }
 }

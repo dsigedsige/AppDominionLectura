@@ -33,11 +33,11 @@
             android:orientation="vertical">
 
             <com.google.android.material.card.MaterialCardView
+                style="@style/Widget.Material3.CardView.Elevated"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_margin="16dp"
                 card_view:cardCornerRadius="6dp"
-                style="@style/Widget.Material3.CardView.Elevated"
                 card_view:cardUseCompatPadding="true">
 
                 <androidx.appcompat.widget.LinearLayoutCompat
@@ -52,10 +52,10 @@
 
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/imageViewMap"
+                            style="@style/Widget.Material3.Button.IconButton.Filled"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:contentDescription="@string/img"
-                            style="@style/Widget.Material3.Button.IconButton.Filled"
                             app:icon="@drawable/baseline_location_on_24"
                             app:layout_constraintEnd_toEndOf="parent"
                             app:layout_constraintTop_toTopOf="parent" />
@@ -66,62 +66,62 @@
                             android:layout_height="wrap_content"
                             android:ellipsize="end"
                             android:text="@string/orden"
-                            android:textIsSelectable="false"
                             android:textAppearance="@style/TextAppearance.Material3.TitleLarge"
+                            android:textIsSelectable="false"
                             app:layout_constraintStart_toStartOf="parent"
                             app:layout_constraintTop_toTopOf="parent" />
 
                         <androidx.appcompat.widget.AppCompatTextView
                             android:id="@+id/textViewContrato"
+                            style="@style/TextAppearance.Material3.BodyMedium"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="4dp"
                             android:layout_marginEnd="8dp"
                             android:text="@string/contrato"
-                            style="@style/TextAppearance.Material3.BodyMedium"
                             android:textColor="@color/colorPrimary"
                             app:layout_constraintStart_toStartOf="parent"
                             app:layout_constraintTop_toBottomOf="@+id/textViewOrden" />
 
                         <androidx.appcompat.widget.AppCompatTextView
                             android:id="@+id/textViewMedidor"
+                            style="@style/TextAppearance.Material3.BodyMedium"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="4dp"
                             android:text="@string/medidor"
                             android:textColor="@color/colorPrimary"
-                            style="@style/TextAppearance.Material3.BodyMedium"
                             app:layout_constraintStart_toStartOf="parent"
                             app:layout_constraintTop_toBottomOf="@+id/textViewContrato" />
 
                         <androidx.appcompat.widget.AppCompatTextView
                             android:id="@+id/textViewCliente"
+                            style="@style/TextAppearance.Material3.BodyMedium"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="4dp"
                             android:text="@string/client"
-                            style="@style/TextAppearance.Material3.BodyMedium"
                             app:layout_constraintStart_toStartOf="parent"
                             app:layout_constraintTop_toBottomOf="@+id/textViewMedidor" />
 
                         <androidx.appcompat.widget.AppCompatTextView
                             android:id="@+id/textViewTelefono"
+                            style="@style/TextAppearance.Material3.BodyMedium"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="4dp"
                             android:text="@string/telefono"
-                            style="@style/TextAppearance.Material3.BodyMedium"
                             android:visibility="gone"
                             app:layout_constraintStart_toStartOf="parent"
                             app:layout_constraintTop_toBottomOf="@+id/textViewCliente" />
 
                         <androidx.appcompat.widget.AppCompatTextView
                             android:id="@+id/textViewNota"
+                            style="@style/TextAppearance.Material3.BodyMedium"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="4dp"
                             android:text="@string/telefono"
-                            style="@style/TextAppearance.Material3.BodyMedium"
                             android:visibility="gone"
                             app:layout_constraintStart_toStartOf="parent"
                             app:layout_constraintTop_toBottomOf="@+id/textViewTelefono" />
@@ -139,13 +139,13 @@
 
                         <androidx.appcompat.widget.AppCompatTextView
                             android:id="@+id/textViewConexion"
+                            style="@style/TextAppearance.Material3.BodyMedium"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginStart="8dp"
                             android:layout_marginTop="4dp"
                             android:layout_marginEnd="8dp"
                             android:text="@string/contrato"
-                            style="@style/TextAppearance.Material3.BodyMedium"
                             android:textColor="@color/colorGreen"
                             android:textStyle="bold"
                             android:visibility="gone"
@@ -155,17 +155,18 @@
 
                         <androidx.appcompat.widget.AppCompatTextView
                             android:id="@+id/textViewDireccion"
+                            style="@style/TextAppearance.Material3.BodyMedium"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="4dp"
                             android:layout_marginEnd="4dp"
                             android:text="@string/my_direction"
-                            style="@style/TextAppearance.Material3.BodyMedium"
                             app:layout_constraintStart_toStartOf="parent"
                             app:layout_constraintTop_toBottomOf="@+id/textView7" />
 
                         <androidx.appcompat.widget.AppCompatTextView
                             android:id="@+id/textViewUnidadLectura"
+                            style="@style/TextAppearance.Material3.BodyMedium"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="4dp"
@@ -173,13 +174,13 @@
                             android:textColor="@color/colorPrimary"
                             android:textStyle="bold"
                             android:visibility="gone"
-                            style="@style/TextAppearance.Material3.BodyMedium"
                             app:layout_constraintBottom_toBottomOf="parent"
                             app:layout_constraintStart_toStartOf="parent"
                             app:layout_constraintTop_toBottomOf="@+id/textViewDireccion" />
 
                         <androidx.appcompat.widget.AppCompatTextView
                             android:id="@+id/textViewAvisoCorte"
+                            style="@style/TextAppearance.Material3.BodyMedium"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="4dp"
@@ -187,7 +188,6 @@
                             android:textColor="@color/colorPrimary"
                             android:textStyle="bold"
                             android:visibility="gone"
-                            style="@style/TextAppearance.Material3.BodyMedium"
                             app:layout_constraintBottom_toBottomOf="parent"
                             app:layout_constraintEnd_toEndOf="parent"
                             app:layout_constraintTop_toBottomOf="@+id/textViewDireccion" />
@@ -211,11 +211,11 @@
             </com.google.android.material.card.MaterialCardView>
 
             <com.google.android.material.card.MaterialCardView
+                style="@style/Widget.Material3.CardView.Elevated"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_margin="16dp"
                 card_view:cardCornerRadius="6dp"
-                style="@style/Widget.Material3.CardView.Elevated"
                 card_view:cardUseCompatPadding="true">
 
                 <androidx.appcompat.widget.LinearLayoutCompat
@@ -343,13 +343,29 @@
                             android:focusable="false" />
                     </com.google.android.material.textfield.TextInputLayout>
 
-                    <com.google.android.material.checkbox.MaterialCheckBox
-                        android:id="@+id/checkBoxUbicacion"
+                    <androidx.appcompat.widget.LinearLayoutCompat
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:visibility="gone"
-                        tools:visibility="visible"
-                        android:text="@string/interno" />
+                        android:orientation="horizontal"
+                        android:visibility="visible">
+
+                        <com.google.android.material.checkbox.MaterialCheckBox
+                            android:id="@+id/checkBoxUbicacionInterno"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginEnd="16dp"
+                            android:text="@string/interno"
+                            android:visibility="gone"
+                            tools:visibility="visible" />
+
+                        <com.google.android.material.checkbox.MaterialCheckBox
+                            android:id="@+id/checkBoxUbicacionExterno"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/externo"
+                            android:visibility="gone"
+                            tools:visibility="visible" />
+                    </androidx.appcompat.widget.LinearLayoutCompat>
 
                     <com.google.android.material.textfield.TextInputLayout
                         android:id="@+id/layoutUbicacion"
@@ -383,6 +399,7 @@
             </com.google.android.material.card.MaterialCardView>
         </androidx.appcompat.widget.LinearLayoutCompat>
     </androidx.core.widget.NestedScrollView>
+
     <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
         android:id="@+id/buttonGrabar"
         android:layout_width="wrap_content"

@@ -23,6 +23,7 @@ import io.reactivex.rxjava3.core.Observer
 import io.reactivex.rxjava3.disposables.Disposable
 import io.reactivex.rxjava3.schedulers.Schedulers
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import okhttp3.MediaType
@@ -236,10 +237,11 @@ class SuministroViewModel @Inject constructor(
         latitud: String,
         longitud: String,
         receive: Int,
-        tipo: Int
+        tipo: Int,
+        fachada:Int
     ) {
         Util.generatePhoto(
-            nameImg, context, fechaAsignacion, direccion, latitud, longitud, receive, tipo
+            nameImg, context, fechaAsignacion, direccion, latitud, longitud, receive, tipo,fachada
         )
             .subscribeOn(Schedulers.io())
             .observeOn(AndroidSchedulers.mainThread())
@@ -493,6 +495,7 @@ class SuministroViewModel @Inject constructor(
         }
     }
 
+    @OptIn(ExperimentalCoroutinesApi::class)
     @SuppressLint("MissingPermission")
     fun startLocationUpdates() {
         locationUpdatesJob?.cancel()

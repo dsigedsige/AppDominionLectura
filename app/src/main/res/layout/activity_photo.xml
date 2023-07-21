@@ -28,23 +28,36 @@
         android:scrollbars="vertical"
         app:layout_behavior="@string/appbar_scrolling_view_behavior" />
 
-    <com.google.android.material.button.MaterialButton
-        style="@style/Widget.Material3.Button.IconButton.Filled"
-        android:layout_margin="16dp"
-        android:id="@+id/buttonPhoto"
+    <TextView
+        android:id="@+id/tvPhotoFachada"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="center|bottom"
+        android:layout_marginBottom="80dp"
+        android:background="@drawable/background_rounded_primary"
+        android:padding="8dp"
+        android:text="@string/foto_de_fachada"
+        android:textColor="@color/white"
+        android:visibility="gone"
+        tools:visibility="visible" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/buttonPhoto"
+        style="@style/Widget.Material3.Button.IconButton.Filled"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center|bottom"
+        android:layout_margin="16dp"
         android:contentDescription="@string/img"
         app:icon="@drawable/baseline_camera_alt_24"
-        tools:ignore="RtlCompat"/>
+        tools:ignore="RtlCompat" />
 
     <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
         android:id="@+id/buttonGrabar"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="end|bottom"
-        app:icon="@drawable/baseline_save_24"
         android:layout_margin="16dp"
-        android:text="@string/save" />
+        android:text="@string/save"
+        app:icon="@drawable/baseline_save_24" />
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

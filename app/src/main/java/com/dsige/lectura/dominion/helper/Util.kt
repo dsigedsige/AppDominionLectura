@@ -7,8 +7,6 @@ import android.content.Intent
 import android.graphics.*
 import android.net.ConnectivityManager
 import android.net.Uri
-import android.os.Build
-import android.telephony.TelephonyManager
 import android.text.TextPaint
 import android.text.TextUtils
 import android.view.View
@@ -106,25 +104,9 @@ object Util {
         return df.format(date)
     }
 
-    fun getVersion(context: Context): String {
-        val pInfo = context.packageManager.getPackageInfo(context.packageName, 0)
-        return pInfo.versionName
+    fun getVersion(): String {
+        return BuildConfig.VERSION_NAME
     }
-
-    @SuppressLint("HardwareIds", "MissingPermission")
-    fun getImei(context: Context): String {
-        val deviceUniqueIdentifier: String
-        val telephonyManager: TelephonyManager =
-            context.getSystemService(Context.TELEPHONY_SERVICE) as TelephonyManager
-        deviceUniqueIdentifier = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            telephonyManager.imei
-        } else {
-            @Suppress("DEPRECATION")
-            telephonyManager.deviceId
-        }
-        return deviceUniqueIdentifier
-    }
-
 
     fun snackBarMensaje(view: View, mensaje: String) {
         val mSnackbar = Snackbar.make(view, mensaje, Snackbar.LENGTH_SHORT)
@@ -213,7 +195,7 @@ object Util {
 
     fun generatePhoto(
         nameImg: String, context: Context, fechaAsignacion: String, direccion: String,
-        latitud: String, longitud: String, receive: Int, tipo: Int
+        latitud: String, longitud: String, receive: Int, tipo: Int, fachada: Int
     ): Observable<Photo> {
         return Observable.create {
             val f = File(getFolder(context), "$nameImg.jpg")
@@ -229,6 +211,7 @@ object Util {
             photo.latitud = latitud
             photo.longitud = longitud
             photo.fecha = getFecha()
+            photo.tipoEntrada = fachada
             it.onNext(photo)
             it.onComplete()
 //                return@create
@@ -270,7 +253,7 @@ object Util {
             .getInstance(context)
             .enqueueUniquePeriodicWork(
                 "Gps-Work",
-                ExistingPeriodicWorkPolicy.REPLACE,
+                ExistingPeriodicWorkPolicy.UPDATE,
                 locationWorker
             )
         toastMensaje(context, "Servicio Gps Activado")
@@ -288,7 +271,7 @@ object Util {
             .getInstance(context)
             .enqueueUniquePeriodicWork(
                 "Photos-Work",
-                ExistingPeriodicWorkPolicy.REPLACE,
+                ExistingPeriodicWorkPolicy.UPDATE,
                 locationWorker
             )
     }
@@ -305,7 +288,7 @@ object Util {
             .getInstance(context)
             .enqueueUniquePeriodicWork(
                 "Battery-Work",
-                ExistingPeriodicWorkPolicy.REPLACE,
+                ExistingPeriodicWorkPolicy.UPDATE,
                 locationWorker
             )
     }
@@ -334,13 +317,13 @@ object Util {
         }
     }
 
-    fun getFechaSuministroNew(nombrePhoto: String, lecturaId: String,countPhoto:Int): String {
+    fun getFechaSuministroNew(nombrePhoto: String, lecturaId: String, countPhoto: Int): String {
         val date = Date()
         @SuppressLint("SimpleDateFormat") val format = SimpleDateFormat("HHmm")
-        return String.format("%s_%s_%s_%s", nombrePhoto, format.format(date), lecturaId,countPhoto)
+        return String.format("%s_%s_%s_%s", nombrePhoto, format.format(date), lecturaId, countPhoto)
     }
 
-    fun createImageFile(name: String,context:Context): File {
+    fun createImageFile(name: String, context: Context): File {
         return File(getFolder(context), "$name.jpg").apply {
             absolutePath
         }
@@ -387,11 +370,13 @@ object Util {
                     actualWidth = (imgRatio * actualWidth).toInt()
                     actualHeight = maxHeight.toInt()
                 }
+
                 imgRatio > maxRatio -> {
                     imgRatio = maxWidth / actualWidth
                     actualHeight = (imgRatio * actualHeight).toInt()
                     actualWidth = maxWidth.toInt()
                 }
+
                 else -> {
                     actualHeight = maxHeight.toInt()
                     actualWidth = maxWidth.toInt()

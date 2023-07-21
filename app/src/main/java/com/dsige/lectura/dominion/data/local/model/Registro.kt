@@ -42,6 +42,7 @@ open class Registro {
     var causaNombre: String = ""
     var artefactoNombre: String = ""
     var motivoNombre: String = ""
+    var photoFachada: Int = 0
 
     @Ignore
     var photos: List<Photo>? = null

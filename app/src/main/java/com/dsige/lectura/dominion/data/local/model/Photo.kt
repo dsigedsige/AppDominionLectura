@@ -20,4 +20,5 @@ open class Photo {
     var firm: Int = 0
     var tipoFirma: String = ""
     var fecha: String = ""
+    var tipoEntrada : Int = 0 //  fachada == 1
 }
