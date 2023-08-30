@@ -46,6 +46,15 @@ android {
     viewBinding {
         enabled true
     }
+
+    applicationVariants.all { variant ->
+        variant.outputs.each { output ->
+            def date = new Date().format('HHmmss', TimeZone.getTimeZone("GMT-5"))
+            def time = new Date().format('ddMMyyyy', TimeZone.getTimeZone("GMT-5"))
+            def apkName = "app-lectura-dominion-${time}-${date}.apk"
+            output.outputFileName = apkName
+        }
+    }
 }
 
 dependencies {
