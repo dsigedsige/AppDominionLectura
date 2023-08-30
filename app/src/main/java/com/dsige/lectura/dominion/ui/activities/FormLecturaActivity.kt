@@ -703,7 +703,8 @@ class FormLecturaActivity : AppCompatActivity(), View.OnClickListener {
     private fun getComboObservacion() {
         with(binding) {
             checkBoxUbicacionExterno.isChecked = false
-            checkBoxUbicacionInterno.isChecked = false
+            checkBoxUbicacionInterno.isChecked = true
+            editTextObservacion.setText("")
         }
 
         val lecturaEstado =
