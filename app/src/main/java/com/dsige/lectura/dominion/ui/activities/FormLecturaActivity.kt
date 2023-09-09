@@ -25,6 +25,7 @@ import com.dsige.lectura.dominion.databinding.ActivityFormLecturaBinding
 import com.dsige.lectura.dominion.helper.Gps
 import com.dsige.lectura.dominion.helper.Permission.requestPermissions
 import com.dsige.lectura.dominion.helper.Util
+import com.dsige.lectura.dominion.helper.annotation.Status.Companion.LECTURA
 import com.dsige.lectura.dominion.ui.adapters.MenuItemAdapter
 import com.dsige.lectura.dominion.ui.adapters.MotivoAdapter
 import com.dsige.lectura.dominion.ui.listeners.OnItemClickListener
@@ -765,10 +766,16 @@ class FormLecturaActivity : AppCompatActivity(), View.OnClickListener {
                         }
                     }
 
-                    if (!checkBoxUbicacionExterno.isChecked && !checkBoxUbicacionInterno.isChecked) {
-                        Util.toastMensaje(this@FormLecturaActivity, "Seleccione INTERNO o EXTERNO.")
-                        return
+                    if (estado == LECTURA) {
+                        if (!checkBoxUbicacionExterno.isChecked && !checkBoxUbicacionInterno.isChecked) {
+                            Util.toastMensaje(
+                                this@FormLecturaActivity,
+                                "Seleccione INTERNO o EXTERNO."
+                            )
+                            return
+                        }
                     }
+
 
                     when (estado) {
                         1, 10 -> validarLectura(lectura, 1)
