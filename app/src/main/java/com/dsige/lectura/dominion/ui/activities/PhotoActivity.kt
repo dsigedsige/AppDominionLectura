@@ -1,5 +1,6 @@
 package com.dsige.lectura.dominion.ui.activities
 
+import android.Manifest
 import android.annotation.SuppressLint
 import android.content.Intent
 import android.location.Address
@@ -27,6 +28,7 @@ import com.dsige.lectura.dominion.data.local.model.Photo
 import com.dsige.lectura.dominion.data.viewModel.SuministroViewModel
 import com.dsige.lectura.dominion.databinding.ActivityPhotoBinding
 import com.dsige.lectura.dominion.helper.Gps
+import com.dsige.lectura.dominion.helper.Permission.requestPermissions
 import com.dsige.lectura.dominion.helper.Util
 import com.dsige.lectura.dominion.helper.annotation.Status.Companion.CORTE
 import com.dsige.lectura.dominion.helper.annotation.Status.Companion.LECTURA
@@ -55,7 +57,30 @@ class PhotoActivity : AppCompatActivity(), View.OnClickListener {
     override fun onClick(v: View) {
         when (v.id) {
             R.id.buttonGrabar -> formValidate()
-            R.id.buttonPhoto -> formPhoto()
+            R.id.buttonPhoto -> {
+                val commonPermissions = arrayOf(
+                    Manifest.permission.CAMERA,
+                    Manifest.permission.ACCESS_FINE_LOCATION
+                )
+
+                val extendedPermissions = commonPermissions.toMutableList()
+
+                if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+                    extendedPermissions.addAll(
+                        arrayOf(
+                            Manifest.permission.READ_EXTERNAL_STORAGE,
+                            Manifest.permission.WRITE_EXTERNAL_STORAGE
+                        )
+                    )
+                }
+
+                requestPermissions(
+                    extendedPermissions.toTypedArray(),
+                    getString(R.string.dialog_accept_permission)
+                ) {
+                    formPhoto()
+                }
+            }
         }
     }
 
@@ -90,6 +115,7 @@ class PhotoActivity : AppCompatActivity(), View.OnClickListener {
                     suministroViewModel.setAlert("Máximo $maxAllowedPhotos foto${if (maxAllowedPhotos > 1) "s" else ""}")
                 }
             }
+
             2, 9, 10 -> {
                 if (cantidad < 1) {
                     goCamera()
@@ -123,12 +149,14 @@ class PhotoActivity : AppCompatActivity(), View.OnClickListener {
                     suministroViewModel.setAlert("Se requiere $maxAllowedPhotos foto${if (maxAllowedPhotos > 1) "s" else ""}")
                 }
             }
+
             2, 9, 10 -> {
                 if (cantidad == 1) {
                     updateData(receive, tipo, true)
                 } else
                     suministroViewModel.setAlert("Se requiere 1 foto")
             }
+
             CORTE -> {
                 if (cantidad == 2) {
                     if (online == 1) {
@@ -139,6 +167,7 @@ class PhotoActivity : AppCompatActivity(), View.OnClickListener {
                 } else
                     suministroViewModel.setAlert("Se requiere 2 fotos")
             }
+
             RECONEXION -> {
                 if (cantidad == 3) {
                     if (parentId == 92) {
