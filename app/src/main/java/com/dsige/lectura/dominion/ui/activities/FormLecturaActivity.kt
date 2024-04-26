@@ -218,7 +218,7 @@ class FormLecturaActivity : AppCompatActivity(), View.OnClickListener {
             imageViewMap.setOnClickListener(this@FormLecturaActivity)
             editTextDialogObservacion.setOnClickListener(this@FormLecturaActivity)
 
-            if (estado == 1) {
+            if (estado == LECTURA) {
                 checkBoxUbicacionInterno.visibility = View.VISIBLE
                 checkBoxUbicacionExterno.visibility = View.VISIBLE
                 layoutUbicacion.visibility = View.GONE
