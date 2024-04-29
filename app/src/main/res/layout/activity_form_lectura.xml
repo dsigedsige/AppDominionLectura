@@ -224,123 +224,48 @@
                     android:layout_margin="16dp"
                     android:orientation="vertical">
 
-                    <androidx.appcompat.widget.LinearLayoutCompat
-                        android:id="@+id/linearLayout"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="vertical"
-                        android:visibility="visible">
-
-                        <com.google.android.material.textfield.TextInputLayout
-                            style="@style/TextInputLayoutColor"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:hint="@string/codigo_de_observacion">
-
-                            <com.google.android.material.textfield.TextInputEditText
-                                android:id="@+id/editTextDialogObservacion"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:drawableEnd="@drawable/ic_down"
-                                android:focusable="false" />
-                        </com.google.android.material.textfield.TextInputLayout>
-
-                        <com.google.android.material.textfield.TextInputLayout
-                            android:id="@+id/layoutMedidor"
-                            style="@style/TextInputLayoutColor"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:hint="@string/hint_medidor"
-                            android:visibility="gone">
-
-                            <com.google.android.material.textfield.TextInputEditText
-                                android:id="@+id/editTextMedidor"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:inputType="text" />
-                        </com.google.android.material.textfield.TextInputLayout>
-
-                        <com.google.android.material.textfield.TextInputLayout
-                            android:id="@+id/layoutLectura"
-                            style="@style/TextInputLayoutColor"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:hint="@string/hint_lectura"
-                            android:visibility="gone">
-
-                            <com.google.android.material.textfield.TextInputEditText
-                                android:id="@+id/editTextLectura2"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:inputType="text" />
-                        </com.google.android.material.textfield.TextInputLayout>
-                    </androidx.appcompat.widget.LinearLayoutCompat>
-
-                    <androidx.appcompat.widget.LinearLayoutCompat
-                        android:id="@+id/linearLayoutCorte2"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="vertical"
-                        android:visibility="visible">
-
-                        <com.google.android.material.textfield.TextInputLayout
-                            android:id="@+id/textInputLayoutArtefacto"
-                            style="@style/TextInputLayoutColor"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:hint="@string/artefacto">
-
-                            <com.google.android.material.textfield.TextInputEditText
-                                android:id="@+id/editTextArtefacto"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:drawableEnd="@drawable/ic_down"
-                                android:focusable="false" />
-                        </com.google.android.material.textfield.TextInputLayout>
-
-                        <com.google.android.material.textfield.TextInputLayout
-                            style="@style/TextInputLayoutColor"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:hint="@string/resultado">
-
-                            <com.google.android.material.textfield.TextInputEditText
-                                android:id="@+id/editTextResultado"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:drawableEnd="@drawable/ic_down"
-                                android:focusable="false" />
-                        </com.google.android.material.textfield.TextInputLayout>
-
-                        <com.google.android.material.textfield.TextInputLayout
-                            style="@style/TextInputLayoutColor"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:hint="@string/causa">
-
-                            <com.google.android.material.textfield.TextInputEditText
-                                android:id="@+id/editTextCausa"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:drawableEnd="@drawable/ic_down"
-                                android:focusable="false" />
-                        </com.google.android.material.textfield.TextInputLayout>
-                    </androidx.appcompat.widget.LinearLayoutCompat>
-
                     <com.google.android.material.textfield.TextInputLayout
-                        android:id="@+id/textInputLayoutMotivo"
                         style="@style/TextInputLayoutColor"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:hint="@string/motivo"
-                        android:visibility="gone">
+                        android:hint="@string/codigo_de_observacion">
 
                         <com.google.android.material.textfield.TextInputEditText
-                            android:id="@+id/editTextMotivo"
+                            android:id="@+id/editTextDialogObservacion"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:drawableEnd="@drawable/ic_down"
                             android:focusable="false" />
+                    </com.google.android.material.textfield.TextInputLayout>
+
+                    <com.google.android.material.textfield.TextInputLayout
+                        android:id="@+id/layoutMedidor"
+                        style="@style/TextInputLayoutColor"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:hint="@string/hint_medidor"
+                        android:visibility="gone">
+
+                        <com.google.android.material.textfield.TextInputEditText
+                            android:id="@+id/editTextMedidor"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:inputType="text" />
+                    </com.google.android.material.textfield.TextInputLayout>
+
+                    <com.google.android.material.textfield.TextInputLayout
+                        android:id="@+id/layoutLectura"
+                        style="@style/TextInputLayoutColor"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:hint="@string/hint_lectura"
+                        android:visibility="gone">
+
+                        <com.google.android.material.textfield.TextInputEditText
+                            android:id="@+id/editTextLectura2"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:inputType="text" />
                     </com.google.android.material.textfield.TextInputLayout>
 
                     <androidx.appcompat.widget.LinearLayoutCompat
@@ -354,7 +279,6 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="@string/externo"
-                            android:visibility="gone"
                             tools:visibility="visible" />
 
                         <com.google.android.material.checkbox.MaterialCheckBox
@@ -363,24 +287,8 @@
                             android:layout_height="wrap_content"
                             android:layout_marginEnd="16dp"
                             android:text="@string/interno"
-                            android:visibility="gone"
                             tools:visibility="visible" />
                     </androidx.appcompat.widget.LinearLayoutCompat>
-
-                    <com.google.android.material.textfield.TextInputLayout
-                        android:id="@+id/layoutUbicacion"
-                        style="@style/TextInputLayoutColor"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:hint="@string/ubicacion_del_medidor">
-
-                        <com.google.android.material.textfield.TextInputEditText
-                            android:id="@+id/editTextUbicacion"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:drawableEnd="@drawable/ic_down"
-                            android:focusable="false" />
-                    </com.google.android.material.textfield.TextInputLayout>
 
                     <com.google.android.material.textfield.TextInputLayout
                         android:id="@+id/layoutObservacion"
