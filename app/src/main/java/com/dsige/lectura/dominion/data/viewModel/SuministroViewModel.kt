@@ -2,6 +2,7 @@ package com.dsige.lectura.dominion.data.viewModel
 
 import android.annotation.SuppressLint
 import android.content.Context
+import android.content.Intent
 import android.location.Address
 import android.location.Location
 import android.util.Log
@@ -160,6 +161,10 @@ class SuministroViewModel @Inject constructor(
         return roomRepository.getDetalleGrupoByParentId(i)
     }
 
+    fun getMotivoRelectura(id: Int): LiveData<List<DetalleGrupo>> {
+        return roomRepository.getMotivoRelectura(id)
+    }
+
     fun getDetalleGrupoById(id: Int): Observable<DetalleGrupo> {
         return roomRepository.getDetalleGrupoById(id)
     }
@@ -229,6 +234,48 @@ class SuministroViewModel @Inject constructor(
             })
     }
 
+    fun getFileFromGallery(
+        nameImg: String,
+        context: Context,
+        fechaAsignacion: String,
+        direccion: String,
+        latitud: String,
+        longitud: String,
+        receive: Int,
+        tipo: Int,
+        fachada: Int,
+        suministro: String,
+        data: Intent,
+    ) {
+        Util.getFileFromGallery(
+            nameImg,
+            context,
+            fechaAsignacion,
+            direccion,
+            latitud,
+            longitud,
+            receive,
+            tipo,
+            fachada,
+            suministro,
+            data
+        )
+            .subscribeOn(Schedulers.io())
+            .observeOn(AndroidSchedulers.mainThread())
+            .subscribe(object : Observer<Photo> {
+                override fun onSubscribe(d: Disposable) {}
+                override fun onComplete() {}
+                override fun onNext(t: Photo) {
+                    insertPhoto(t)
+                }
+
+                override fun onError(e: Throwable) {
+                    mensajeError.value = e.message
+                }
+
+            })
+    }
+
     fun generatePhoto(
         nameImg: String,
         context: Context,
@@ -238,10 +285,20 @@ class SuministroViewModel @Inject constructor(
         longitud: String,
         receive: Int,
         tipo: Int,
-        fachada:Int
+        fachada: Int,
+        suministro: String
     ) {
         Util.generatePhoto(
-            nameImg, context, fechaAsignacion, direccion, latitud, longitud, receive, tipo,fachada
+            nameImg,
+            context,
+            fechaAsignacion,
+            direccion,
+            latitud,
+            longitud,
+            receive,
+            tipo,
+            fachada,
+            suministro
         )
             .subscribeOn(Schedulers.io())
             .observeOn(AndroidSchedulers.mainThread())

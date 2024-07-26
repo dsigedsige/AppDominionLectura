@@ -541,20 +541,20 @@ class FormCorteActivity : AppCompatActivity(), View.OnClickListener {
                             r.grupoIndicenciaCodigoNombre = d.descripcion
                             binding.editTextDialogObservacion.setText(d.descripcion)
                             grupoId = d.iD_DetalleGrupo
-                            if (estado != 3 || estado != 4) {
-                                if (d.iD_DetalleGrupo == 5) {
-                                    binding.layoutMedidor.visibility = VISIBLE
-                                    binding.layoutLectura.visibility = VISIBLE
-                                    binding.layoutNroLectura.visibility = GONE
+
+                            if (d.iD_DetalleGrupo == 5) {
+                                binding.layoutMedidor.visibility = VISIBLE
+                                binding.layoutLectura.visibility = VISIBLE
+                                binding.layoutNroLectura.visibility = GONE
 //                                binding.layoutObservacion.visibility = View.GONE
-                                    binding.editTextLectura.text = null
-                                } else {
-                                    binding.layoutMedidor.visibility = GONE
-                                    binding.layoutLectura.visibility = GONE
-                                    binding.layoutNroLectura.visibility = VISIBLE
-                                    binding.layoutObservacion.visibility = VISIBLE
-                                }
+                                binding.editTextLectura.text = null
+                            } else {
+                                binding.layoutMedidor.visibility = GONE
+                                binding.layoutLectura.visibility = GONE
+                                binding.layoutNroLectura.visibility = VISIBLE
+                                binding.layoutObservacion.visibility = VISIBLE
                             }
+
                             if (pideLectura == "NO") {
                                 binding.editTextLectura.text = null
                                 binding.editTextLectura.isEnabled = false
@@ -566,31 +566,19 @@ class FormCorteActivity : AppCompatActivity(), View.OnClickListener {
                                 r.registro_Desplaza = d.ubicaMedidor.toString()
                                 when (d.ubicaMedidor) {
                                     1 -> binding.editTextUbicacion.setText(
-                                        String.format(
-                                            "%s",
-                                            "Externo"
-                                        )
+                                        String.format("%s", "Externo")
                                     )
 
                                     2 -> binding.editTextUbicacion.setText(
-                                        String.format(
-                                            "%s",
-                                            "Interno"
-                                        )
+                                        String.format("%s", "Interno")
                                     )
 
                                     3 -> binding.editTextUbicacion.setText(
-                                        String.format(
-                                            "%s",
-                                            "Sotano"
-                                        )
+                                        String.format("%s", "Sotano")
                                     )
 
                                     4 -> binding.editTextUbicacion.setText(
-                                        String.format(
-                                            "%s",
-                                            "Azotea"
-                                        )
+                                        String.format("%s", "Azotea")
                                     )
                                 }
                             }

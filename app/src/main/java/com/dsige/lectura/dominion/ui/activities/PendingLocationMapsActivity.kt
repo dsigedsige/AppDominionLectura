@@ -24,10 +24,10 @@ import com.dsige.lectura.dominion.data.local.model.SuministroLectura
 import com.dsige.lectura.dominion.data.local.model.SuministroReconexion
 import com.dsige.lectura.dominion.data.viewModel.SuministroViewModel
 import com.dsige.lectura.dominion.databinding.CardviewResumenMapsBinding
-import com.dsige.lectura.dominion.helper.annotation.Status.Companion.CORTE
-import com.dsige.lectura.dominion.helper.annotation.Status.Companion.LECTURA
-import com.dsige.lectura.dominion.helper.annotation.Status.Companion.RECONEXION
-import com.dsige.lectura.dominion.helper.annotation.Status.Companion.RELECTURA
+import com.dsige.lectura.dominion.helper.Constants.CORTE
+import com.dsige.lectura.dominion.helper.Constants.LECTURA
+import com.dsige.lectura.dominion.helper.Constants.RECONEXION
+import com.dsige.lectura.dominion.helper.Constants.RELECTURA
 import com.google.android.gms.maps.CameraUpdateFactory
 import com.google.android.gms.maps.GoogleMap
 import com.google.android.gms.maps.OnMapReadyCallback

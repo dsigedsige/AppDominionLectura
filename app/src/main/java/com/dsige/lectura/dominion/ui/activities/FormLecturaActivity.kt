@@ -9,6 +9,8 @@ import android.view.LayoutInflater
 import android.view.Menu
 import android.view.MenuItem
 import android.view.View
+import android.view.View.GONE
+import android.view.View.VISIBLE
 import android.widget.TextView
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
@@ -22,6 +24,10 @@ import com.dsige.lectura.dominion.R
 import com.dsige.lectura.dominion.data.local.model.*
 import com.dsige.lectura.dominion.data.viewModel.SuministroViewModel
 import com.dsige.lectura.dominion.databinding.ActivityFormLecturaBinding
+import com.dsige.lectura.dominion.helper.Constants.LECTURA
+import com.dsige.lectura.dominion.helper.Constants.RELECTURA
+import com.dsige.lectura.dominion.helper.Constants.RelecturaValues.MOTIVO
+import com.dsige.lectura.dominion.helper.Constants.RelecturaValues.OBSERVATION
 import com.dsige.lectura.dominion.helper.Gps
 import com.dsige.lectura.dominion.helper.Permission.requestPermissions
 import com.dsige.lectura.dominion.helper.Util
@@ -59,7 +65,7 @@ class FormLecturaActivity : AppCompatActivity(), View.OnClickListener {
                     formRegistro()
                 }
 
-                R.id.editTextDialogObservacion -> dialogSpinner()
+                R.id.editTextDialogObservacion -> dialogSpinner(OBSERVATION)
                 R.id.checkBoxUbicacionInterno -> {
                     if (checkBoxUbicacionInterno.isChecked) {
                         r.registro_Desplaza = "2"
@@ -156,6 +162,7 @@ class FormLecturaActivity : AppCompatActivity(), View.OnClickListener {
             estado = b.getInt("estado")
             ubicacionId = b.getInt("ubicacionId")
             bindUI()
+            setOnClickListeners()
         }
     }
 
@@ -216,7 +223,13 @@ class FormLecturaActivity : AppCompatActivity(), View.OnClickListener {
         }
     }
 
-    private fun dialogSpinner() {
+    private fun setOnClickListeners() {
+        binding.editTextMotivo.setOnClickListener {
+            dialogSpinner(MOTIVO)
+        }
+    }
+
+    private fun dialogSpinner(type: Int) {
         val builder = MaterialAlertDialogBuilder(ContextThemeWrapper(this, R.style.AppTheme))
         @SuppressLint("InflateParams") val v =
             LayoutInflater.from(this).inflate(R.layout.dialog_combo, null)
@@ -236,66 +249,93 @@ class FormLecturaActivity : AppCompatActivity(), View.OnClickListener {
         dialog.show()
 
         with(binding) {
+            when (type) {
+                OBSERVATION -> {
+                    textViewTitulo.text = String.format("%s", "Codigo de Observación")
+                    val detalleGrupoAdapter =
+                        DetalleGrupoAdapter(object : OnItemClickListener.DetalleGrupoListener {
+                            override fun onItemClick(d: DetalleGrupo, view: View, position: Int) {
+                                if (estado == LECTURA) {
+                                    pidePhoto = d.pideFoto
+                                    pideLectura = d.pideLectura
+                                }
+                                r.registro_Constancia = ""
+                                editTextMotivo.text = null
 
-            textViewTitulo.text = String.format("%s", "Codigo de Observación")
-            val detalleGrupoAdapter =
-                DetalleGrupoAdapter(object : OnItemClickListener.DetalleGrupoListener {
-                    override fun onItemClick(d: DetalleGrupo, view: View, position: Int) {
-                        pidePhoto = d.pideFoto
-                        pideLectura = d.pideLectura
-                        r.grupo_Incidencia_Codigo = d.iD_DetalleGrupo.toString()
-                        r.grupoIndicenciaCodigoNombre = d.descripcion
-                        editTextDialogObservacion.setText(d.descripcion)
-                        grupoId = d.iD_DetalleGrupo
+                                r.grupo_Incidencia_Codigo = d.iD_DetalleGrupo.toString()
+                                r.grupoIndicenciaCodigoNombre = d.descripcion
+                                editTextDialogObservacion.setText(d.descripcion)
+                                grupoId = d.iD_DetalleGrupo
 
-                        if (d.iD_DetalleGrupo == 5) {
-                            layoutMedidor.visibility = View.VISIBLE
-                            layoutLectura.visibility = View.VISIBLE
-                            layoutNroLectura.visibility = View.GONE
-                            //                                layoutObservacion.visibility = View.GONE
-                            editTextLectura.text = null
-                        } else {
-                            layoutMedidor.visibility = View.GONE
-                            layoutLectura.visibility = View.GONE
-                            layoutNroLectura.visibility = View.VISIBLE
-                            layoutObservacion.visibility = View.VISIBLE
-                        }
+                                if (d.iD_DetalleGrupo == 5) {
+                                    layoutMedidor.visibility = VISIBLE
+                                    layoutLectura.visibility = VISIBLE
+                                    layoutNroLectura.visibility = GONE
+                                    editTextLectura.text = null
+                                } else {
+                                    layoutMedidor.visibility = GONE
+                                    layoutLectura.visibility = GONE
+                                    layoutNroLectura.visibility = VISIBLE
+                                    layoutObservacion.visibility = VISIBLE
+                                }
 
-                        if (pideLectura == "NO") {
-                            editTextLectura.text = null
-                            editTextLectura.isEnabled = false
-                        } else {
-                            editTextLectura.isEnabled = true
-                        }
+                                if (pideLectura == "NO") {
+                                    editTextLectura.text = null
+                                    editTextLectura.isEnabled = false
+                                } else {
+                                    editTextLectura.isEnabled = true
+                                }
 
-                        if (estado != 1) {
-                            if (d.ubicaMedidor != 0) {
-                                r.registro_Desplaza = d.ubicaMedidor.toString()
-                                when (d.ubicaMedidor) {
-                                    2 -> {
-                                        checkBoxUbicacionInterno.isChecked = true
-                                        checkBoxUbicacionExterno.isChecked = false
-                                    }
+                                if (estado != 1) {
+                                    if (d.ubicaMedidor != 0) {
+                                        r.registro_Desplaza = d.ubicaMedidor.toString()
+                                        when (d.ubicaMedidor) {
+                                            2 -> {
+                                                checkBoxUbicacionInterno.isChecked = true
+                                                checkBoxUbicacionExterno.isChecked = false
+                                            }
 
-                                    1 -> {
-                                        checkBoxUbicacionExterno.isChecked = true
-                                        checkBoxUbicacionInterno.isChecked = false
+                                            1 -> {
+                                                checkBoxUbicacionExterno.isChecked = true
+                                                checkBoxUbicacionInterno.isChecked = false
+                                            }
+                                        }
                                     }
                                 }
+
+                                dialog.dismiss()
                             }
+                        })
+                    recyclerView.adapter = detalleGrupoAdapter
+                    val lecturaEstado =
+                        if (estado == 1 || estado == 7 || estado == 6 || estado == 9 || estado == 10) 1 else estado
+
+                    suministroViewModel.getDetalleGrupoByLectura(lecturaEstado)
+                        .observe(this@FormLecturaActivity) {
+                            detalleGrupoAdapter.addItems(it)
                         }
-
-                        dialog.dismiss()
-                    }
-                })
-            recyclerView.adapter = detalleGrupoAdapter
-            val lecturaEstado =
-                if (estado == 1 || estado == 7 || estado == 6 || estado == 9 || estado == 10) 1 else estado
-
-            suministroViewModel.getDetalleGrupoByLectura(lecturaEstado)
-                .observe(this@FormLecturaActivity) {
-                    detalleGrupoAdapter.addItems(it)
                 }
+
+                MOTIVO -> {
+                    textViewTitulo.text = String.format("%s", "Motivo")
+                    val detalleGrupoAdapter =
+                        DetalleGrupoAdapter(object : OnItemClickListener.DetalleGrupoListener {
+                            override fun onItemClick(d: DetalleGrupo, view: View, position: Int) {
+                                pidePhoto = d.pideFoto
+                                pideLectura = d.pideLectura
+                                r.registro_Constancia = d.iD_DetalleGrupo.toString()
+                                editTextMotivo.setText(d.descripcion)
+                                dialog.dismiss()
+                            }
+                        })
+                    recyclerView.adapter = detalleGrupoAdapter
+
+                    suministroViewModel.getMotivoRelectura(r.grupo_Incidencia_Codigo.toInt())
+                        .observe(this@FormLecturaActivity) {
+                            detalleGrupoAdapter.addItems(it)
+                        }
+                }
+            }
         }
     }
 
@@ -376,6 +416,10 @@ class FormLecturaActivity : AppCompatActivity(), View.OnClickListener {
                 )
             }
 
+            if (estado == RELECTURA) {
+                layoutMotivo.visibility = VISIBLE
+            }
+
             lecturaMax = it.suministro_LecturaMaxima.toDouble()
             lecturaMin = it.suministro_LecturaMinima.toDouble()
 
@@ -399,8 +443,8 @@ class FormLecturaActivity : AppCompatActivity(), View.OnClickListener {
             orden = it.orden
             ordenOperario = it.suministroOperario_Orden
 
-            textViewTelefono.visibility = View.VISIBLE
-            textViewNota.visibility = View.VISIBLE
+            textViewTelefono.visibility = VISIBLE
+            textViewNota.visibility = VISIBLE
             textViewTelefono.text = String.format("Telf : %s", it.telefono)
             textViewNota.text = it.nota
 
@@ -435,13 +479,15 @@ class FormLecturaActivity : AppCompatActivity(), View.OnClickListener {
                             }
                         }
 
-
+                        pidePhoto = d.pidePhoto
+                        pideLectura = d.pideLectura
                         grupoId = d.grupo_Incidencia_Codigo.toInt()
                         editTextDialogObservacion.setText(d.grupoIndicenciaCodigoNombre)
+                        editTextMotivo.setText(d.motivoNombre)
                         if (grupoId == 5) {
-                            layoutMedidor.visibility = View.VISIBLE
-                            layoutLectura.visibility = View.VISIBLE
-                            layoutNroLectura.visibility = View.GONE
+                            layoutMedidor.visibility = VISIBLE
+                            layoutLectura.visibility = VISIBLE
+                            layoutNroLectura.visibility = GONE
                             editTextLectura.text = null
 
                             val obs: List<String> = d.registro_Observacion.split("/")
@@ -450,10 +496,10 @@ class FormLecturaActivity : AppCompatActivity(), View.OnClickListener {
                                 editTextLectura2.setText(obs[1])
                             }
                         } else {
-                            layoutMedidor.visibility = View.GONE
-                            layoutLectura.visibility = View.GONE
-                            layoutNroLectura.visibility = View.VISIBLE
-                            layoutObservacion.visibility = View.VISIBLE
+                            layoutMedidor.visibility = GONE
+                            layoutLectura.visibility = GONE
+                            layoutNroLectura.visibility = VISIBLE
+                            layoutObservacion.visibility = VISIBLE
                             editTextObservacion.setText(d.registro_Observacion)
                         }
 
@@ -467,7 +513,7 @@ class FormLecturaActivity : AppCompatActivity(), View.OnClickListener {
         with(binding) {
             checkBoxUbicacionExterno.isChecked = false
             checkBoxUbicacionInterno.isChecked = false
-            editTextObservacion.setText("")
+            editTextObservacion.text = null
         }
 
         val lecturaEstado =
@@ -481,8 +527,10 @@ class FormLecturaActivity : AppCompatActivity(), View.OnClickListener {
                 override fun onError(e: Throwable) {}
                 override fun onComplete() {}
                 override fun onNext(d: DetalleGrupo) {
-                    pidePhoto = d.pideFoto
-                    pideLectura = d.pideLectura
+                    if (tipo == LECTURA) {
+                        pidePhoto = d.pideFoto
+                        pideLectura = d.pideLectura
+                    }
                     r.grupo_Incidencia_Codigo = d.iD_DetalleGrupo.toString()
                     r.grupoIndicenciaCodigoNombre = d.descripcion
                     with(binding) {
@@ -514,6 +562,9 @@ class FormLecturaActivity : AppCompatActivity(), View.OnClickListener {
                     r.registro_Longitud = gps.getLongitude().toString()
                     r.registro_Lectura = editTextLectura.text.toString()
                     r.registro_Confirmar_Lectura = editTextLectura.text.toString()
+                    r.motivoNombre = editTextMotivo.text.toString()
+                    r.pidePhoto = pidePhoto
+                    r.pideLectura = pideLectura
 
                     r.registro_Observacion = if (grupoId == 5) {
                         editTextMedidor.text.toString() + "/" + editTextLectura2.text.toString()
@@ -521,10 +572,26 @@ class FormLecturaActivity : AppCompatActivity(), View.OnClickListener {
                         editTextObservacion.text.toString()
                     }
 
-                    if (pideLectura == "SI") {
-                        if (editTextLectura.text.toString().isEmpty()) {
-                            Util.toastMensaje(this@FormLecturaActivity, "Digite Lectura..")
+                    if (estado == RELECTURA) {
+                        if (editTextMotivo.text.toString().isEmpty()) {
+                            Util.toastMensaje(this@FormLecturaActivity, "Seleccione Motivo.")
                             return
+                        }
+                    }
+
+                    if (pideLectura == "SI") {
+                        if (estado == LECTURA) {
+                            if (editTextLectura.text.toString().isEmpty()) {
+                                Util.toastMensaje(this@FormLecturaActivity, "Digite Lectura..")
+                            }
+                            return
+                        } else {
+                            if (editTextObservacion.text.toString().isEmpty()) {
+                                Util.toastMensaje(
+                                    this@FormLecturaActivity, "Ingrese una observación"
+                                )
+                                return
+                            }
                         }
                     }
 
@@ -537,7 +604,7 @@ class FormLecturaActivity : AppCompatActivity(), View.OnClickListener {
                     }
 
                     when (estado) {
-                        1, 10 -> validarLectura(lectura, 1)
+                        LECTURA, 10 -> validarLectura(lectura, 1)
                         7 -> validarLectura(lectura, 0)
                         else -> saveRegistro("1", 2)
                     }
@@ -634,6 +701,7 @@ class FormLecturaActivity : AppCompatActivity(), View.OnClickListener {
         intent.putExtra("longitud", longitud)
         intent.putExtra("lecturaId", lecturaId)
         intent.putExtra("namePhoto", namePhoto)
+        intent.putExtra("pidePhoto", pidePhoto)
         startActivity(intent)
         finish()
     }

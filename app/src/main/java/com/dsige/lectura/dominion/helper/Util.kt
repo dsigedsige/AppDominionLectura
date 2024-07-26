@@ -28,6 +28,9 @@ import com.dsige.lectura.dominion.data.workManager.BatteryWork
 import com.dsige.lectura.dominion.data.workManager.GpsWork
 import com.dsige.lectura.dominion.data.workManager.LecturaWork
 import com.dsige.lectura.dominion.data.workManager.PhotosWork
+import com.dsige.lectura.dominion.helper.Constants.LECTURA
+import com.dsige.lectura.dominion.helper.Constants.RECLAMOS
+import com.dsige.lectura.dominion.helper.Constants.RELECTURA
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.snackbar.Snackbar
 import io.reactivex.rxjava3.core.Completable
@@ -95,7 +98,7 @@ object Util {
 
     fun generateImageAsync(context: Context, pathFile: String): Completable {
         return Completable.fromAction {
-            compressImage(context, pathFile, "", "", "")
+            compressImage(context, pathFile, emptyList())
         }
     }
 
@@ -184,7 +187,7 @@ object Util {
                 input.close()
                 out.close()
 
-                compressImage(context, f.absolutePath, "", "", "")
+                compressImage(context, f.absolutePath, emptyList())
 
                 it.onNext("$file.jpg")
                 it.onComplete()
@@ -195,13 +198,26 @@ object Util {
 
     fun generatePhoto(
         nameImg: String, context: Context, fechaAsignacion: String, direccion: String,
-        latitud: String, longitud: String, receive: Int, tipo: Int, fachada: Int
+        latitud: String, longitud: String, receive: Int, tipo: Int, fachada: Int,suministro:String
     ): Observable<Photo> {
         return Observable.create {
             val f = File(getFolder(context), "$nameImg.jpg")
-//            if (f.exists()) {
             val coordenadas = "Latitud : $latitud  Longitud: $longitud"
-            compressImage(context, f.absolutePath, fechaAsignacion, direccion, coordenadas)
+
+            when (tipo) {
+                LECTURA, RELECTURA, RECLAMOS -> compressImage(
+                    context,
+                    f.absolutePath,
+                    listOf("", suministro, direccion, coordenadas)
+                )
+
+                else -> compressImage(
+                    context,
+                    f.absolutePath,
+                    listOf(fechaAsignacion, direccion,coordenadas)
+                )
+            }
+
             val photo = Photo()
             photo.iD_Suministro = receive
             photo.rutaFoto = "$nameImg.jpg"
@@ -214,10 +230,6 @@ object Util {
             photo.tipoEntrada = fachada
             it.onNext(photo)
             it.onComplete()
-//                return@create
-//            }
-//            it.onError(Throwable("No se encontro la foto fisica favor de volver a tomar foto"))
-//            it.onComplete()
         }
     }
 
@@ -341,9 +353,7 @@ object Util {
     private fun compressImage(
         context: Context,
         filePath: String,
-        fecha: String,
-        direccion: String,
-        coordenadas: String
+        data: List<String>,
     ) {
         var scaledBitmap: Bitmap?
 
@@ -410,7 +420,7 @@ object Util {
         val middleY = actualHeight / 2.0f
         val scaleMatrix = Matrix()
         scaleMatrix.setScale(ratioX, ratioY, middleX, middleY)
-        val canvas = Canvas(scaledBitmap!!)
+        val canvas = Canvas(scaledBitmap)
         canvas.setMatrix(scaleMatrix)
 
         canvas.drawBitmap(
@@ -448,32 +458,26 @@ object Util {
         paint.color = Color.WHITE
         paint.setShadowLayer(1f, 0f, 1f, Color.WHITE)
 
-        val gText = if (direccion.isEmpty() && coordenadas.isEmpty()) {
-            String.format(
-                "%s",
-                if (fecha.isEmpty())
-                    getDateTimeFormatString(Date(File(filePath).lastModified()))
-                else
-                    String.format("%s %s", fecha, getHoraActual())
-            )
-        } else {
-            String.format(
-                "%s\n%s\n%s",
-                if (fecha.isEmpty())
-                    getDateTimeFormatString(Date(File(filePath).lastModified()))
-                else
-                    String.format("%s %s", fecha, getHoraActual()),
-                direccion, coordenadas
-            )
+        val paintText = StringBuilder()
+        val currentDate =
+            data.getOrNull(0).takeIf { !it.isNullOrEmpty() }?.let { "$it ${getHoraActual()}" }
+                ?: getDateTimeFormatString(Date(File(filePath).lastModified()))
+
+        paintText.append(currentDate)
+
+        data.forEach {
+            if (it.isNotEmpty()) {
+                paintText.append("\n").append(it)
+            }
         }
 
         val bounds = Rect()
         var noOfLines = 0
-        for (line in gText.split("\n").toTypedArray()) {
+        for (line in paintText.split("\n").toTypedArray()) {
             noOfLines++
         }
 
-        paint.getTextBounds(gText, 0, gText.length, bounds)
+        paint.getTextBounds(paintText.toString(), 0, paintText.length, bounds)
         val x = 10f
         var y: Float = (scaledBitmap.height - bounds.height() * noOfLines + 2).toFloat()
 
@@ -492,7 +496,7 @@ object Util {
         )
 
         // Agregando texto
-        for (line in gText.split("\n").toTypedArray()) {
+        for (line in paintText.split("\n").toTypedArray()) {
             val txt =
                 TextUtils.ellipsize(
                     line,
@@ -503,7 +507,6 @@ object Util {
             canvasPaint.drawText(txt.toString(), x, y, paint)
             y += paint.descent() - paint.ascent()
         }
-
 
         val out: FileOutputStream?
         try {
@@ -534,5 +537,70 @@ object Util {
             inSampleSize++
         }
         return inSampleSize
+    }
+
+    fun getFileFromGallery(
+        nameImg: String,
+        context: Context,
+        fechaAsignacion: String,
+        direccion: String,
+        latitud: String,
+        longitud: String,
+        receive: Int,
+        tipo: Int,
+        fachada: Int,
+        suministro: String,
+        data: Intent
+    ): Observable<Photo> {
+        return Observable.create {
+
+            if (data.data != null) {
+                data.data?.let { returnUri ->
+                    context.contentResolver.query(returnUri, null, null, null, null)
+                }?.use { cursor ->
+                    cursor.moveToFirst()
+                }
+
+                val f = File(getFolder(context), "$nameImg.jpg")
+                val coordenadas = "Latitud : $latitud  Longitud: $longitud"
+
+                val input =
+                    context.contentResolver.openInputStream(data.data!!) as FileInputStream
+                val out = FileOutputStream(f)
+                val inChannel = input.channel
+                val outChannel = out.channel
+                inChannel.transferTo(0, inChannel.size(), outChannel)
+                input.close()
+                out.close()
+
+                when (tipo) {
+                    LECTURA, RELECTURA, RECLAMOS -> compressImage(
+                        context,
+                        f.absolutePath,
+                        listOf("", suministro, direccion, coordenadas)
+                    )
+
+                    else -> compressImage(
+                        context,
+                        f.absolutePath,
+                        listOf(fechaAsignacion, direccion,coordenadas)
+                    )
+                }
+
+                val photo = Photo()
+                photo.iD_Suministro = receive
+                photo.rutaFoto = "$nameImg.jpg"
+                photo.fecha_Sincronizacion_Android = getFechaActual()
+                photo.tipo = tipo
+                photo.estado = 1
+                photo.latitud = latitud
+                photo.longitud = longitud
+                photo.fecha = getFecha()
+                photo.tipoEntrada = fachada
+                it.onNext(photo)
+                it.onComplete()
+                return@create
+            }
+        }
     }
 }

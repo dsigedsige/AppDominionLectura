@@ -4,6 +4,8 @@ import android.content.Context
 import androidx.lifecycle.LiveData
 import com.dsige.lectura.dominion.data.local.AppDataBase
 import com.dsige.lectura.dominion.data.local.model.*
+import com.dsige.lectura.dominion.helper.Constants.RELECTURA
+import com.dsige.lectura.dominion.helper.Constants.RelecturaValues.GROUP_NINE
 import com.dsige.lectura.dominion.helper.Mensaje
 import com.dsige.lectura.dominion.helper.Util
 import com.dsige.lectura.dominion.helper.noInternet
@@ -126,18 +128,22 @@ class AppRepoImp(private val apiService: ApiService, private val dataBase: AppDa
                         s.size = dataBase.lecturaDao().getSuministroLecturaSize()
                         list.add(s)
                     }
+
                     "Relectura" -> {
                         s.size = dataBase.lecturaDao().getSuministroRelecturaSize()
                         list.add(s)
                     }
+
                     "Cortes" -> {
                         s.size = dataBase.corteDao().getSuministroCorteSize()
                         list.add(s)
                     }
+
                     "Reconexiones" -> {
                         s.size = dataBase.reconexionDao().getSuministroReconexionSize()
                         list.add(s)
                     }
+
                     "Grandes Clientes" -> {
                         s.size = dataBase.grandesClientesDao().getGrandesClientesSize()
                         list.add(s)
@@ -188,6 +194,10 @@ class AppRepoImp(private val apiService: ApiService, private val dataBase: AppDa
 
     override fun getMotivos(): LiveData<List<Motivo>> {
         return dataBase.motivoDao().getMotivos()
+    }
+
+    override fun getMotivoRelectura(id: Int): LiveData<List<DetalleGrupo>> {
+        return dataBase.detalleGrupoDao().getDetalleGrupoByRelectura(GROUP_NINE, id)
     }
 
     override fun getDetalleGrupoByLectura(estado: Int): LiveData<List<DetalleGrupo>> {
@@ -419,6 +429,7 @@ class AppRepoImp(private val apiService: ApiService, private val dataBase: AppDa
                         6 -> dataBase.lecturaDao().getSuministroUltimoActivo("1", 1, 1)
                         10 -> dataBase.lecturaDao()
                             .getSuministroUltimoActivo(estado.toString(), estado, 0)
+
                         else -> dataBase.lecturaDao()
                             .getSuministroUltimoActivo(estado.toString(), estado, 0)
                     }
@@ -436,6 +447,7 @@ class AppRepoImp(private val apiService: ApiService, private val dataBase: AppDa
                         6 -> dataBase.lecturaDao().getSuministroLeftTask("1", 1, 1, orden)
                         10 -> dataBase.lecturaDao()
                             .getSuministroLeftTask(estado.toString(), estado, 0, orden)
+
                         else -> dataBase.lecturaDao()
                             .getSuministroLeftTask(estado.toString(), estado, 0, orden)
                     }
@@ -478,6 +490,7 @@ class AppRepoImp(private val apiService: ApiService, private val dataBase: AppDa
                         6 -> dataBase.lecturaDao().getSuministroPrimeroActivo("1", 1, 1)
                         10 -> dataBase.lecturaDao()
                             .getSuministroPrimeroActivo(estado.toString(), estado, 0)
+
                         else -> dataBase.lecturaDao()
                             .getSuministroPrimeroActivo(estado.toString(), estado, 0)
                     }
@@ -495,6 +508,7 @@ class AppRepoImp(private val apiService: ApiService, private val dataBase: AppDa
                         6 -> dataBase.lecturaDao().getSuministroRightTask("1", 1, 1, orden)
                         10 -> dataBase.lecturaDao()
                             .getSuministroRightTask(estado.toString(), estado, 0, orden)
+
                         else -> dataBase.lecturaDao()
                             .getSuministroRightTask(estado.toString(), estado, 0, orden)
                     }
@@ -527,8 +541,10 @@ class AppRepoImp(private val apiService: ApiService, private val dataBase: AppDa
                 when {
                     r.tipo <= 2 -> dataBase.lecturaDao()
                         .updateActivoSuministroLectura(r.iD_Suministro, 0)
+
                     r.tipo == 3 -> dataBase.corteDao()
                         .updateActivoSuministroCortes(r.iD_Suministro, 0)
+
                     r.tipo == 4 -> dataBase.reconexionDao()
                         .updateActivoSuministroReconexion(r.iD_Suministro, 0)
                 }
@@ -549,8 +565,10 @@ class AppRepoImp(private val apiService: ApiService, private val dataBase: AppDa
                 when (tipo) {
                     3 -> dataBase.corteDao()
                         .updateActivoSuministroCortes(id, 0)
+
                     4 -> dataBase.reconexionDao()
                         .updateActivoSuministroReconexion(id, 0)
+
                     else -> dataBase.lecturaDao()
                         .updateActivoSuministroLectura(id, 0)
                 }
@@ -630,10 +648,13 @@ class AppRepoImp(private val apiService: ApiService, private val dataBase: AppDa
             when (t.codigoRetorno) {
                 1, 2 -> dataBase.lecturaDao()
                     .updateActivoSuministroLectura(t.codigo, 0)
+
                 3 -> dataBase.corteDao()
                     .updateActivoSuministroCortes(t.codigo, 0)
+
                 4 -> dataBase.reconexionDao()
                     .updateActivoSuministroReconexion(t.codigo, 0)
+
                 else -> dataBase.lecturaDao()
                     .updateActivoSuministroLectura(t.codigo, 0)
             }

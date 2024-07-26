@@ -60,4 +60,21 @@
         android:layout_margin="16dp"
         android:text="@string/save"
         app:icon="@drawable/baseline_save_24" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnGallery"
+        style="@style/Widget.Material3.Button.IconButton.Filled"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="start|bottom"
+        android:layout_margin="16dp"
+        android:contentDescription="@string/img"
+        android:paddingStart="8dp"
+        android:paddingEnd="8dp"
+        android:text="@string/gallery"
+        android:visibility="gone"
+        app:icon="@drawable/ic_attach"
+        app:iconGravity="end"
+        tools:ignore="RtlCompat"
+        tools:visibility="visible" />
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

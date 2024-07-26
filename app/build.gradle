@@ -10,11 +10,13 @@ plugins {
     id 'com.google.dagger.hilt.android'
 }
 android {
-    compileSdkVersion 33
+    namespace "com.dsige.lectura.dominion"
+    compileSdk 34
+
     defaultConfig {
         applicationId "com.dsige.lectura.dominion"
         minSdkVersion 23
-        targetSdkVersion 33
+        targetSdkVersion 34
         versionCode 24
         versionName "2.0.2"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
@@ -35,19 +37,20 @@ android {
     }
 
     kotlinOptions {
-        jvmTarget = JavaVersion.VERSION_1_8.toString()
+        jvmTarget = JavaVersion.VERSION_17.toString()
     }
 
     compileOptions {
-        sourceCompatibility JavaVersion.VERSION_1_8
-        targetCompatibility JavaVersion.VERSION_1_8
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
     }
 
     viewBinding {
         enabled true
     }
+    namespace 'com.dsige.lectura.dominion'
 
-    applicationVariants.all { variant ->
+    applicationVariants.configureEach { variant ->
         variant.outputs.each { output ->
             def date = new Date().format('HHmmss', TimeZone.getTimeZone("GMT-5"))
             def time = new Date().format('ddMMyyyy', TimeZone.getTimeZone("GMT-5"))
@@ -86,15 +89,9 @@ dependencies {
     implementation "androidx.activity:activity-ktx:1.7.1"
     implementation 'androidx.fragment:fragment-ktx:1.6.0-rc01'
 
-    // Dagger
-//    implementation "com.google.dagger:dagger:2.45"
-//    kapt "com.google.dagger:dagger-compiler:2.45"
-//    implementation "com.google.dagger:dagger-android-support:2.45"
-//    kapt "com.google.dagger:dagger-android-processor:2.45"
-
     // Hilt
-    implementation "com.google.dagger:hilt-android:2.44"
-    kapt "com.google.dagger:hilt-compiler:2.44"
+    implementation "com.google.dagger:hilt-android:2.49"
+    kapt "com.google.dagger:hilt-compiler:2.48"
     // Rx Java and Retrofit
     implementation 'io.reactivex.rxjava3:rxandroid:3.0.0'
     // Because RxAndroid releases are few and far between, it is recommended you also
@@ -108,7 +105,7 @@ dependencies {
     implementation 'com.squareup.retrofit2:adapter-rxjava3:2.9.0'
 
     //firebase
-    implementation platform('com.google.firebase:firebase-bom:26.4.0')
+    implementation platform('com.google.firebase:firebase-bom:33.1.2')
     implementation 'com.google.firebase:firebase-config-ktx'
     implementation 'com.google.firebase:firebase-analytics-ktx'
     implementation 'com.google.firebase:firebase-crashlytics-ktx'
@@ -119,8 +116,8 @@ dependencies {
     //Permission
     implementation 'com.guolindev.permissionx:permissionx:1.7.1'
     // work manager
-    implementation "androidx.work:work-runtime-ktx:2.8.1"
+    implementation "androidx.work:work-runtime-ktx:2.9.0"
     testImplementation 'junit:junit:4.13.2'
-    androidTestImplementation 'androidx.test.ext:junit:1.1.5'
-    androidTestImplementation 'androidx.test.espresso:espresso-core:3.5.1'
+    androidTestImplementation 'androidx.test.ext:junit:1.2.1'
+    androidTestImplementation 'androidx.test.espresso:espresso-core:3.6.1'
 }

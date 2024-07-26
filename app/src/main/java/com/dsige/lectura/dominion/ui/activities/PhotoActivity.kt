@@ -4,6 +4,7 @@ import android.Manifest
 import android.annotation.SuppressLint
 import android.content.Intent
 import android.location.Address
+import android.location.Geocoder
 import android.os.Build
 import android.os.Bundle
 import android.os.StrictMode
@@ -12,6 +13,8 @@ import android.view.KeyEvent
 import android.view.LayoutInflater
 import android.view.Menu
 import android.view.View
+import android.view.View.GONE
+import android.view.View.VISIBLE
 import android.widget.TextView
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
@@ -27,12 +30,16 @@ import com.dsige.lectura.dominion.R
 import com.dsige.lectura.dominion.data.local.model.Photo
 import com.dsige.lectura.dominion.data.viewModel.SuministroViewModel
 import com.dsige.lectura.dominion.databinding.ActivityPhotoBinding
+import com.dsige.lectura.dominion.helper.Constants.LECTURA
+import com.dsige.lectura.dominion.helper.Constants.RECLAMOS
+import com.dsige.lectura.dominion.helper.Constants.RELECTURA
+import com.dsige.lectura.dominion.helper.Constants.CORTE
+import com.dsige.lectura.dominion.helper.Constants.GALLERY
+import com.dsige.lectura.dominion.helper.Constants.PHOTO
+import com.dsige.lectura.dominion.helper.Constants.RECONEXION
 import com.dsige.lectura.dominion.helper.Gps
 import com.dsige.lectura.dominion.helper.Permission.requestPermissions
 import com.dsige.lectura.dominion.helper.Util
-import com.dsige.lectura.dominion.helper.annotation.Status.Companion.CORTE
-import com.dsige.lectura.dominion.helper.annotation.Status.Companion.LECTURA
-import com.dsige.lectura.dominion.helper.annotation.Status.Companion.RECONEXION
 import com.dsige.lectura.dominion.ui.adapters.PhotoAdapter
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import dagger.hilt.android.AndroidEntryPoint
@@ -42,6 +49,7 @@ import io.reactivex.rxjava3.disposables.Disposable
 import io.reactivex.rxjava3.schedulers.Schedulers
 import java.io.File
 import java.io.IOException
+import java.util.Locale
 
 @AndroidEntryPoint
 class PhotoActivity : AppCompatActivity(), View.OnClickListener {
@@ -78,14 +86,13 @@ class PhotoActivity : AppCompatActivity(), View.OnClickListener {
                     extendedPermissions.toTypedArray(),
                     getString(R.string.dialog_accept_permission)
                 ) {
-                    formPhoto()
+                    formPhoto(PHOTO)
                 }
             }
         }
     }
 
-
-    private fun formPhoto() {
+    private fun formPhoto(type: Int) {
         val gps = Gps(this)
         if (gps.isLocationEnabled()) {
             if (tipo == CORTE || tipo == RECONEXION) {
@@ -100,15 +107,47 @@ class PhotoActivity : AppCompatActivity(), View.OnClickListener {
                 }
             }
 
+            val isLocation = tipo == RELECTURA || tipo == RECLAMOS || tipo == LECTURA
+            if (isLocation) {
+                latitud = gps.getLatitude().toString()
+                longitud = gps.getLongitude().toString()
+                getAddressFromCoordinates(gps.getLatitude(), gps.getLongitude(), type)
+                return
+            }
+
+            validateSizePhotos(type)
         } else {
             gps.showSettingsAlert(this)
             return
         }
+    }
+
+    private fun getAddressFromCoordinates(latitude: Double, longitude: Double, type: Int) {
+        val geocoder = Geocoder(this, Locale.getDefault())
+        try {
+            val addresses = geocoder.getFromLocation(latitude, longitude, 1)
+            if (!addresses.isNullOrEmpty()) {
+                val address = addresses[0]
+                val addressLines =
+                    (0..address.maxAddressLineIndex).map { address.getAddressLine(it) }
+                val fullAddress = addressLines.joinToString(separator = "\n")
+                direction = fullAddress
+            } else {
+                direction = "No hay data"
+            }
+        } catch (e: Exception) {
+            e.printStackTrace()
+            direction = "Exception ${e.message}"
+        }
+
+        validateSizePhotos(type)
+    }
+
+    private fun validateSizePhotos(type: Int) {
         binding.buttonPhoto.visibility = View.INVISIBLE
         when (tipo) {
             LECTURA -> {
                 val maxAllowedPhotos = if (isPhotoFachada == 1) 2 else 1
-
                 if (cantidad < maxAllowedPhotos) {
                     goCamera()
                 } else {
@@ -116,7 +155,18 @@ class PhotoActivity : AppCompatActivity(), View.OnClickListener {
                 }
             }
 
-            2, 9, 10 -> {
+            RELECTURA -> {
+                if (cantidad < 2) {
+                    when (type) {
+                        PHOTO -> goCamera()
+                        else -> openGallery()
+                    }
+                } else {
+                    suministroViewModel.setAlert("Máximo 2 fotos")
+                }
+            }
+
+            9, 10 -> {
                 if (cantidad < 1) {
                     goCamera()
                 } else
@@ -150,7 +200,17 @@ class PhotoActivity : AppCompatActivity(), View.OnClickListener {
                 }
             }
 
-            2, 9, 10 -> {
+            RELECTURA -> {
+                val requiredPhotos = if (pidePhoto == "SI") 2 else 1
+
+                if (cantidad == requiredPhotos) {
+                    updateData(receive, tipo, true)
+                } else {
+                    suministroViewModel.setAlert("Se requiere $requiredPhotos foto${if (requiredPhotos > 1) "s" else ""}")
+                }
+            }
+
+            9, 10 -> {
                 if (cantidad == 1) {
                     updateData(receive, tipo, true)
                 } else
@@ -211,6 +271,7 @@ class PhotoActivity : AppCompatActivity(), View.OnClickListener {
     private var addressText: String = ""
     private var isPhotoFachada: Int = 0
     private var amountFotoFachada: Int = 0
+    private var pidePhoto: String = ""
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
@@ -220,22 +281,12 @@ class PhotoActivity : AppCompatActivity(), View.OnClickListener {
         outState.putString("fechaAsignacion", fechaAsignacion)
         outState.putString("latitud", latitud)
         outState.putString("longitud", longitud)
+        outState.putString("pidePhoto", pidePhoto)
         outState.putInt("receive", receive)
         outState.putInt("tipo", tipo)
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        savedInstanceState?.apply {
-            nameImg = getString("nameImg", "")
-            direction = getString("fileName", "")
-            nameImg = getString("nameImg", "")
-            parentId = getInt("parentId", 0)
-            fechaAsignacion = getString("fechaAsignacion", "")
-            latitud = getString("latitud", "")
-            longitud = getString("longitud", "")
-            receive = getInt("receive", 0)
-            tipo = getInt("tipo", 0)
-        }
         super.onCreate(savedInstanceState)
         setContentView(binding.root)
         val b = intent.extras
@@ -248,12 +299,19 @@ class PhotoActivity : AppCompatActivity(), View.OnClickListener {
             estado = b.getInt("estado")
             suministro = b.getString("suministro", "")
             fechaAsignacion = b.getString("fechaAsignacion", "")
-            direction = b.getString("direccion", "")
+
+            val isLocation = tipo == RELECTURA || tipo == RECLAMOS || tipo == LECTURA
+            if (!isLocation) {
+                latitud = b.getString("latitud", "")
+                longitud = b.getString("longitud", "")
+                direction = b.getString("direccion", "")
+            }
+
             ubicacionId = b.getInt("ubicacionId")
-            latitud = b.getString("latitud", "")
-            longitud = b.getString("longitud", "")
             lecturaId = b.getString("lecturaId", "")
             namePhoto = b.getString("namePhoto", "")
+            pidePhoto = b.getString("pidePhoto", "")
+            setOnClickListeners()
             bindUI(receive, tipo)
         }
     }
@@ -324,23 +382,29 @@ class PhotoActivity : AppCompatActivity(), View.OnClickListener {
 
             checkIsPhotoFachada(isPhotoFachada == 1 && amountFotoFachada == 0)
 
+            if (tipo == RELECTURA && pidePhoto == "SI" && it.size == 1) {
+                binding.btnGallery.visibility = VISIBLE
+            } else {
+                binding.btnGallery.visibility = GONE
+            }
+
             photoAdapter.addItems(it)
         }
 
         suministroViewModel.mensajeAlert.observe(this) {
-            binding.buttonPhoto.visibility = View.VISIBLE
+            binding.buttonPhoto.visibility = VISIBLE
             Util.dialogMensaje(this, "Mensaje", it)
         }
         suministroViewModel.mensajeError.observe(this) {
             if (it != null) {
-                binding.buttonPhoto.visibility = View.VISIBLE
+                binding.buttonPhoto.visibility = VISIBLE
                 closeLoad()
                 Util.toastMensaje(this, it)
             }
         }
         suministroViewModel.mensajeSuccess.observe(this) {
             if (it != null) {
-                binding.buttonPhoto.visibility = View.VISIBLE
+                binding.buttonPhoto.visibility = VISIBLE
                 closeLoad()
                 if (it == "firma") {
                     val intent = Intent(this@PhotoActivity, ReconexionFirmActivity::class.java)
@@ -363,6 +427,34 @@ class PhotoActivity : AppCompatActivity(), View.OnClickListener {
                 }
                 Util.toastMensaje(this, it)
             }
+        }
+    }
+
+    private fun setOnClickListeners() {
+        binding.btnGallery.setOnClickListener {
+
+            val commonPermissions = arrayOf(
+                Manifest.permission.ACCESS_FINE_LOCATION
+            )
+
+            val extendedPermissions = commonPermissions.toMutableList()
+
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+                extendedPermissions.addAll(
+                    arrayOf(
+                        Manifest.permission.READ_EXTERNAL_STORAGE,
+                        Manifest.permission.WRITE_EXTERNAL_STORAGE
+                    )
+                )
+            }
+
+            requestPermissions(
+                extendedPermissions.toTypedArray(),
+                getString(R.string.dialog_accept_permission)
+            ) {
+                formPhoto(GALLERY)
+            }
+
         }
     }
 
@@ -426,15 +518,13 @@ class PhotoActivity : AppCompatActivity(), View.OnClickListener {
     }
 
     private fun closeLoad() {
-        if (dialog != null) {
-            if (dialog!!.isShowing) {
-                dialog!!.dismiss()
-            }
+        if (dialog?.isShowing == true) {
+            dialog?.dismiss()
         }
     }
 
     private fun confirmDeletePhoto(p: Photo) {
-        val dialog = MaterialAlertDialogBuilder(this)
+        MaterialAlertDialogBuilder(this)
             .setTitle("Mensaje")
             .setMessage("Estas seguro de Eliminar esta foto ?")
             .setPositiveButton("SI") { dialog, _ ->
@@ -443,8 +533,7 @@ class PhotoActivity : AppCompatActivity(), View.OnClickListener {
             }
             .setNegativeButton("NO") { dialog, _ ->
                 dialog.cancel()
-            }
-        dialog.show()
+            }.show()
     }
 
     private fun goCamera() {
@@ -479,13 +568,13 @@ class PhotoActivity : AppCompatActivity(), View.OnClickListener {
                             e.printStackTrace()
                         }
                     }
-                    resultLauncher.launch(takePictureIntent)
+                    cameraResultLauncher.launch(takePictureIntent)
                 }
             }
         }
     }
 
-    private val resultLauncher =
+    private val cameraResultLauncher =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
             if (result.resultCode == RESULT_OK) {
                 suministroViewModel.generatePhoto(
@@ -497,10 +586,11 @@ class PhotoActivity : AppCompatActivity(), View.OnClickListener {
                     longitud = longitud,
                     receive = receive,
                     tipo = tipo,
-                    fachada = isPhotoFachada
+                    fachada = isPhotoFachada,
+                    suministro = suministro
                 )
             }
-            binding.buttonPhoto.visibility = View.VISIBLE
+            binding.buttonPhoto.visibility = VISIBLE
         }
 
     private fun updateData(receive: Int, tipo: Int, guardar: Boolean) {
@@ -537,8 +627,8 @@ class PhotoActivity : AppCompatActivity(), View.OnClickListener {
 
     private fun siguienteOrden(tipo: Int, estado: Int) {
         val nombre = when (estado) {
-            1 -> "Lectura Normales"
-            2 -> "Relectura"
+            LECTURA -> "Lectura Normales"
+            RELECTURA -> "Relectura"
             CORTE -> "Cortes"
             RECONEXION -> "Reconexión"
             6 -> "Lectura Observadas"
@@ -611,10 +701,47 @@ class PhotoActivity : AppCompatActivity(), View.OnClickListener {
     }
 
     private fun showLayoutPhotoFachada() {
-        binding.tvPhotoFachada.visibility = View.VISIBLE
+        binding.tvPhotoFachada.visibility = VISIBLE
     }
 
     private fun hideLayoutPhotoFachada() {
-        binding.tvPhotoFachada.visibility = View.GONE
+        binding.tvPhotoFachada.visibility = GONE
     }
+
+    private fun openGallery() {
+        nameImg = Util.getFechaSuministroNew(
+                if (isPhotoFachada == 1 && amountFotoFachada == 0) "F_$namePhoto" else namePhoto,
+                lecturaId,
+                cantidad + 1
+            )
+
+        val i = Intent(Intent.ACTION_GET_CONTENT)
+        i.type = "image/*"
+        i.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, false)
+        i.putExtra(Intent.EXTRA_LOCAL_ONLY, true)
+        galleryResultLauncher.launch(i)
+    }
+
+
+    private val galleryResultLauncher =
+        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+            if (result.resultCode == RESULT_OK) {
+                val data = result.data
+                if (data != null) {
+                    suministroViewModel.getFileFromGallery(
+                        nameImg = nameImg,
+                        context = this@PhotoActivity,
+                        fechaAsignacion = fechaAsignacion,
+                        direccion = if (tipo == CORTE || tipo == RECONEXION) addressText else direction,
+                        latitud = latitud,
+                        longitud = longitud,
+                        receive = receive,
+                        tipo = tipo,
+                        fachada = isPhotoFachada,
+                        suministro = suministro,
+                        data = data
+                    )
+                }
+            }
+        }
 }

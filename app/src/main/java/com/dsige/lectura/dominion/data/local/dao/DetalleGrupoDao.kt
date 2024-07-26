@@ -25,6 +25,9 @@ interface DetalleGrupoDao {
     @Query("SELECT * FROM DetalleGrupo WHERE id_Servicio=:e AND grupo =:s")
     fun getDetalleGrupoByMotivoTask(e: Int, s: String): DetalleGrupo
 
+    @Query("SELECT * FROM DetalleGrupo WHERE grupo =:grupoId AND parentId=:id")
+    fun getDetalleGrupoByRelectura(grupoId: String, id: Int): LiveData<List<DetalleGrupo>>
+
     @Query("SELECT * FROM DetalleGrupo WHERE parentId=:i")
     fun getDetalleGrupoByParentId(i: Int): LiveData<List<DetalleGrupo>>
 

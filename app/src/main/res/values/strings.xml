@@ -211,4 +211,6 @@
     <string name="go">Ir</string>
     <string name="solo_tomar_foto">Solo Tomar Foto</string>
     <string name="foto_de_fachada">Foto de Fachada</string>
+    <string name="open_gallery">Abrir Galeria</string>
+    <string name="gallery">Galeria</string>
 </resources>
