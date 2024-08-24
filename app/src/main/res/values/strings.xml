@@ -213,4 +213,5 @@
     <string name="foto_de_fachada">Foto de Fachada</string>
     <string name="open_gallery">Abrir Galeria</string>
     <string name="gallery">Galeria</string>
+    <string name="fab_map">fab_map</string>
 </resources>

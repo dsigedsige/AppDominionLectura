@@ -461,7 +461,7 @@ class FormLecturaActivity : AppCompatActivity(), View.OnClickListener {
                     override fun onComplete() {}
                     override fun onSubscribe(d: Disposable) {}
                     override fun onError(e: Throwable) {
-                        getComboObservacion()
+                        getComboObservation()
                     }
 
                     override fun onNext(d: Registro) {
@@ -509,7 +509,7 @@ class FormLecturaActivity : AppCompatActivity(), View.OnClickListener {
         }
     }
 
-    private fun getComboObservacion() {
+    private fun getComboObservation() {
         with(binding) {
             checkBoxUbicacionExterno.isChecked = false
             checkBoxUbicacionInterno.isChecked = false
@@ -583,8 +583,8 @@ class FormLecturaActivity : AppCompatActivity(), View.OnClickListener {
                         if (estado == LECTURA) {
                             if (editTextLectura.text.toString().isEmpty()) {
                                 Util.toastMensaje(this@FormLecturaActivity, "Digite Lectura..")
+                                return
                             }
-                            return
                         } else {
                             if (editTextObservacion.text.toString().isEmpty()) {
                                 Util.toastMensaje(
