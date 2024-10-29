@@ -537,14 +537,14 @@ class PhotoActivity : AppCompatActivity(), View.OnClickListener {
     }
 
     private fun goCamera() {
-        nameImg = if (tipo == CORTE || tipo == RECONEXION)
-            Util.getFechaSuministro(suministro.toInt(), tipo, fechaAsignacion)
-        else
-            Util.getFechaSuministroNew(
+        nameImg = when (tipo) {
+            CORTE, RECONEXION -> Util.getFechaSuministro(suministro.toInt(), tipo, fechaAsignacion)
+            else -> Util.getFechaSuministroNew(
                 if (isPhotoFachada == 1 && amountFotoFachada == 0) "F_$namePhoto" else namePhoto,
                 lecturaId,
                 cantidad + 1
             )
+        }
 
         Intent(MediaStore.ACTION_IMAGE_CAPTURE).also { takePictureIntent ->
             takePictureIntent.resolveActivity(this.packageManager)?.also {

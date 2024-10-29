@@ -37,7 +37,6 @@
         android:contentDescription="@string/img"
         android:elevation="8dp"
         android:ellipsize="end"
-        android:lines="1"
         android:textColor="@color/colorWhite"
         android:textSize="17sp"
         android:textStyle="bold"

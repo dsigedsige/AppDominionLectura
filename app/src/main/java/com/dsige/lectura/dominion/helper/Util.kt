@@ -198,23 +198,29 @@ object Util {
 
     fun generatePhoto(
         nameImg: String, context: Context, fechaAsignacion: String, direccion: String,
-        latitud: String, longitud: String, receive: Int, tipo: Int, fachada: Int,suministro:String
+        latitud: String, longitud: String, receive: Int, tipo: Int, fachada: Int, suministro: String
     ): Observable<Photo> {
         return Observable.create {
             val f = File(getFolder(context), "$nameImg.jpg")
             val coordenadas = "Latitud : $latitud  Longitud: $longitud"
 
             when (tipo) {
-                LECTURA, RELECTURA, RECLAMOS -> compressImage(
+                LECTURA, RECLAMOS -> compressImage(
                     context,
                     f.absolutePath,
                     listOf("", suministro, direccion, coordenadas)
                 )
 
+                RELECTURA -> compressImage(
+                    context,
+                    f.absolutePath,
+                    listOf(getAssignmentDate(fechaAsignacion), suministro, direccion, coordenadas)
+                )
+
                 else -> compressImage(
                     context,
                     f.absolutePath,
-                    listOf(fechaAsignacion, direccion,coordenadas)
+                    listOf(getAssignmentDate(fechaAsignacion), direccion, coordenadas)
                 )
             }
 
@@ -327,6 +333,11 @@ object Util {
             1, 10 -> String.format("%s_%s_%s%s", id, tipo, fecha.replace("/", ""), fechaActual)
             else -> String.format("%s_%s_%s", id, tipo, fechaActual)
         }
+    }
+
+    private fun getAssignmentDate(dateString: String): String {
+        val timeFormat = SimpleDateFormat("hh:mm a", Locale.getDefault())
+        return "$dateString ${timeFormat.format(Date())}"
     }
 
     fun getFechaSuministroNew(nombrePhoto: String, lecturaId: String, countPhoto: Int): String {
@@ -459,13 +470,11 @@ object Util {
         paint.setShadowLayer(1f, 0f, 1f, Color.WHITE)
 
         val paintText = StringBuilder()
-        val currentDate =
-            data.getOrNull(0).takeIf { !it.isNullOrEmpty() }?.let { "$it ${getHoraActual()}" }
-                ?: getDateTimeFormatString(Date(File(filePath).lastModified()))
-
+        val currentDate = data.getOrNull(0)?.takeIf { it.isNotEmpty() }
+            ?: getDateTimeFormatString(Date())
         paintText.append(currentDate)
 
-        data.forEach {
+        data.drop(1).forEach {
             if (it.isNotEmpty()) {
                 paintText.append("\n").append(it)
             }
@@ -583,7 +592,7 @@ object Util {
                     else -> compressImage(
                         context,
                         f.absolutePath,
-                        listOf(fechaAsignacion, direccion,coordenadas)
+                        listOf(fechaAsignacion, direccion, coordenadas)
                     )
                 }
 
