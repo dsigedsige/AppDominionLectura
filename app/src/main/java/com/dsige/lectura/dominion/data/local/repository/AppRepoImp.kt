@@ -4,8 +4,12 @@ import android.content.Context
 import androidx.lifecycle.LiveData
 import com.dsige.lectura.dominion.data.local.AppDataBase
 import com.dsige.lectura.dominion.data.local.model.*
-import com.dsige.lectura.dominion.helper.Constants.RELECTURA
+import com.dsige.lectura.dominion.helper.Constants.AVISOS
+import com.dsige.lectura.dominion.helper.Constants.CORTE
+import com.dsige.lectura.dominion.helper.Constants.RECONEXION
+import com.dsige.lectura.dominion.helper.Constants.RECUPEROS
 import com.dsige.lectura.dominion.helper.Constants.RelecturaValues.GROUP_NINE
+import com.dsige.lectura.dominion.helper.Constants.TAPAS
 import com.dsige.lectura.dominion.helper.Mensaje
 import com.dsige.lectura.dominion.helper.Util
 import com.dsige.lectura.dominion.helper.noInternet
@@ -160,8 +164,10 @@ class AppRepoImp(private val apiService: ApiService, private val dataBase: AppDa
         return Observable.create {
             val count = dataBase.lecturaDao().getSuministroLecturaNormalSize()
             val countObservada = dataBase.lecturaDao().getSuministroObservadaSize()
-            val countReclamos = dataBase.lecturaDao().getSuministroReclamosSize()
-            val data = intArrayOf(count, countObservada, countReclamos)
+            val countTapas = dataBase.lecturaDao().getSuministroTapasSize()
+            val countRecuperos = dataBase.lecturaDao().getSuministroRecuperosSize()
+            val countAvisos = dataBase.lecturaDao().getSuministroAvisosSize()
+            val data = intArrayOf(count, countObservada, countTapas, countRecuperos, countAvisos)
             it.onNext(data)
             it.onComplete()
         }
@@ -188,8 +194,16 @@ class AppRepoImp(private val apiService: ApiService, private val dataBase: AppDa
         return dataBase.reconexionDao().getSuministroReconexion(estado, i)
     }
 
-    override fun getSuministroReclamos(e: String, i: Int): LiveData<List<SuministroLectura>> {
-        return dataBase.lecturaDao().getSuministroReclamos(e, i)
+    override fun getSuministroTapas(e: String, i: Int): LiveData<List<SuministroLectura>> {
+        return dataBase.lecturaDao().getSuministroTapas(e, i)
+    }
+
+    override fun getSuministroRecuperos(e: String, i: Int): LiveData<List<SuministroLectura>> {
+        return dataBase.lecturaDao().getSuministroRecuperos(e, i)
+    }
+
+    override fun getSuministroAvisos(e: String, i: Int): LiveData<List<SuministroLectura>> {
+        return dataBase.lecturaDao().getSuministroAvisos(e, i)
     }
 
     override fun getMotivos(): LiveData<List<Motivo>> {
@@ -413,25 +427,27 @@ class AppRepoImp(private val apiService: ApiService, private val dataBase: AppDa
     override fun getSuministroLeft(estado: Int, orden: Int, suministroOrden: Int): Observable<Int> {
         return Observable.create {
             val primero = when (estado) {
-                3 -> dataBase.corteDao().getSuministroPrimero()
-                4 -> dataBase.reconexionDao().getSuministroPrimero()
+                CORTE -> dataBase.corteDao().getSuministroPrimero()
+                RECONEXION -> dataBase.reconexionDao().getSuministroPrimero()
+                TAPAS -> dataBase.lecturaDao().getFirstTapas()
+                RECUPEROS -> dataBase.lecturaDao().getFirstRecuperos()
+                AVISOS -> dataBase.lecturaDao().getFirstAvisos()
                 else -> when (estado) {
                     6 -> dataBase.lecturaDao().getSuministroPrimero("1", 1, 1)
-                    10 -> dataBase.lecturaDao().getSuministroPrimero(estado.toString(), estado, 0)
                     else -> dataBase.lecturaDao().getSuministroPrimero(estado.toString(), estado, 0)
                 }
             }
             if (orden <= primero) {
                 val p = when (estado) {
-                    3 -> dataBase.corteDao().getSuministroUltimoActivo()
-                    4 -> dataBase.reconexionDao().getSuministroUltimoActivo()
+                    CORTE -> dataBase.corteDao().getSuministroUltimo()
+                    RECONEXION -> dataBase.reconexionDao().getSuministroUltimo()
+                    TAPAS -> dataBase.lecturaDao().getLastActiveTapas()
+                    RECUPEROS -> dataBase.lecturaDao().getLastActiveRecuperos()
+                    AVISOS -> dataBase.lecturaDao().getLastActiveAvisos()
                     else -> when (estado) {
-                        6 -> dataBase.lecturaDao().getSuministroUltimoActivo("1", 1, 1)
-                        10 -> dataBase.lecturaDao()
-                            .getSuministroUltimoActivo(estado.toString(), estado, 0)
-
+                        6 -> dataBase.lecturaDao().getSuministroUltimo("1", 1, 1)
                         else -> dataBase.lecturaDao()
-                            .getSuministroUltimoActivo(estado.toString(), estado, 0)
+                            .getSuministroUltimo(estado.toString(), estado, 0)
                     }
                 }
                 if (p != 0) {
@@ -441,13 +457,13 @@ class AppRepoImp(private val apiService: ApiService, private val dataBase: AppDa
                 }
             } else {
                 val n = when (estado) {
-                    3 -> dataBase.corteDao().getSuministroLeftTask(orden)
-                    4 -> dataBase.reconexionDao().getSuministroLeftTask(orden)
+                    CORTE -> dataBase.corteDao().getSuministroLeftTask(orden)
+                    RECONEXION -> dataBase.reconexionDao().getSuministroLeftTask(orden)
+                    TAPAS -> dataBase.lecturaDao().getLeftTapas(orden)
+                    RECUPEROS -> dataBase.lecturaDao().getLeftRecuperos(orden)
+                    AVISOS -> dataBase.lecturaDao().getLeftAvisos(orden)
                     else -> when (estado) {
                         6 -> dataBase.lecturaDao().getSuministroLeftTask("1", 1, 1, orden)
-                        10 -> dataBase.lecturaDao()
-                            .getSuministroLeftTask(estado.toString(), estado, 0, orden)
-
                         else -> dataBase.lecturaDao()
                             .getSuministroLeftTask(estado.toString(), estado, 0, orden)
                     }
@@ -473,24 +489,26 @@ class AppRepoImp(private val apiService: ApiService, private val dataBase: AppDa
     ): Observable<Int> {
         return Observable.create {
             val ultimo = when (estado) {
-                3 -> dataBase.corteDao().getSuministroUltimo()
-                4 -> dataBase.reconexionDao().getSuministroUltimo()
+                CORTE -> dataBase.corteDao().getSuministroUltimo()
+                RECONEXION -> dataBase.reconexionDao().getSuministroUltimo()
+                TAPAS -> dataBase.lecturaDao().getLastActiveTapas()
+                RECUPEROS -> dataBase.lecturaDao().getLastActiveRecuperos()
+                AVISOS -> dataBase.lecturaDao().getLastActiveAvisos()
                 else -> when (estado) {
                     6 -> dataBase.lecturaDao().getSuministroUltimo("1", 1, 1)
-                    10 -> dataBase.lecturaDao().getSuministroUltimo(estado.toString(), estado, 0)
                     else -> dataBase.lecturaDao().getSuministroUltimo(estado.toString(), estado, 0)
                 }
             }
 
             if (orden >= ultimo) {
                 val p = when (estado) {
-                    3 -> dataBase.corteDao().getSuministroPrimeroActivo()
-                    4 -> dataBase.reconexionDao().getSuministroPrimeroActivo()
+                    CORTE -> dataBase.corteDao().getSuministroPrimero()
+                    RECONEXION -> dataBase.reconexionDao().getSuministroPrimero()
+                    TAPAS -> dataBase.lecturaDao().getFirstTapas()
+                    RECUPEROS -> dataBase.lecturaDao().getFirstRecuperos()
+                    AVISOS -> dataBase.lecturaDao().getFirstAvisos()
                     else -> when (estado) {
                         6 -> dataBase.lecturaDao().getSuministroPrimeroActivo("1", 1, 1)
-                        10 -> dataBase.lecturaDao()
-                            .getSuministroPrimeroActivo(estado.toString(), estado, 0)
-
                         else -> dataBase.lecturaDao()
                             .getSuministroPrimeroActivo(estado.toString(), estado, 0)
                     }
@@ -502,13 +520,13 @@ class AppRepoImp(private val apiService: ApiService, private val dataBase: AppDa
                 }
             } else {
                 val n = when (estado) {
-                    3 -> dataBase.corteDao().getSuministroRightTask(orden)
-                    4 -> dataBase.reconexionDao().getSuministroRightTask(orden)
+                    CORTE -> dataBase.corteDao().getSuministroRightTask(orden)
+                    RECONEXION -> dataBase.reconexionDao().getSuministroRightTask(orden)
+                    TAPAS -> dataBase.lecturaDao().getRightTapas(orden)
+                    RECUPEROS -> dataBase.lecturaDao().getRightRecuperos(orden)
+                    AVISOS -> dataBase.lecturaDao().getRightAvisos(orden)
                     else -> when (estado) {
                         6 -> dataBase.lecturaDao().getSuministroRightTask("1", 1, 1, orden)
-                        10 -> dataBase.lecturaDao()
-                            .getSuministroRightTask(estado.toString(), estado, 0, orden)
-
                         else -> dataBase.lecturaDao()
                             .getSuministroRightTask(estado.toString(), estado, 0, orden)
                     }

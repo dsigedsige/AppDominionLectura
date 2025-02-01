@@ -153,7 +153,7 @@ class MainActivity : AppCompatActivity(), NavigationView.OnNavigationItemSelecte
             .beginTransaction()
             .replace(R.id.content_frame, fragment)
             .commit()
-        supportActionBar!!.title = title
+        supportActionBar?.title = title
     }
 
     private fun fragmentByDefault(f: Fragment) {
@@ -161,13 +161,13 @@ class MainActivity : AppCompatActivity(), NavigationView.OnNavigationItemSelecte
             .beginTransaction()
             .replace(R.id.content_frame, f)
             .commit()
-        supportActionBar!!.title = "Inicio de Actividades"
+        supportActionBar?.title = "Inicio de Actividades"
     }
 
     private fun getUser(u: Usuario) {
         val header = binding.navigationView.getHeaderView(0)
         val headerBinding =NavHeaderMainBinding.bind(header)
-        headerBinding.textViewName.text = u.operario_Nombre
+        headerBinding.textViewName.text = String.format("%s - %s",u.iD_Operario,u.operario_Nombre)
         headerBinding.textViewEmail.text = String.format("Versión: %s", Util.getVersion())
         usuarioId = u.iD_Operario
     }

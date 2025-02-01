@@ -21,6 +21,12 @@ import com.dsige.lectura.dominion.data.local.model.SuministroLectura
 import com.dsige.lectura.dominion.data.local.model.SuministroReconexion
 import com.dsige.lectura.dominion.data.viewModel.SuministroViewModel
 import com.dsige.lectura.dominion.databinding.ActivitySuministroBinding
+import com.dsige.lectura.dominion.helper.Constants.AVISOS
+import com.dsige.lectura.dominion.helper.Constants.RECUPEROS
+import com.dsige.lectura.dominion.helper.Constants.Services.SERVICES_AVISOS
+import com.dsige.lectura.dominion.helper.Constants.Services.SERVICES_RECUPEROS
+import com.dsige.lectura.dominion.helper.Constants.Services.SERVICES_TAPAS
+import com.dsige.lectura.dominion.helper.Constants.TAPAS
 import com.dsige.lectura.dominion.helper.Permission.requestPermissions
 import com.dsige.lectura.dominion.helper.Util
 import com.dsige.lectura.dominion.ui.adapters.ClientesAdapter
@@ -73,8 +79,8 @@ class SuministroActivity : AppCompatActivity(), View.OnClickListener {
     private fun bindUI() {
 
         setSupportActionBar(binding.toolbar)
-        supportActionBar!!.title = nombre
-        supportActionBar!!.setDisplayHomeAsUpEnabled(true)
+        supportActionBar?.title = nombre
+        supportActionBar?.setDisplayHomeAsUpEnabled(true)
         binding.toolbar.setNavigationOnClickListener {
             finish()
         }
@@ -270,7 +276,7 @@ class SuministroActivity : AppCompatActivity(), View.OnClickListener {
                     }
                 }
             }
-            estado == 9 -> {
+            estado == TAPAS -> {
                 binding.fabMap.visibility = View.VISIBLE
                 lecturaAdapter =
                     SuministroLecturaAdapter(object : OnItemClickListener.LecturaListener {
@@ -295,13 +301,12 @@ class SuministroActivity : AppCompatActivity(), View.OnClickListener {
                                     }
                                 }
                                 else -> {
-                                    val nombre = "Reclamos"
                                     val intent = Intent(
                                         this@SuministroActivity,
                                         FormLecturaActivity::class.java
                                     )
                                     intent.putExtra("orden", s.orden)
-                                    intent.putExtra("nombre", nombre)
+                                    intent.putExtra("nombre", SERVICES_TAPAS)
                                     intent.putExtra("estado", estado)
                                     intent.putExtra("ubicacionId", ubicacionId)
                                     startActivity(intent)
@@ -311,16 +316,16 @@ class SuministroActivity : AppCompatActivity(), View.OnClickListener {
                         }
                     })
                 binding.recyclerView.adapter = lecturaAdapter
-                suministroViewModel.getSuministroReclamos(estado.toString(), 1).observe(this) {
+                suministroViewModel.getSuministroTapas(estado.toString(), 1).observe(this) {
                     if(it.isEmpty()) {
-                        binding.recyclerView.adapter = EmptyAdapter("No hay reclamos pendientes")
+                        binding.recyclerView.adapter = EmptyAdapter("No hay tapas pendientes")
                     } else {
                         binding.recyclerView.adapter = lecturaAdapter
                         lecturaAdapter.addItems(it)
                     }
                 }
             }
-            estado == 10 -> {
+            estado == RECUPEROS -> {
                 lecturaAdapter =
                     SuministroLecturaAdapter(object : OnItemClickListener.LecturaListener {
                         override fun onItemClick(s: SuministroLectura, v: View, position: Int) {
@@ -344,13 +349,12 @@ class SuministroActivity : AppCompatActivity(), View.OnClickListener {
                                     }
                                 }
                                 else -> {
-                                    val nombre = "Lectura Recuperada"
                                     val intent = Intent(
                                         this@SuministroActivity,
                                         FormLecturaActivity::class.java
                                     )
                                     intent.putExtra("orden", s.orden)
-                                    intent.putExtra("nombre", nombre)
+                                    intent.putExtra("nombre", SERVICES_RECUPEROS)
                                     intent.putExtra("estado", estado)
                                     intent.putExtra("ubicacionId", ubicacionId)
                                     startActivity(intent)
@@ -360,9 +364,58 @@ class SuministroActivity : AppCompatActivity(), View.OnClickListener {
                         }
                     })
                 binding.recyclerView.adapter = lecturaAdapter
-                suministroViewModel.getSuministroLectura(estado, 1, 0).observe(this) {
+                suministroViewModel.getSuministroRecuperos(estado.toString(), 1).observe(this) {
                     if(it.isEmpty()) {
-                        binding.recyclerView.adapter = EmptyAdapter("No hay lecturas pendientes")
+                        binding.recyclerView.adapter = EmptyAdapter("No hay recuperos pendientes")
+                    } else {
+                        binding.recyclerView.adapter = lecturaAdapter
+                        lecturaAdapter.addItems(it)
+                    }
+                }
+            }
+
+            estado == AVISOS -> {
+                lecturaAdapter =
+                    SuministroLecturaAdapter(object : OnItemClickListener.LecturaListener {
+                        override fun onItemClick(s: SuministroLectura, v: View, position: Int) {
+                            when (v.id) {
+                                R.id.imageViewMap -> {
+                                    if (s.latitud.isNotEmpty() || s.longitud.isNotEmpty()) {
+                                        startActivity(
+                                            Intent(
+                                                this@SuministroActivity,
+                                                MapsActivity::class.java
+                                            )
+                                                .putExtra("latitud", s.latitud)
+                                                .putExtra("longitud", s.longitud)
+                                                .putExtra("title", s.suministro_Numero)
+                                        )
+                                    } else {
+                                        Util.toastMensaje(
+                                            this@SuministroActivity,
+                                            "Este suministro no cuenta con coordenadas"
+                                        )
+                                    }
+                                }
+                                else -> {
+                                    val intent = Intent(
+                                        this@SuministroActivity,
+                                        FormLecturaActivity::class.java
+                                    )
+                                    intent.putExtra("orden", s.orden)
+                                    intent.putExtra("nombre", SERVICES_AVISOS)
+                                    intent.putExtra("estado", estado)
+                                    intent.putExtra("ubicacionId", ubicacionId)
+                                    startActivity(intent)
+                                    finish()
+                                }
+                            }
+                        }
+                    })
+                binding.recyclerView.adapter = lecturaAdapter
+                suministroViewModel.getSuministroAvisos(estado.toString(), 1).observe(this) {
+                    if(it.isEmpty()) {
+                        binding.recyclerView.adapter = EmptyAdapter("No hay avisos pendientes")
                     } else {
                         binding.recyclerView.adapter = lecturaAdapter
                         lecturaAdapter.addItems(it)
@@ -397,7 +450,6 @@ class SuministroActivity : AppCompatActivity(), View.OnClickListener {
                                         6 -> "Lectura Observadas"
                                         7 -> "Lectura Manuales"
                                         8 -> "Tapas abiertas"
-                                        9 -> "Reclamos"
                                         else -> ""
                                     }
                                     val intent = Intent(
@@ -418,7 +470,6 @@ class SuministroActivity : AppCompatActivity(), View.OnClickListener {
                 val suministrosLectura = when (estado) {
                     6 -> suministroViewModel.getSuministroLectura(1, 1, 1)
                     8 -> suministroViewModel.getSuministroLectura(1, 1, 0)
-                    9 -> suministroViewModel.getSuministroLectura(1, 1, 0)
                     else -> null
                 }
                 suministrosLectura?.observe(this) {

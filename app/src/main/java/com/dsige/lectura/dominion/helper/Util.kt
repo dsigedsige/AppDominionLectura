@@ -29,7 +29,7 @@ import com.dsige.lectura.dominion.data.workManager.GpsWork
 import com.dsige.lectura.dominion.data.workManager.LecturaWork
 import com.dsige.lectura.dominion.data.workManager.PhotosWork
 import com.dsige.lectura.dominion.helper.Constants.LECTURA
-import com.dsige.lectura.dominion.helper.Constants.RECLAMOS
+import com.dsige.lectura.dominion.helper.Constants.TAPAS
 import com.dsige.lectura.dominion.helper.Constants.RELECTURA
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.snackbar.Snackbar
@@ -205,7 +205,7 @@ object Util {
             val coordenadas = "Latitud : $latitud  Longitud: $longitud"
 
             when (tipo) {
-                LECTURA, RECLAMOS -> compressImage(
+                LECTURA, TAPAS -> compressImage(
                     context,
                     f.absolutePath,
                     listOf("", suministro, direccion, coordenadas)
@@ -583,7 +583,7 @@ object Util {
                 out.close()
 
                 when (tipo) {
-                    LECTURA, RELECTURA, RECLAMOS -> compressImage(
+                    LECTURA, RELECTURA, TAPAS -> compressImage(
                         context,
                         f.absolutePath,
                         listOf("", suministro, direccion, coordenadas)

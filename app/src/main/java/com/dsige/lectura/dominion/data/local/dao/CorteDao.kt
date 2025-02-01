@@ -25,17 +25,11 @@ interface CorteDao {
     @Query("SELECT orden FROM SuministroCortes WHERE activo = 1  ORDER BY orden ASC")
     fun getSuministroPrimero(): Int
 
-    @Query("SELECT orden FROM SuministroCortes WHERE activo = 1 ORDER BY orden DESC")
-    fun getSuministroUltimoActivo(): Int
-
     @Query("SELECT orden FROM SuministroCortes WHERE orden <:orden AND activo = 1 ORDER BY orden DESC")
     fun getSuministroLeftTask(orden: Int): Int
 
     @Query("SELECT orden FROM SuministroCortes WHERE activo = 1  ORDER BY orden DESC")
     fun getSuministroUltimo(): Int
-
-    @Query("SELECT orden FROM SuministroCortes WHERE activo = 1 ORDER BY orden ASC")
-    fun getSuministroPrimeroActivo(): Int
 
     @Query("SELECT orden FROM SuministroCortes WHERE orden >:orden AND activo = 1 ORDER BY orden ASC")
     fun getSuministroRightTask(orden: Int): Int

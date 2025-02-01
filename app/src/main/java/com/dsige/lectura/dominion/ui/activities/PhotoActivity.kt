@@ -30,13 +30,18 @@ import com.dsige.lectura.dominion.R
 import com.dsige.lectura.dominion.data.local.model.Photo
 import com.dsige.lectura.dominion.data.viewModel.SuministroViewModel
 import com.dsige.lectura.dominion.databinding.ActivityPhotoBinding
+import com.dsige.lectura.dominion.helper.Constants.AVISOS
 import com.dsige.lectura.dominion.helper.Constants.LECTURA
-import com.dsige.lectura.dominion.helper.Constants.RECLAMOS
+import com.dsige.lectura.dominion.helper.Constants.TAPAS
 import com.dsige.lectura.dominion.helper.Constants.RELECTURA
 import com.dsige.lectura.dominion.helper.Constants.CORTE
 import com.dsige.lectura.dominion.helper.Constants.GALLERY
 import com.dsige.lectura.dominion.helper.Constants.PHOTO
 import com.dsige.lectura.dominion.helper.Constants.RECONEXION
+import com.dsige.lectura.dominion.helper.Constants.RECUPEROS
+import com.dsige.lectura.dominion.helper.Constants.Services.SERVICES_AVISOS
+import com.dsige.lectura.dominion.helper.Constants.Services.SERVICES_RECUPEROS
+import com.dsige.lectura.dominion.helper.Constants.Services.SERVICES_TAPAS
 import com.dsige.lectura.dominion.helper.Gps
 import com.dsige.lectura.dominion.helper.Permission.requestPermissions
 import com.dsige.lectura.dominion.helper.Util
@@ -107,7 +112,7 @@ class PhotoActivity : AppCompatActivity(), View.OnClickListener {
                 }
             }
 
-            val isLocation = tipo == RELECTURA || tipo == RECLAMOS || tipo == LECTURA
+            val isLocation = tipo == RELECTURA || tipo == TAPAS || tipo == LECTURA
             if (isLocation) {
                 latitud = gps.getLatitude().toString()
                 longitud = gps.getLongitude().toString()
@@ -166,7 +171,7 @@ class PhotoActivity : AppCompatActivity(), View.OnClickListener {
                 }
             }
 
-            9, 10 -> {
+            TAPAS, RECUPEROS, AVISOS -> {
                 if (cantidad < 1) {
                     goCamera()
                 } else
@@ -210,7 +215,7 @@ class PhotoActivity : AppCompatActivity(), View.OnClickListener {
                 }
             }
 
-            9, 10 -> {
+            TAPAS, RECUPEROS, AVISOS -> {
                 if (cantidad == 1) {
                     updateData(receive, tipo, true)
                 } else
@@ -300,7 +305,7 @@ class PhotoActivity : AppCompatActivity(), View.OnClickListener {
             suministro = b.getString("suministro", "")
             fechaAsignacion = b.getString("fechaAsignacion", "")
 
-            val isLocation = tipo == RELECTURA || tipo == RECLAMOS || tipo == LECTURA
+            val isLocation = tipo == RELECTURA || tipo == TAPAS || tipo == LECTURA
             if (!isLocation) {
                 latitud = b.getString("latitud", "")
                 longitud = b.getString("longitud", "")
@@ -337,7 +342,7 @@ class PhotoActivity : AppCompatActivity(), View.OnClickListener {
             supportActionBar?.setDisplayHomeAsUpEnabled(true)
             binding.toolbar.setNavigationOnClickListener {
                 when (tipo) {
-                    4 -> goBackActivity(FormReconexionActivity::class.java)
+                    RECONEXION -> goBackActivity(FormReconexionActivity::class.java)
                     else -> goBackActivity(FormLecturaActivity::class.java)
                 }
                 finish()
@@ -351,7 +356,7 @@ class PhotoActivity : AppCompatActivity(), View.OnClickListener {
         binding.buttonGrabar.setOnClickListener(this)
         binding.buttonPhoto.setOnClickListener(this)
 
-        if (tipo == 4) {
+        if (tipo == RECONEXION) {
             binding.buttonGrabar.text = String.format("Siguiente")
         }
 
@@ -476,7 +481,7 @@ class PhotoActivity : AppCompatActivity(), View.OnClickListener {
         if (keyCode == KeyEvent.KEYCODE_BACK) {
             if (tipo != CORTE) {
                 when (tipo) {
-                    4 -> goBackActivity(FormReconexionActivity::class.java)
+                    RECONEXION -> goBackActivity(FormReconexionActivity::class.java)
                     else -> goBackActivity(FormLecturaActivity::class.java)
                 }
             }
@@ -594,24 +599,12 @@ class PhotoActivity : AppCompatActivity(), View.OnClickListener {
         }
 
     private fun updateData(receive: Int, tipo: Int, guardar: Boolean) {
-        when {
-            tipo <= 2 || tipo == 9 || tipo == 10 -> {
+        when (tipo) {
+            LECTURA, RELECTURA, TAPAS, RECUPEROS, AVISOS -> {
                 suministroViewModel.updateRegistro(receive, tipo, 1)
             }
 
-            tipo == RECONEXION -> {
-                if (guardar) {
-                    suministroViewModel.updateRegistro(receive, tipo, 1)
-                    return
-                }
-                if (online == 1) {
-                    suministroViewModel.sendFiles(receive, this)
-                } else {
-                    suministroViewModel.updateRegistro(receive, tipo, 1)
-                }
-            }
-
-            tipo == CORTE -> {
+            CORTE -> {
                 if (guardar) {
                     suministroViewModel.updateRegistro(receive, tipo, 1)
                     return
@@ -622,22 +615,34 @@ class PhotoActivity : AppCompatActivity(), View.OnClickListener {
                     suministroViewModel.updateRegistro(receive, tipo, 1)
                 }
             }
+
+            RECONEXION -> {
+                if (guardar) {
+                    suministroViewModel.updateRegistro(receive, tipo, 1)
+                    return
+                }
+                if (online == 1) {
+                    suministroViewModel.sendFiles(receive, this)
+                } else {
+                    suministroViewModel.updateRegistro(receive, tipo, 1)
+                }
+            }
         }
     }
 
     private fun siguienteOrden(tipo: Int, estado: Int) {
-        val nombre = when (estado) {
+        val title = when (estado) {
             LECTURA -> "Lectura Normales"
             RELECTURA -> "Relectura"
             CORTE -> "Cortes"
             RECONEXION -> "Reconexión"
+            TAPAS -> SERVICES_TAPAS
+            RECUPEROS -> SERVICES_RECUPEROS
+            AVISOS -> SERVICES_AVISOS
             6 -> "Lectura Observadas"
             7 -> "Lectura Manuales"
-            10 -> "Lectura Recuperadas"
-            9 -> "Reclamos"
-            else -> {
-                ""
-            }
+            else -> ""
+
         }
 
         suministroViewModel.getSuministroRight(estado, orden, orden2)
@@ -648,7 +653,7 @@ class PhotoActivity : AppCompatActivity(), View.OnClickListener {
                 override fun onSubscribe(d: Disposable) {}
                 override fun onError(e: Throwable) {
                     val intent = Intent(this@PhotoActivity, SuministroActivity::class.java)
-                    intent.putExtra("nombre", nombre)
+                    intent.putExtra("nombre", title)
                     intent.putExtra("estado", estado)
                     startActivity(intent)
                     finish()
@@ -661,7 +666,7 @@ class PhotoActivity : AppCompatActivity(), View.OnClickListener {
                         else -> {
                             val intent = Intent(this@PhotoActivity, FormLecturaActivity::class.java)
                             intent.putExtra("orden", t)
-                            intent.putExtra("nombre", nombre)
+                            intent.putExtra("nombre", title)
                             intent.putExtra("estado", estado)
                             intent.putExtra("ubicacionId", ubicacionId)
                             startActivity(intent)
@@ -681,7 +686,7 @@ class PhotoActivity : AppCompatActivity(), View.OnClickListener {
     }
 
     private fun confirmSend() {
-        val dialog = MaterialAlertDialogBuilder(this)
+        MaterialAlertDialogBuilder(this)
             .setTitle("Mensaje")
             .setMessage("Estas seguro de enviar ?")
             .setPositiveButton("SI") { dialog, _ ->
@@ -692,8 +697,7 @@ class PhotoActivity : AppCompatActivity(), View.OnClickListener {
             .setNegativeButton("GUARDAR") { dialog, _ ->
                 updateData(receive, tipo, true)
                 dialog.cancel()
-            }
-        dialog.show()
+            }.show()
     }
 
     private fun checkIsPhotoFachada(value: Boolean) {
@@ -710,10 +714,10 @@ class PhotoActivity : AppCompatActivity(), View.OnClickListener {
 
     private fun openGallery() {
         nameImg = Util.getFechaSuministroNew(
-                if (isPhotoFachada == 1 && amountFotoFachada == 0) "F_$namePhoto" else namePhoto,
-                lecturaId,
-                cantidad + 1
-            )
+            if (isPhotoFachada == 1 && amountFotoFachada == 0) "F_$namePhoto" else namePhoto,
+            lecturaId,
+            cantidad + 1
+        )
 
         val i = Intent(Intent.ACTION_GET_CONTENT)
         i.type = "image/*"

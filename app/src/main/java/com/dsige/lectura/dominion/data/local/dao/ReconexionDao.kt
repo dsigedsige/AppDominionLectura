@@ -1,8 +1,10 @@
 package com.dsige.lectura.dominion.data.local.dao
 
 import androidx.lifecycle.LiveData
-import androidx.room.*
-import com.dsige.lectura.dominion.data.local.model.SuministroCortes
+import androidx.room.Dao
+import androidx.room.Insert
+import androidx.room.OnConflictStrategy
+import androidx.room.Query
 import com.dsige.lectura.dominion.data.local.model.SuministroReconexion
 
 @Dao
@@ -23,17 +25,11 @@ interface ReconexionDao {
     @Query("SELECT orden FROM SuministroReconexion WHERE activo = 1  ORDER BY orden ASC")
     fun getSuministroPrimero(): Int
 
-    @Query("SELECT orden FROM SuministroReconexion WHERE activo = 1 ORDER BY orden DESC")
-    fun getSuministroUltimoActivo(): Int
-
     @Query("SELECT orden FROM SuministroReconexion WHERE orden <:orden AND activo = 1 ORDER BY orden DESC")
     fun getSuministroLeftTask(orden: Int): Int
 
     @Query("SELECT orden FROM SuministroReconexion WHERE activo = 1  ORDER BY orden DESC")
     fun getSuministroUltimo(): Int
-
-    @Query("SELECT orden FROM SuministroReconexion WHERE activo = 1 ORDER BY orden ASC")
-    fun getSuministroPrimeroActivo(): Int
 
     @Query("SELECT orden FROM SuministroReconexion WHERE orden >:orden AND activo = 1 ORDER BY orden ASC")
     fun getSuministroRightTask(orden: Int): Int

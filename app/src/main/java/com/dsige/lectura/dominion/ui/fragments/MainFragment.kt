@@ -1,14 +1,10 @@
 package com.dsige.lectura.dominion.ui.fragments
 
-import android.annotation.SuppressLint
 import android.content.Intent
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.LinearLayout
-import android.widget.TextView
-import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.view.ContextThemeWrapper
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
@@ -19,10 +15,19 @@ import com.dsige.lectura.dominion.data.local.model.Servicio
 import com.dsige.lectura.dominion.data.viewModel.SuministroViewModel
 import com.dsige.lectura.dominion.databinding.DialogLecturaBinding
 import com.dsige.lectura.dominion.databinding.FragmentMainBinding
+import com.dsige.lectura.dominion.helper.Constants.AVISOS
+import com.dsige.lectura.dominion.helper.Constants.LECTURA
+import com.dsige.lectura.dominion.helper.Constants.LECTURA_OBSERVADAS
+import com.dsige.lectura.dominion.helper.Constants.RECUPEROS
+import com.dsige.lectura.dominion.helper.Constants.Services.SERVICES_AVISOS
+import com.dsige.lectura.dominion.helper.Constants.Services.SERVICES_LECTURA
+import com.dsige.lectura.dominion.helper.Constants.Services.SERVICES_LECTURA_OBSERVADAS
+import com.dsige.lectura.dominion.helper.Constants.Services.SERVICES_RECUPEROS
+import com.dsige.lectura.dominion.helper.Constants.Services.SERVICES_TAPAS
+import com.dsige.lectura.dominion.helper.Constants.TAPAS
 import com.dsige.lectura.dominion.ui.activities.SuministroActivity
 import com.dsige.lectura.dominion.ui.adapters.ServicioAdapter
 import com.dsige.lectura.dominion.ui.listeners.OnItemClickListener
-import com.google.android.material.button.MaterialButton
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import dagger.hilt.android.AndroidEntryPoint
 
@@ -34,9 +39,10 @@ class MainFragment : Fragment() {
     private val suministroViewModel by viewModels<SuministroViewModel>()
     private var usuarioId: Int = 0
 
-    private val binding by lazy  {
+    private val binding by lazy {
         FragmentMainBinding.inflate(layoutInflater)
     }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         arguments?.let {
@@ -86,7 +92,12 @@ class MainFragment : Fragment() {
 
     private fun tipoLectura(s: Servicio) {
         val dialogBinding = DialogLecturaBinding.inflate(LayoutInflater.from(requireContext()))
-        val dialog = MaterialAlertDialogBuilder(ContextThemeWrapper(requireContext(), R.style.AppTheme)).apply {
+        val dialog = MaterialAlertDialogBuilder(
+            ContextThemeWrapper(
+                requireContext(),
+                R.style.AppTheme
+            )
+        ).apply {
             setTitle("Elija una opción")
             setView(dialogBinding.root)
             setIcon(R.mipmap.ic_launcher_round)
@@ -100,8 +111,8 @@ class MainFragment : Fragment() {
         dialogBinding.apply {
             linearLayoutNormales.setOnClickListener {
                 val intent = Intent(context, SuministroActivity::class.java)
-                intent.putExtra("estado", 1)
-                intent.putExtra("nombre", "Lectura")
+                intent.putExtra("estado", LECTURA)
+                intent.putExtra("nombre", SERVICES_LECTURA)
                 intent.putExtra("ubicacionId", s.ubicacion)
                 startActivity(intent)
                 dialog.dismiss()
@@ -109,34 +120,60 @@ class MainFragment : Fragment() {
 
             linearLayoutObservadas.setOnClickListener {
                 val intent = Intent(context, SuministroActivity::class.java)
-                intent.putExtra("estado", 6)
-                intent.putExtra("nombre", "Lectura Observadas")
+                intent.putExtra("estado", LECTURA_OBSERVADAS)
+                intent.putExtra("nombre", SERVICES_LECTURA_OBSERVADAS)
                 intent.putExtra("ubicacionId", s.ubicacion)
                 startActivity(intent)
                 dialog.dismiss()
             }
 
-            linearLayoutReclamos.setOnClickListener {
+            linearLayoutTapas.setOnClickListener {
                 val intent = Intent(requireContext(), SuministroActivity::class.java)
-                intent.putExtra("estado", 9)
-                intent.putExtra("nombre", "Reclamos")
+                intent.putExtra("estado", TAPAS)
+                intent.putExtra("nombre", SERVICES_TAPAS)
                 intent.putExtra("ubicacionId", s.ubicacion)
                 startActivity(intent)
                 dialog.dismiss()
             }
 
-            suministroViewModel.getLecturas().observe(viewLifecycleOwner) {
-                if (it[0] != 0) {
+            linearLayoutRecuperos.setOnClickListener {
+                val intent = Intent(requireContext(), SuministroActivity::class.java)
+                intent.putExtra("estado", RECUPEROS)
+                intent.putExtra("nombre", SERVICES_RECUPEROS)
+                intent.putExtra("ubicacionId", s.ubicacion)
+                startActivity(intent)
+                dialog.dismiss()
+            }
+
+            linearLayoutAvisos.setOnClickListener {
+                val intent = Intent(requireContext(), SuministroActivity::class.java)
+                intent.putExtra("estado", AVISOS)
+                intent.putExtra("nombre", SERVICES_AVISOS)
+                intent.putExtra("ubicacionId", s.ubicacion)
+                startActivity(intent)
+                dialog.dismiss()
+            }
+
+            suministroViewModel.getLecturas().observe(viewLifecycleOwner) { size ->
+                size[0].takeIf { it != 0 }?.let {
                     textViewCountNormales.visibility = View.VISIBLE
-                    textViewCountNormales.text = it[0].toString()
+                    textViewCountNormales.text = it.toString()
                 }
-                if (it[1] != 0) {
+                size[1].takeIf { it != 0 }?.let {
                     textViewCountObservadas.visibility = View.VISIBLE
-                    textViewCountObservadas.text = it[1].toString()
+                    textViewCountObservadas.text = it.toString()
                 }
-                if (it[2] != 0) {
+                size[2].takeIf { it != 0 }?.let {
                     textViewCountReclamos.visibility = View.VISIBLE
-                    textViewCountReclamos.text = it[2].toString()
+                    textViewCountReclamos.text = it.toString()
+                }
+                size[3].takeIf { it != 0 }?.let {
+                    textViewCountRecuperos.visibility = View.VISIBLE
+                    textViewCountRecuperos.text = it.toString()
+                }
+                size[4].takeIf { it != 0 }?.let {
+                    textViewCountAvisos.visibility = View.VISIBLE
+                    textViewCountAvisos.text = it.toString()
                 }
             }
 

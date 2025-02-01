@@ -24,10 +24,14 @@ import com.dsige.lectura.dominion.R
 import com.dsige.lectura.dominion.data.local.model.*
 import com.dsige.lectura.dominion.data.viewModel.SuministroViewModel
 import com.dsige.lectura.dominion.databinding.ActivityFormLecturaBinding
+import com.dsige.lectura.dominion.helper.Constants.AVISOS
 import com.dsige.lectura.dominion.helper.Constants.LECTURA
+import com.dsige.lectura.dominion.helper.Constants.LECTURA_OBSERVADAS
+import com.dsige.lectura.dominion.helper.Constants.RECUPEROS
 import com.dsige.lectura.dominion.helper.Constants.RELECTURA
 import com.dsige.lectura.dominion.helper.Constants.RelecturaValues.MOTIVO
 import com.dsige.lectura.dominion.helper.Constants.RelecturaValues.OBSERVATION
+import com.dsige.lectura.dominion.helper.Constants.TAPAS
 import com.dsige.lectura.dominion.helper.Gps
 import com.dsige.lectura.dominion.helper.Permission.requestPermissions
 import com.dsige.lectura.dominion.helper.Util
@@ -59,8 +63,7 @@ class FormLecturaActivity : AppCompatActivity(), View.OnClickListener {
                             Manifest.permission.READ_EXTERNAL_STORAGE
                             Manifest.permission.WRITE_EXTERNAL_STORAGE
                         }
-                    ),
-                    getString(R.string.dialog_accept_permission)
+                    ), getString(R.string.dialog_accept_permission)
                 ) {
                     formRegistro()
                 }
@@ -84,15 +87,15 @@ class FormLecturaActivity : AppCompatActivity(), View.OnClickListener {
                     if (latitud.isNotEmpty() || longitud.isNotEmpty()) {
                         Util.hideKeyboard(this@FormLecturaActivity)
                         startActivity(
-                            Intent(this@FormLecturaActivity, MapsActivity::class.java)
-                                .putExtra("latitud", latitud)
-                                .putExtra("longitud", longitud)
+                            Intent(
+                                this@FormLecturaActivity,
+                                MapsActivity::class.java
+                            ).putExtra("latitud", latitud).putExtra("longitud", longitud)
                                 .putExtra("title", suministroNumero)
                         )
                     } else {
                         Util.toastMensaje(
-                            this@FormLecturaActivity,
-                            "Este suministro no cuenta con coordenadas"
+                            this@FormLecturaActivity, "Este suministro no cuenta con coordenadas"
                         )
                     }
                 }
@@ -182,10 +185,9 @@ class FormLecturaActivity : AppCompatActivity(), View.OnClickListener {
                 }
             }
 
-            tipo = if (estado == 1 || estado == 7 || estado == 6 || estado == 10) 1 else estado
+            tipo = if (estado == LECTURA || estado == LECTURA_OBSERVADAS) LECTURA else estado
             recuperada = if (estado == 10) 10 else 0
             lecturaManual = if (estado == 7) 1 else 0
-
 
             suministroViewModel.user.observe(this@FormLecturaActivity) {
                 online = it.operario_EnvioEn_Linea
@@ -240,8 +242,7 @@ class FormLecturaActivity : AppCompatActivity(), View.OnClickListener {
         recyclerView.layoutManager = layoutManager
         recyclerView.addItemDecoration(
             DividerItemDecoration(
-                recyclerView.context,
-                DividerItemDecoration.VERTICAL
+                recyclerView.context, DividerItemDecoration.VERTICAL
             )
         )
         builder.setView(v)
@@ -455,8 +456,7 @@ class FormLecturaActivity : AppCompatActivity(), View.OnClickListener {
             lecturaId = it.lecturaId
 
             suministroViewModel.getRegistroBySuministroTask(it.iD_Suministro)
-                .subscribeOn(Schedulers.io())
-                .observeOn(AndroidSchedulers.mainThread())
+                .subscribeOn(Schedulers.io()).observeOn(AndroidSchedulers.mainThread())
                 .subscribe(object : Observer<Registro> {
                     override fun onComplete() {}
                     override fun onSubscribe(d: Disposable) {}
@@ -517,11 +517,10 @@ class FormLecturaActivity : AppCompatActivity(), View.OnClickListener {
         }
 
         val lecturaEstado =
-            if (estado == 1 || estado == 7 || estado == 6 || estado == 9 || estado == 10) 1 else estado
+            if (estado == LECTURA || estado == LECTURA_OBSERVADAS || estado == TAPAS || estado == RECUPEROS || estado == AVISOS) LECTURA else estado
 
         suministroViewModel.getDetalleGrupoByFirstLectura(lecturaEstado)
-            .subscribeOn(Schedulers.io())
-            .observeOn(AndroidSchedulers.mainThread())
+            .subscribeOn(Schedulers.io()).observeOn(AndroidSchedulers.mainThread())
             .subscribe(object : Observer<DetalleGrupo> {
                 override fun onSubscribe(d: Disposable) {}
                 override fun onError(e: Throwable) {}
@@ -580,7 +579,7 @@ class FormLecturaActivity : AppCompatActivity(), View.OnClickListener {
                     }
 
                     if (pideLectura == "SI") {
-                        if (estado == LECTURA) {
+                        if (estado == LECTURA || estado == RECUPEROS || estado == AVISOS) {
                             if (editTextLectura.text.toString().isEmpty()) {
                                 Util.toastMensaje(this@FormLecturaActivity, "Digite Lectura..")
                                 return
@@ -597,14 +596,13 @@ class FormLecturaActivity : AppCompatActivity(), View.OnClickListener {
 
                     if (!checkBoxUbicacionExterno.isChecked && !checkBoxUbicacionInterno.isChecked) {
                         Util.toastMensaje(
-                            this@FormLecturaActivity,
-                            "Seleccione INTERNO o EXTERNO."
+                            this@FormLecturaActivity, "Seleccione INTERNO o EXTERNO."
                         )
                         return
                     }
 
                     when (estado) {
-                        LECTURA, 10 -> validarLectura(lectura, 1)
+                        LECTURA, RECUPEROS -> validarLectura(lectura, 1)
                         7 -> validarLectura(lectura, 0)
                         else -> saveRegistro("1", 2)
                     }
@@ -681,7 +679,7 @@ class FormLecturaActivity : AppCompatActivity(), View.OnClickListener {
         r.estado = e
         r.lecturaManual = lecturaManual
         r.orden = orden
-        r.tipo = if (recuperada == 10) 10 else tipo
+        r.tipo = if (recuperada == RECUPEROS) RECUPEROS else tipo
         suministroViewModel.insertRegistro(r)
     }
 
@@ -690,7 +688,7 @@ class FormLecturaActivity : AppCompatActivity(), View.OnClickListener {
         intent.putExtra("envioId", r.iD_Suministro)
         intent.putExtra("orden", orden)
         intent.putExtra("orden_2", ordenOperario)
-        intent.putExtra("tipo", if (estado == 10) 10 else tipo)
+        intent.putExtra("tipo", tipo)
         intent.putExtra("estado", estado)
         intent.putExtra("nombre", titulo)
         intent.putExtra("suministro", contrato.trim())

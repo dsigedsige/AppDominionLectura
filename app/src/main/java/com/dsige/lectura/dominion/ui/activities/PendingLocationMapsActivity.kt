@@ -179,7 +179,7 @@ class PendingLocationMapsActivity : AppCompatActivity(), OnMapReadyCallback, Loc
                 }
 
                 9 -> {
-                    suministroViewModel.getSuministroReclamos(estado.toString(), 1).observe(this) {
+                    suministroViewModel.getSuministroTapas(estado.toString(), 1).observe(this) {
                         mMap.clear()
                         for (s: SuministroLectura in it) {
                             if (s.latitud.isNotEmpty() || s.longitud.isNotEmpty()) {

@@ -5,7 +5,18 @@ object Constants {
     const val RELECTURA = 2
     const val CORTE = 3
     const val RECONEXION = 4
-    const val RECLAMOS = 9
+    const val LECTURA_OBSERVADAS = 6
+    const val TAPAS = 9
+    const val RECUPEROS = 10
+    const val AVISOS = 11
+
+    object Services {
+        const val SERVICES_LECTURA = "Lectura"
+        const val SERVICES_LECTURA_OBSERVADAS = "Lectura Observadas"
+        const val SERVICES_TAPAS = "Tapas"
+        const val SERVICES_RECUPEROS = "Recuperos"
+        const val SERVICES_AVISOS = "Avisos"
+    }
 
     const val PHOTO = 1
     const val GALLERY = 2

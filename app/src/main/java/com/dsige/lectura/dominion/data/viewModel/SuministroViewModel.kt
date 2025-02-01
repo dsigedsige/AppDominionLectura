@@ -133,8 +133,16 @@ class SuministroViewModel @Inject constructor(
         return roomRepository.getSuministroReconexion(estado, i)
     }
 
-    fun getSuministroReclamos(e: String, i: Int): LiveData<List<SuministroLectura>> {
-        return roomRepository.getSuministroReclamos(e, i)
+    fun getSuministroTapas(e: String, i: Int): LiveData<List<SuministroLectura>> {
+        return roomRepository.getSuministroTapas(e, i)
+    }
+
+    fun getSuministroRecuperos(e: String, i: Int): LiveData<List<SuministroLectura>> {
+        return roomRepository.getSuministroRecuperos(e, i)
+    }
+
+    fun getSuministroAvisos(e: String, i: Int): LiveData<List<SuministroLectura>> {
+        return roomRepository.getSuministroAvisos(e, i)
     }
 
     fun getMotivos(): LiveData<List<Motivo>> {

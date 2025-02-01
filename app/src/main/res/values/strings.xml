@@ -214,4 +214,6 @@
     <string name="open_gallery">Abrir Galeria</string>
     <string name="gallery">Galeria</string>
     <string name="fab_map">fab_map</string>
+    <string name="recuperos">Recuperos</string>
+    <string name="avisos">Avisos</string>
 </resources>
