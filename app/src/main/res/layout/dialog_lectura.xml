@@ -106,7 +106,7 @@
             android:layout_gravity="center"
             android:layout_weight="1"
             android:paddingStart="15sp"
-            android:text="@string/reclamos"
+            android:text="@string/tapas"
             android:textColor="@color/colorGreen"
             android:textAppearance="@style/TextAppearance.Material3.TitleMedium"
             tools:ignore="RtlSymmetry" />
