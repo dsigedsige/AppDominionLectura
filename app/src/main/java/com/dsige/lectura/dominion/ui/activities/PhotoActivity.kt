@@ -133,10 +133,23 @@ class PhotoActivity : AppCompatActivity(), View.OnClickListener {
             val addresses = geocoder.getFromLocation(latitude, longitude, 1)
             if (!addresses.isNullOrEmpty()) {
                 val address = addresses[0]
-                val addressLines =
-                    (0..address.maxAddressLineIndex).map { address.getAddressLine(it) }
-                val fullAddress = addressLines.joinToString(separator = "\n")
-                direction = fullAddress
+
+                val street = address.thoroughfare
+                val streetNumber = address.subThoroughfare
+                val district = address.subLocality
+                val city = address.locality
+                val country = address.countryName
+
+                val components = mutableListOf<String?>()
+                components.add(street)
+                components.add(streetNumber)
+                components.add(district)
+                if (tipo != RELECTURA) {
+                    components.add(city)
+                }
+                components.add(country)
+
+                direction = components.filterNotNull().joinToString(", ")
             } else {
                 direction = "No hay data"
             }
