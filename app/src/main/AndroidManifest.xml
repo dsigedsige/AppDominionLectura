@@ -25,9 +25,10 @@
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <application
-        android:name=".data.App"
+        android:name=".App"
         android:allowClearUserData="true"
         android:hardwareAccelerated="true"
         android:icon="@mipmap/ic_launcher"
@@ -39,27 +40,28 @@
         android:usesCleartextTraffic="true"
         android:vmSafeMode="true"
         tools:ignore="GoogleAppIndexingWarning">
-        <activity android:name=".ui.activities.FirmActivity" />
-        <activity android:name=".ui.activities.ReconexionFirmActivity" />
-        <activity android:name=".ui.activities.PhotoActivity" />
-        <activity android:name=".ui.activities.FormReconexionActivity" />
-        <activity android:name=".ui.activities.FormCorteActivity" />
-        <activity android:name=".ui.activities.FormLecturaActivity" />
-        <activity android:name=".ui.activities.BigClientsActivity" />
-        <activity android:name=".ui.activities.PendingLocationMapsActivity" />
-        <activity android:name=".ui.activities.PreviewCameraActivity" />
+
+        <activity android:name=".presentation.activities.FirmActivity" />
+        <activity android:name=".presentation.activities.ReconexionFirmActivity" />
+        <activity android:name=".presentation.activities.PhotoActivity" />
+        <activity android:name=".presentation.activities.FormReconexionActivity" />
+        <activity android:name=".presentation.activities.FormCorteActivity" />
+        <activity android:name=".presentation.activities.FormLecturaActivity" />
+        <activity android:name=".presentation.activities.BigClientsActivity" />
+        <activity android:name=".presentation.activities.PendingLocationMapsActivity" />
+        <activity android:name=".presentation.activities.PreviewCameraActivity" />
 
         <meta-data
             android:name="com.google.android.geo.API_KEY"
             android:value="${MAPS_API_KEY}" />
 
         <activity
-            android:name=".ui.activities.MapsActivity"
+            android:name=".presentation.activities.MapsActivity"
             android:label="@string/title_activity_maps" />
-        <activity android:name=".ui.activities.SuministroActivity" />
-        <activity android:name=".ui.activities.LoginActivity" />
+        <activity android:name=".presentation.activities.SuministroActivity" />
+        <activity android:name=".presentation.activities.LoginActivity" />
         <activity
-            android:name=".ui.activities.MainActivity"
+            android:name=".presentation.activities.MainActivity"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />

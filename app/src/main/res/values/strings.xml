@@ -217,4 +217,6 @@
     <string name="recuperos">Recuperos</string>
     <string name="avisos">Avisos</string>
     <string name="tapas">Tapas</string>
+    <string name="send_notification">Enviar Solicitud</string>
+    <string name="pendiente_de_aprobacion">Pendiente de aprobación</string>
 </resources>

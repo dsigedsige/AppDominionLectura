@@ -3,7 +3,7 @@ package com.dsige.lectura.dominion.data.local
 import androidx.room.Database
 import androidx.room.RoomDatabase
 import com.dsige.lectura.dominion.data.local.dao.*
-import com.dsige.lectura.dominion.data.local.model.*
+import com.dsige.lectura.dominion.data.local.entity.*
 
 @Database(
     entities = [
@@ -21,7 +21,7 @@ import com.dsige.lectura.dominion.data.local.model.*
         GrandesClientes::class,
         Marca::class
     ],
-    version = 10, // version 1 en play store
+    version = 11, // version 1 en play store
     exportSchema = false
 )
 abstract class AppDataBase : RoomDatabase() {
