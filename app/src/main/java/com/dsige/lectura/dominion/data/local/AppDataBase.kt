@@ -21,7 +21,7 @@ import com.dsige.lectura.dominion.data.local.entity.*
         GrandesClientes::class,
         Marca::class
     ],
-    version = 11, // version 1 en play store
+    version = 12, // version 1 en play store - Added tipoLectura field
     exportSchema = false
 )
 abstract class AppDataBase : RoomDatabase() {

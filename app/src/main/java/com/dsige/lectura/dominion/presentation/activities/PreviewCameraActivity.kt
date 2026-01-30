@@ -4,6 +4,7 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.view.View
+import com.dsige.lectura.dominion.helper.setupEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import com.dsige.lectura.dominion.R
 import com.dsige.lectura.dominion.databinding.ActivityPreviewCameraBinding
@@ -27,6 +28,7 @@ class PreviewCameraActivity : AppCompatActivity(), View.OnClickListener {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        setupEdgeToEdge()
         setContentView(binding.root)
         val b = intent.extras
         if (b != null) {

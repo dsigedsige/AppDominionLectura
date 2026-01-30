@@ -10,6 +10,7 @@ import android.widget.TextView
 import androidx.activity.viewModels
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import com.dsige.lectura.dominion.helper.setupEdgeToEdge
 import androidx.appcompat.view.ContextThemeWrapper
 import androidx.appcompat.widget.PopupMenu
 import androidx.recyclerview.widget.DefaultItemAnimator
@@ -75,6 +76,7 @@ class ReconexionFirmActivity : AppCompatActivity(), View.OnClickListener {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        setupEdgeToEdge()
         setContentView(binding.root)
         val b = intent.extras
         if (b != null) {
@@ -150,6 +152,7 @@ class ReconexionFirmActivity : AppCompatActivity(), View.OnClickListener {
         binding.fabSend.setOnClickListener(this)
         binding.fabSend.visibility = View.GONE
     }
+
 
     private fun openSend(p: List<Photo>?) {
         when (p?.size) {

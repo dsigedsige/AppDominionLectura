@@ -15,7 +15,7 @@ android {
 
     defaultConfig {
         applicationId "com.dsige.lectura.dominion"
-        minSdkVersion 23
+        minSdkVersion 24
         targetSdkVersion 35
         versionCode 27
         versionName "2.0.5"
@@ -111,7 +111,6 @@ dependencies {
     implementation libs.firebase.analytics.ktx
     implementation libs.firebase.crashlytics.ktx
     implementation libs.firebase.messaging.ktx
-    implementation libs.firebase.firestore.ktx
 
     implementation libs.colocation
     // skeleton

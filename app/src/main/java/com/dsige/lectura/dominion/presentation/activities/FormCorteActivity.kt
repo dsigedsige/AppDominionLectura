@@ -11,6 +11,7 @@ import android.view.View.VISIBLE
 import android.widget.TextView
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
+import com.dsige.lectura.dominion.helper.setupEdgeToEdge
 import androidx.appcompat.view.ContextThemeWrapper
 import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.DividerItemDecoration
@@ -144,6 +145,7 @@ class FormCorteActivity : AppCompatActivity(), View.OnClickListener {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        setupEdgeToEdge()
         setContentView(binding.root)
 
         r = Registro()
@@ -159,6 +161,7 @@ class FormCorteActivity : AppCompatActivity(), View.OnClickListener {
             bindUI()
         }
     }
+
 
     private fun bindUI() {
         setSupportActionBar(binding.toolbar)

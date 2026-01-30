@@ -8,6 +8,7 @@ import android.util.DisplayMetrics
 import android.view.*
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
+import com.dsige.lectura.dominion.helper.setupEdgeToEdge
 import com.dsige.lectura.dominion.R
 import com.dsige.lectura.dominion.data.local.entity.Photo
 import com.dsige.lectura.dominion.presentation.viewModel.SuministroViewModel
@@ -55,6 +56,7 @@ class FirmActivity : AppCompatActivity(), View.OnClickListener {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        setupEdgeToEdge()
         setContentView(binding.root)
         p = Photo()
         val b = intent.extras
@@ -69,6 +71,7 @@ class FirmActivity : AppCompatActivity(), View.OnClickListener {
             bindUI()
         }
     }
+
 
     private fun bindUI() {
         setSupportActionBar(binding.toolbar)

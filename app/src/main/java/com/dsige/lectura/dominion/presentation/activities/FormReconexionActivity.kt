@@ -14,13 +14,17 @@ import android.widget.TextView
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.view.ContextThemeWrapper
+import com.dsige.lectura.dominion.helper.setupEdgeToEdge
 import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.DividerItemDecoration
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.dsige.lectura.dominion.R
-import com.dsige.lectura.dominion.data.local.entity.*
-import com.dsige.lectura.dominion.presentation.viewModel.SuministroViewModel
+import com.dsige.lectura.dominion.data.local.entity.DetalleGrupo
+import com.dsige.lectura.dominion.data.local.entity.MenuPrincipal
+import com.dsige.lectura.dominion.data.local.entity.Motivo
+import com.dsige.lectura.dominion.data.local.entity.Registro
+import com.dsige.lectura.dominion.data.local.entity.SuministroReconexion
 import com.dsige.lectura.dominion.databinding.ActivityFormReconexionBinding
 import com.dsige.lectura.dominion.helper.Gps
 import com.dsige.lectura.dominion.helper.Permission.requestPermissions
@@ -30,6 +34,7 @@ import com.dsige.lectura.dominion.presentation.adapters.DetalleGrupoAdapter
 import com.dsige.lectura.dominion.presentation.adapters.MenuItemAdapter
 import com.dsige.lectura.dominion.presentation.adapters.MotivoAdapter
 import com.dsige.lectura.dominion.presentation.listeners.OnItemClickListener
+import com.dsige.lectura.dominion.presentation.viewModel.SuministroViewModel
 import com.faltenreich.skeletonlayout.Skeleton
 import com.faltenreich.skeletonlayout.createSkeleton
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
@@ -144,6 +149,7 @@ class FormReconexionActivity : AppCompatActivity(), View.OnClickListener {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        setupEdgeToEdge()
         setContentView(binding.root)
 
         r = Registro()
@@ -159,6 +165,7 @@ class FormReconexionActivity : AppCompatActivity(), View.OnClickListener {
             bindUI()
         }
     }
+
 
     private fun bindUI() {
         with(binding) {

@@ -2,6 +2,7 @@ package com.dsige.lectura.dominion.presentation.activities
 
 import android.os.Bundle
 import androidx.appcompat.app.AppCompatActivity
+import com.dsige.lectura.dominion.helper.setupEdgeToEdge
 import com.dsige.lectura.dominion.R
 import com.dsige.lectura.dominion.databinding.ActivityBigClientsBinding
 import com.dsige.lectura.dominion.helper.Util
@@ -17,12 +18,14 @@ class BigClientsActivity : AppCompatActivity() {
     }
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        setupEdgeToEdge()
         setContentView(binding.root)
         val b = intent.extras
         if (b != null) {
             bindUI(b.getInt("clienteId"))
         }
     }
+
 
     private fun bindUI(id: Int) {
         setSupportActionBar(binding.toolbar)

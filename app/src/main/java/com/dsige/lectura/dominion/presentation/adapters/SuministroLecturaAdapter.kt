@@ -110,6 +110,14 @@ class SuministroLecturaAdapter(private var listener: OnItemClickListener.Lectura
                 textViewTelefono.text = String.format("Telf : %s", s.telefono)
                 textViewNota.text = s.nota
                 textViewDireccion.text = s.suministro_Direccion
+                
+                // Mostrar tipoLectura solo para estado RELECTURA (estado == 2)
+                if (s.estado == RELECTURA && s.tipoLectura.isNotEmpty()) {
+                    textViewTipoLectura.visibility = android.view.View.VISIBLE
+                    textViewTipoLectura.text = s.tipoLectura
+                } else {
+                    textViewTipoLectura.visibility = android.view.View.GONE
+                }
                 itemView.setOnClickListener { v ->
                     listener.onItemClick(
                         s, v, bindingAdapterPosition

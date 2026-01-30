@@ -23,42 +23,36 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.view.ContextThemeWrapper
 import androidx.appcompat.widget.PopupMenu
 import androidx.core.content.FileProvider
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.lifecycleScope
-import androidx.lifecycle.repeatOnLifecycle
+import com.dsige.lectura.dominion.helper.setupEdgeToEdge
 import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.GridLayoutManager
 import com.dsige.lectura.dominion.BuildConfig
 import com.dsige.lectura.dominion.R
 import com.dsige.lectura.dominion.data.local.entity.Photo
-import com.dsige.lectura.dominion.presentation.viewModel.SuministroViewModel
 import com.dsige.lectura.dominion.databinding.ActivityPhotoBinding
 import com.dsige.lectura.dominion.helper.Constants.AVISOS
-import com.dsige.lectura.dominion.helper.Constants.LECTURA
-import com.dsige.lectura.dominion.helper.Constants.TAPAS
-import com.dsige.lectura.dominion.helper.Constants.RELECTURA
 import com.dsige.lectura.dominion.helper.Constants.CORTE
 import com.dsige.lectura.dominion.helper.Constants.GALLERY
+import com.dsige.lectura.dominion.helper.Constants.LECTURA
 import com.dsige.lectura.dominion.helper.Constants.PHOTO
 import com.dsige.lectura.dominion.helper.Constants.RECONEXION
 import com.dsige.lectura.dominion.helper.Constants.RECUPEROS
+import com.dsige.lectura.dominion.helper.Constants.RELECTURA
 import com.dsige.lectura.dominion.helper.Constants.Services.SERVICES_AVISOS
 import com.dsige.lectura.dominion.helper.Constants.Services.SERVICES_RECUPEROS
-import com.dsige.lectura.dominion.helper.Constants.Services.SERVICES_RELECTURA
 import com.dsige.lectura.dominion.helper.Constants.Services.SERVICES_TAPAS
+import com.dsige.lectura.dominion.helper.Constants.TAPAS
 import com.dsige.lectura.dominion.helper.Gps
 import com.dsige.lectura.dominion.helper.Permission.requestPermissions
 import com.dsige.lectura.dominion.helper.Util
 import com.dsige.lectura.dominion.presentation.adapters.PhotoAdapter
-import com.dsige.lectura.dominion.presentation.state.NotifyState
-import com.dsige.lectura.dominion.presentation.viewModel.NotifyViewModel
+import com.dsige.lectura.dominion.presentation.viewModel.SuministroViewModel
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import dagger.hilt.android.AndroidEntryPoint
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
 import io.reactivex.rxjava3.core.Observer
 import io.reactivex.rxjava3.disposables.Disposable
 import io.reactivex.rxjava3.schedulers.Schedulers
-import kotlinx.coroutines.launch
 import java.io.File
 import java.io.IOException
 import java.util.Locale
@@ -67,7 +61,6 @@ import java.util.Locale
 class PhotoActivity : AppCompatActivity(), View.OnClickListener {
 
     private val suministroViewModel by viewModels<SuministroViewModel>()
-    private val notifyViewModel: NotifyViewModel by viewModels()
 
     private val binding by lazy {
         ActivityPhotoBinding.inflate(layoutInflater)
@@ -299,7 +292,6 @@ class PhotoActivity : AppCompatActivity(), View.OnClickListener {
     private var isPhotoFachada: Int = 0
     private var amountFotoFachada: Int = 0
     private var pidePhoto: String = ""
-    private var sendNotification: Boolean = false
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
@@ -316,7 +308,9 @@ class PhotoActivity : AppCompatActivity(), View.OnClickListener {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        setupEdgeToEdge()
         setContentView(binding.root)
+        
         val b = intent.extras
         if (b != null) {
             receive = b.getInt("envioId")
@@ -339,71 +333,11 @@ class PhotoActivity : AppCompatActivity(), View.OnClickListener {
             lecturaId = b.getString("lecturaId", "")
             namePhoto = b.getString("namePhoto", "")
             pidePhoto = b.getString("pidePhoto", "")
-            sendNotification = b.getBoolean("sendNotification", false)
             setOnClickListeners()
             bindUI(receive, tipo)
-
-            if (sendNotification) {
-                filterNotificationBySuministro()
-                collectNotifyState()
-            }
         }
     }
 
-    private fun filterNotificationBySuministro() {
-        notifyViewModel.startListeningBySuministro(receive.toString())
-    }
-
-    private fun collectNotifyState() {
-        lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.STARTED) {
-                notifyViewModel.state.collect { state ->
-                    when (state) {
-                        is NotifyState.Loading -> {}
-
-                        is NotifyState.Success -> {
-                            val notification = state.notifies
-                            when (notification?.estadoBloqueo) {
-                                2 -> {
-                                    Util.toastMensaje(this@PhotoActivity, "Suministro aprobado")
-                                    hideViewPendingApproval()
-                                }
-
-                                3 -> {
-                                    suministroViewModel.registerBlocked(receive)
-                                    Util.toastMensaje(
-                                        this@PhotoActivity,
-                                        "Suministro desaprobado"
-                                    )
-                                    goBackListActivity()
-                                }
-
-                                else -> {
-                                    showViewPendingApproval()
-                                }
-                            }
-                        }
-
-                        is NotifyState.Error -> {}
-                    }
-                }
-            }
-        }
-    }
-
-    private fun showViewPendingApproval() {
-        binding.tvMessage.visibility = VISIBLE
-        binding.progressBar.visibility = VISIBLE
-        binding.buttonGrabar.visibility = GONE
-        binding.buttonPhoto.visibility = GONE
-    }
-
-    private fun hideViewPendingApproval() {
-        binding.tvMessage.visibility = GONE
-        binding.progressBar.visibility = GONE
-        binding.buttonPhoto.visibility = VISIBLE
-        binding.buttonGrabar.visibility = VISIBLE
-    }
 
     @Deprecated("Deprecated in Java")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
@@ -475,6 +409,15 @@ class PhotoActivity : AppCompatActivity(), View.OnClickListener {
                 binding.btnGallery.visibility = VISIBLE
             } else {
                 binding.btnGallery.visibility = GONE
+            }
+
+            // Mostrar/ocultar estado vacío
+            if (it.isEmpty()) {
+                binding.emptyStateLayout.visibility = VISIBLE
+                binding.recyclerView.visibility = GONE
+            } else {
+                binding.emptyStateLayout.visibility = GONE
+                binding.recyclerView.visibility = VISIBLE
             }
 
             photoAdapter.addItems(it)
@@ -549,15 +492,6 @@ class PhotoActivity : AppCompatActivity(), View.OnClickListener {
 
     private fun onAddressUpdate(address: Address?) {
         addressText = address?.getAddressLine(0) ?: "N/A"
-    }
-
-    private fun goBackListActivity(){
-        val intent = Intent(this@PhotoActivity, SuministroActivity::class.java)
-        intent.putExtra("nombre", SERVICES_RELECTURA)
-        intent.putExtra("estado", estado)
-        intent.putExtra("ubicacionId", ubicacionId)
-        startActivity(intent)
-        finish()
     }
 
     private fun goBackActivity(activity: Class<*>) {
@@ -648,7 +582,7 @@ class PhotoActivity : AppCompatActivity(), View.OnClickListener {
             takePictureIntent.resolveActivity(this.packageManager)?.also {
                 val photoFile: File? = try {
                     Util.createImageFile(nameImg, this)
-                } catch (ex: IOException) {
+                } catch (_: IOException) {
                     null
                 }
                 photoFile?.also {
@@ -657,14 +591,12 @@ class PhotoActivity : AppCompatActivity(), View.OnClickListener {
                     )
                     takePictureIntent.putExtra(MediaStore.EXTRA_OUTPUT, uriSavedImage)
 
-                    if (Build.VERSION.SDK_INT >= 24) {
-                        try {
-                            val m =
-                                StrictMode::class.java.getMethod("disableDeathOnFileUriExposure")
-                            m.invoke(null)
-                        } catch (e: Exception) {
-                            e.printStackTrace()
-                        }
+                    try {
+                        val m =
+                            StrictMode::class.java.getMethod("disableDeathOnFileUriExposure")
+                        m.invoke(null)
+                    } catch (e: Exception) {
+                        e.printStackTrace()
                     }
                     cameraResultLauncher.launch(takePictureIntent)
                 }

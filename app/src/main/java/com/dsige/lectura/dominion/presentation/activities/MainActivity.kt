@@ -21,16 +21,17 @@ import androidx.appcompat.view.ContextThemeWrapper
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import androidx.core.view.GravityCompat
+import com.dsige.lectura.dominion.helper.setupEdgeToEdge
 import androidx.fragment.app.Fragment
 import com.dsige.lectura.dominion.R
 import com.dsige.lectura.dominion.data.local.entity.Usuario
-import com.dsige.lectura.dominion.helper.Util
-import com.dsige.lectura.dominion.presentation.fragments.MainFragment
-import com.dsige.lectura.dominion.presentation.viewModel.UsuarioViewModel
 import com.dsige.lectura.dominion.databinding.ActivityMainBinding
 import com.dsige.lectura.dominion.databinding.NavHeaderMainBinding
 import com.dsige.lectura.dominion.helper.Permission
+import com.dsige.lectura.dominion.helper.Util
+import com.dsige.lectura.dominion.presentation.fragments.MainFragment
 import com.dsige.lectura.dominion.presentation.fragments.SendFragment
+import com.dsige.lectura.dominion.presentation.viewModel.UsuarioViewModel
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.navigation.NavigationView
@@ -60,6 +61,7 @@ class MainActivity : AppCompatActivity(), NavigationView.OnNavigationItemSelecte
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        setupEdgeToEdge()
         setContentView(binding.root)
         bindUI()
     }

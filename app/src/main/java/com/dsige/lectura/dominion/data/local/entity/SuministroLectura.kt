@@ -42,4 +42,6 @@ open class SuministroLectura {
     var lecturaId: String = ""
     var colorSuministro: String = ""
     var estadoBloqueo: Int = 0
+    var tipoRelectura: String = ""
+    var tipoLectura: String = ""
 }

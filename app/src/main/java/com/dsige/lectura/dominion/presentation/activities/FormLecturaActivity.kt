@@ -14,21 +14,20 @@ import android.view.View.VISIBLE
 import android.widget.TextView
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
+import com.dsige.lectura.dominion.helper.setupEdgeToEdge
 import androidx.appcompat.view.ContextThemeWrapper
 import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.DividerItemDecoration
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import com.dsige.lectura.dominion.presentation.adapters.DetalleGrupoAdapter
 import com.dsige.lectura.dominion.R
-import com.dsige.lectura.dominion.data.local.entity.*
-import com.dsige.lectura.dominion.presentation.viewModel.SuministroViewModel
+import com.dsige.lectura.dominion.data.local.entity.DetalleGrupo
+import com.dsige.lectura.dominion.data.local.entity.Registro
+import com.dsige.lectura.dominion.data.local.entity.SuministroLectura
 import com.dsige.lectura.dominion.databinding.ActivityFormLecturaBinding
-import com.dsige.lectura.dominion.domain.model.NotifyModel
 import com.dsige.lectura.dominion.helper.Constants.AVISOS
 import com.dsige.lectura.dominion.helper.Constants.LECTURA
 import com.dsige.lectura.dominion.helper.Constants.LECTURA_OBSERVADAS
-import com.dsige.lectura.dominion.helper.Constants.Observations.LECTURA_OK
 import com.dsige.lectura.dominion.helper.Constants.RECUPEROS
 import com.dsige.lectura.dominion.helper.Constants.RELECTURA
 import com.dsige.lectura.dominion.helper.Constants.RelecturaValues.MOTIVO
@@ -37,11 +36,11 @@ import com.dsige.lectura.dominion.helper.Constants.TAPAS
 import com.dsige.lectura.dominion.helper.Gps
 import com.dsige.lectura.dominion.helper.Permission.requestPermissions
 import com.dsige.lectura.dominion.helper.Util
+import com.dsige.lectura.dominion.presentation.adapters.DetalleGrupoAdapter
 import com.dsige.lectura.dominion.presentation.listeners.OnItemClickListener
-import com.dsige.lectura.dominion.presentation.viewModel.NotifyViewModel
+import com.dsige.lectura.dominion.presentation.viewModel.SuministroViewModel
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
-import com.google.firebase.Timestamp
 import dagger.hilt.android.AndroidEntryPoint
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
 import io.reactivex.rxjava3.core.Observer
@@ -52,8 +51,6 @@ import io.reactivex.rxjava3.schedulers.Schedulers
 class FormLecturaActivity : AppCompatActivity(), View.OnClickListener {
 
     private val suministroViewModel by viewModels<SuministroViewModel>()
-    private val notifyViewModel: NotifyViewModel by viewModels()
-
 
     private val binding by lazy {
         ActivityFormLecturaBinding.inflate(layoutInflater)
@@ -160,12 +157,12 @@ class FormLecturaActivity : AppCompatActivity(), View.OnClickListener {
     private var lecturaManual: Int = 0
     private var namePhoto: String = ""
     private var lecturaId: String = ""
-    private var sendNotification: Boolean = false
 
     private lateinit var r: Registro
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        setupEdgeToEdge()
         setContentView(binding.root)
 
         r = Registro()
@@ -180,6 +177,7 @@ class FormLecturaActivity : AppCompatActivity(), View.OnClickListener {
             setOnClickListeners()
         }
     }
+
 
     private fun bindUI() {
         with(binding) {
@@ -224,7 +222,6 @@ class FormLecturaActivity : AppCompatActivity(), View.OnClickListener {
 
             suministroViewModel.mensajeSuccess.observe(this@FormLecturaActivity) {
                 if (it == "photo") {
-                    sendNotification()
                     goToPhoto()
                 } else {
                     Util.toastMensaje(this@FormLecturaActivity, it)
@@ -269,8 +266,6 @@ class FormLecturaActivity : AppCompatActivity(), View.OnClickListener {
                     val detalleGrupoAdapter =
                         DetalleGrupoAdapter(object : OnItemClickListener.DetalleGrupoListener {
                             override fun onItemClick(d: DetalleGrupo, view: View, position: Int) {
-
-                                validateSpinnerNotification(d)
 
                                 if (estado == LECTURA) {
                                     pidePhoto = d.pideFoto
@@ -354,16 +349,6 @@ class FormLecturaActivity : AppCompatActivity(), View.OnClickListener {
                 }
             }
         }
-    }
-
-    private fun validateInitialNotification(register: Registro) {
-        sendNotification = register.grupoIndicenciaCodigoNombre.uppercase().contains(LECTURA_OK)
-            .not() && estado == RELECTURA
-    }
-
-    private fun validateSpinnerNotification(detalle: DetalleGrupo) {
-        sendNotification = detalle.descripcion.uppercase().contains(LECTURA_OK)
-            .not() && detalle.id_Servicio == RELECTURA
     }
 
     private fun clearView() {
@@ -493,7 +478,6 @@ class FormLecturaActivity : AppCompatActivity(), View.OnClickListener {
                     }
 
                     override fun onNext(d: Registro) {
-                        validateInitialNotification(d)
                         r = d
 
                         when (d.registro_Desplaza) {
@@ -729,27 +713,7 @@ class FormLecturaActivity : AppCompatActivity(), View.OnClickListener {
         intent.putExtra("lecturaId", lecturaId)
         intent.putExtra("namePhoto", namePhoto)
         intent.putExtra("pidePhoto", pidePhoto)
-        intent.putExtra("sendNotification", sendNotification)
         startActivity(intent)
         finish()
-    }
-
-    private fun sendNotification() {
-        if (sendNotification) {
-            val notify = NotifyModel(
-                id = r.iD_Suministro.toString(),
-                cliente = cliente,
-                direccion = direccion,
-                estadoBloqueo = 1,
-                fecha = Timestamp.now(),
-                mensaje = "${r.grupoIndicenciaCodigoNombre}, ${binding.editTextObservacion.text}",
-                operario = "",
-                suministro = r.iD_Suministro.toString(),
-                suministroNumero = r.suministro_Numero.toString(),
-                telefono = telefono
-            )
-
-            notifyViewModel.updateNotify(notify)
-        }
     }
 }

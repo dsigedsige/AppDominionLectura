@@ -16,6 +16,7 @@ import android.location.LocationManager
 import android.os.Bundle
 import android.provider.Settings
 import android.view.LayoutInflater
+import com.dsige.lectura.dominion.helper.setupEdgeToEdge
 import androidx.activity.viewModels
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
@@ -53,6 +54,7 @@ class PendingLocationMapsActivity : AppCompatActivity(), OnMapReadyCallback, Loc
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        setupEdgeToEdge()
         setContentView(R.layout.activity_pending_location_maps)
         val b = intent.extras
         if (b != null) {

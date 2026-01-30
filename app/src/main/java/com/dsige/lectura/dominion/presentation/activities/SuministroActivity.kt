@@ -11,6 +11,7 @@ import android.view.MenuItem
 import android.view.View
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
+import com.dsige.lectura.dominion.helper.setupEdgeToEdge
 import androidx.appcompat.widget.SearchView
 import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -66,6 +67,7 @@ class SuministroActivity : AppCompatActivity(), View.OnClickListener {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        setupEdgeToEdge()
         setContentView(binding.root)
         val b = intent.extras
         if (b != null) {
@@ -75,6 +77,7 @@ class SuministroActivity : AppCompatActivity(), View.OnClickListener {
             bindUI()
         }
     }
+
 
     private fun bindUI() {
 
