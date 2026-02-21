@@ -2,7 +2,7 @@ package com.dsige.lectura.dominion.data.local.dao
 
 import androidx.lifecycle.LiveData
 import androidx.room.*
-import com.dsige.lectura.dominion.data.local.model.Usuario
+import com.dsige.lectura.dominion.data.local.entity.Usuario
 
 @Dao
 interface UsuarioDao {
@@ -21,4 +21,7 @@ interface UsuarioDao {
 
     @Query("SELECT iD_Operario FROM Usuario")
     fun getUsuarioIdTask(): Int
+
+    @Query("SELECT operario_Nombre FROM Usuario")
+    suspend fun getUserName() : String
 }

@@ -23,11 +23,11 @@ import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import com.dsige.lectura.dominion.BuildConfig
 import com.dsige.lectura.dominion.R
-import com.dsige.lectura.dominion.data.local.model.Photo
-import com.dsige.lectura.dominion.data.workManager.BatteryWork
-import com.dsige.lectura.dominion.data.workManager.GpsWork
-import com.dsige.lectura.dominion.data.workManager.LecturaWork
-import com.dsige.lectura.dominion.data.workManager.PhotosWork
+import com.dsige.lectura.dominion.data.local.entity.Photo
+import com.dsige.lectura.dominion.framework.workManager.BatteryWork
+import com.dsige.lectura.dominion.framework.workManager.GpsWork
+import com.dsige.lectura.dominion.framework.workManager.LecturaWork
+import com.dsige.lectura.dominion.framework.workManager.PhotosWork
 import com.dsige.lectura.dominion.helper.Constants.LECTURA
 import com.dsige.lectura.dominion.helper.Constants.TAPAS
 import com.dsige.lectura.dominion.helper.Constants.RELECTURA

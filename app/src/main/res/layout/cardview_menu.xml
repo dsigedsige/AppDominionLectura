@@ -10,7 +10,7 @@
     android:focusable="true"
     app:cardCornerRadius="10dp"
     style="@style/Widget.Material3.CardView.Elevated"
-    tools:context=".ui.adapters.ServicioAdapter">
+    tools:context=".presentation.adapters.ServicioAdapter">
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"

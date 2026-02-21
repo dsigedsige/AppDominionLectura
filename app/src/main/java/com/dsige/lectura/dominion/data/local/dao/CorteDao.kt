@@ -2,7 +2,7 @@ package com.dsige.lectura.dominion.data.local.dao
 
 import androidx.lifecycle.LiveData
 import androidx.room.*
-import com.dsige.lectura.dominion.data.local.model.SuministroCortes
+import com.dsige.lectura.dominion.data.local.entity.SuministroCortes
 
 @Dao
 interface CorteDao {

@@ -2,7 +2,7 @@ package com.dsige.lectura.dominion.data.local.dao
 
 import androidx.lifecycle.LiveData
 import androidx.room.*
-import com.dsige.lectura.dominion.data.local.model.Motivo
+import com.dsige.lectura.dominion.data.local.entity.Motivo
 
 @Dao
 interface MotivoDao {

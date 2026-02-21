@@ -217,4 +217,9 @@
     <string name="recuperos">Recuperos</string>
     <string name="avisos">Avisos</string>
     <string name="tapas">Tapas</string>
+    <string name="send_notification">Enviar Solicitud</string>
+    <string name="pendiente_de_aprobacion">Pendiente de aprobación</string>
+    <string name="no_photos">No hay fotos</string>
+    <string name="tap_to_add_photo">Toca el botón para agregar una foto</string>
+    <string name="ingresar_foto">Ingresar Foto</string>
 </resources>

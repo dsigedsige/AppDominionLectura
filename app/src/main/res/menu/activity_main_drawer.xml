@@ -21,11 +21,6 @@
             android:title="@string/title_servicio_gps" />
 
         <item
-            android:id="@+id/recuperacion"
-            android:icon="@drawable/baseline_photo_library_24"
-            android:title="@string/recuperacion" />
-
-        <item
             android:id="@+id/envio"
             android:icon="@drawable/baseline_schedule_send_24"
             android:title="@string/envio_de_pendientes" />

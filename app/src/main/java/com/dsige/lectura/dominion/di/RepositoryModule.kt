@@ -1,0 +1,19 @@
+package com.dsige.lectura.dominion.di
+
+import com.dsige.lectura.dominion.data.local.AppDataBase
+import com.dsige.lectura.dominion.data.remote.api.ApiService
+import com.dsige.lectura.dominion.data.repository.AppRepoImpl
+import com.dsige.lectura.dominion.domain.repository.AppRepository
+import dagger.Module
+import dagger.Provides
+import dagger.hilt.InstallIn
+import dagger.hilt.components.SingletonComponent
+
+@Module
+@InstallIn(SingletonComponent::class)
+object RepositoryModule {
+
+    @Provides
+    fun provideRepository(apiService: ApiService, database: AppDataBase): AppRepository =
+        AppRepoImpl(apiService, database)
+}

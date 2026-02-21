@@ -16,6 +16,18 @@ object Constants {
         const val SERVICES_TAPAS = "Tapas"
         const val SERVICES_RECUPEROS = "Recuperos"
         const val SERVICES_AVISOS = "Avisos"
+        const val SERVICES_RELECTURA= "Relectura"
+        const val TOKEN_PREFS = "fcm_token"
+        const val TOKEN = "TOKEN"
+    }
+
+    object Observations{
+        const val LECTURA_OK= "LECTURA OK"
+    }
+
+    object NotificationServices{
+        const val NOTIFICATION_DB = "NotificacionesXoperarios"
+        const val SUMINISTRO = "Suministro"
     }
 
     const val PHOTO = 1

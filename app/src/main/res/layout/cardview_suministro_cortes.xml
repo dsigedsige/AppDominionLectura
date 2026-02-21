@@ -9,7 +9,7 @@
     android:clickable="true"
     android:focusable="true"
     style="@style/Widget.Material3.CardView.Elevated"
-    tools:context=".ui.adapters.SuministroCortesAdapter">
+    tools:context=".presentation.adapters.SuministroCortesAdapter">
 
     <View
         android:id="@+id/view"

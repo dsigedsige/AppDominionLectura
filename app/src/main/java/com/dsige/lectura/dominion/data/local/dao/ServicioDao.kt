@@ -1,7 +1,7 @@
 package com.dsige.lectura.dominion.data.local.dao
 
 import androidx.room.*
-import com.dsige.lectura.dominion.data.local.model.Servicio
+import com.dsige.lectura.dominion.data.local.entity.Servicio
 
 @Dao
 interface ServicioDao {

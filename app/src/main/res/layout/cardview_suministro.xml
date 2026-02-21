@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/cardViewPrincipal"
     style="@style/Widget.Material3.CardView.Elevated"
     android:layout_width="match_parent"
@@ -33,6 +34,22 @@
             android:textIsSelectable="false"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent" />
+
+        <androidx.appcompat.widget.AppCompatTextView
+            android:id="@+id/textViewTipoLectura"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+
+            android:background="@drawable/bg_tipo_lectura"
+            android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
+            android:textColor="@color/colorWhite"
+            android:textStyle="bold"
+            android:visibility="gone"
+            app:layout_constraintEnd_toEndOf="@+id/textViewMedidor"
+            app:layout_constraintStart_toStartOf="@+id/textViewMedidor"
+            app:layout_constraintTop_toTopOf="parent"
+            tools:text="Comerciales"
+            tools:visibility="visible" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/imageViewMap"
@@ -81,8 +98,8 @@
             android:layout_marginStart="5dp"
             android:layout_marginTop="4dp"
             android:text="@string/client"
-            app:layout_constraintStart_toStartOf="parent"
             android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
+            app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@+id/textViewContrato" />
 
         <androidx.appcompat.widget.AppCompatTextView
@@ -92,8 +109,8 @@
             android:layout_marginStart="5dp"
             android:layout_marginTop="4dp"
             android:text="@string/telefono"
-            app:layout_constraintStart_toStartOf="parent"
             android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
+            app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@+id/textViewCliente" />
 
         <androidx.appcompat.widget.AppCompatTextView
@@ -103,9 +120,9 @@
             android:layout_marginStart="5dp"
             android:layout_marginTop="4dp"
             android:text="@string/nota"
+            android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
             android:textColor="@color/colorGreen"
             app:layout_constraintStart_toStartOf="parent"
-            android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
             app:layout_constraintTop_toBottomOf="@+id/textViewTelefono" />
 
         <androidx.appcompat.widget.AppCompatTextView
@@ -118,9 +135,9 @@
             android:ellipsize="end"
             android:maxLines="2"
             android:text="@string/direccion"
+            android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
             app:layout_constraintTop_toBottomOf="@+id/textViewNota" />
 
         <androidx.appcompat.widget.AppCompatTextView
@@ -130,11 +147,11 @@
             android:layout_marginStart="5dp"
             android:layout_marginTop="4dp"
             android:ellipsize="end"
+            android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
             android:textColor="@color/colorPrimary"
             android:textStyle="bold"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
             app:layout_constraintTop_toBottomOf="@+id/textViewDireccion" />
 
         <androidx.appcompat.widget.AppCompatTextView
@@ -144,9 +161,9 @@
             android:layout_marginStart="5dp"
             android:layout_marginTop="4dp"
             android:ellipsize="end"
+            android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
             android:textColor="@color/colorPrimary"
             android:textStyle="bold"
-            android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintTop_toBottomOf="@+id/textViewDireccion" />

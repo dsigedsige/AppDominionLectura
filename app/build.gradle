@@ -15,13 +15,13 @@ android {
 
     defaultConfig {
         applicationId "com.dsige.lectura.dominion"
-        minSdkVersion 23
+        minSdkVersion 24
         targetSdkVersion 35
         versionCode 27
         versionName "2.0.5"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
 
-        buildConfigField "String", "BASE_URL", "\"http://dominion-peru.com/webApiDominionLecturas/api/Migration/\""
+        buildConfigField "String", "BASE_URL", "\"http://dominion-peru.com/webApiDominionLecturasTest/api/\""
         buildConfigField "String", "MAPS_API_KEY", "\"AIzaSyC4SxeTBzDGbScC3OOPYON_-a2Em8DHIJA\""
     }
 
@@ -71,6 +71,7 @@ dependencies {
 
     implementation libs.androidx.room.runtime
     implementation libs.androidx.room.rxjava2
+    implementation libs.androidx.room.kt
     implementation libs.room.paging
     implementation libs.androidx.paging.runtime.ktx
     implementation libs.play.services.location
@@ -109,6 +110,7 @@ dependencies {
     implementation libs.firebase.config.ktx
     implementation libs.firebase.analytics.ktx
     implementation libs.firebase.crashlytics.ktx
+    implementation libs.firebase.messaging.ktx
 
     implementation libs.colocation
     // skeleton

@@ -2,7 +2,7 @@ package com.dsige.lectura.dominion.data.local.dao
 
 import androidx.lifecycle.LiveData
 import androidx.room.*
-import com.dsige.lectura.dominion.data.local.model.SuministroLectura
+import com.dsige.lectura.dominion.data.local.entity.SuministroLectura
 
 @Dao
 interface LecturaDao {
@@ -106,5 +106,8 @@ interface LecturaDao {
 
     @Query("SELECT orden FROM SuministroLectura WHERE suministro_TipoProceso = '11' AND estado = 1 AND orden >:orden AND activo = 1 ORDER BY orden ASC")
     fun getRightAvisos(orden: Int): Int
+
+    @Query("UPDATE SuministroLectura SET estadoBloqueo = 3 WHERE iD_Suministro =:id")
+    fun updateRegisterBlocked(id: Int)
 
 }
