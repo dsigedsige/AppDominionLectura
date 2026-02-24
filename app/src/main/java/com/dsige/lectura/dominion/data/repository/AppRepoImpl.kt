@@ -321,7 +321,7 @@ class AppRepoImpl(private val apiService: ApiService, private val dataBase: AppD
 
     override fun updateClientes(c: GrandesClientes): Completable {
         return Completable.fromAction {
-            dataBase.grandesClientesDao().updateGrandesClientesTask(c)
+            dataBase.grandesClientesDao().updateGrandesClientesTask(arrayOf(c))
         }
     }
 
@@ -574,7 +574,7 @@ class AppRepoImpl(private val apiService: ApiService, private val dataBase: AppD
             if (registro == null) {
                 dataBase.registroDao().insertRegistroTask(r)
             } else {
-                dataBase.registroDao().updateRegistroTask(r)
+                dataBase.registroDao().updateRegistroTask(arrayOf(r))
             }
         }
     }

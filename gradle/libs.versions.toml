@@ -1,10 +1,11 @@
 [versions]
+agp = "8.13.2"
 activityKtx = "1.10.0"
 adapterRxjava3 = "2.9.0"
 androidMapsUtils = "3.4.0"
 appcompat = "1.7.0"
 colocation = "1.1.1"
-kotlinGradlePlugin = "2.0.0"
+compileSdk = "36"
 constraintlayout = "2.2.0"
 converterGson = "2.9.0"
 coreKtx = "1.15.0"
@@ -14,25 +15,30 @@ firebaseBom = "33.15.0"
 firebaseCrashlyticsGradle = "3.0.4"
 fragmentKtx = "1.8.5"
 googleServices = "4.4.2"
-gradle = "8.7.3"
-hiltAndroid = "2.51.1"
+gradle = "8.13.2"
+hiltAndroid = "2.58"
 junit = "4.13.2"
 junitVersion = "1.2.1"
+jvmTarget = "17"
+kotlin = "2.3.0"
+ksp = "2.3.3"
 legacySupportV4 = "1.0.0"
 lifecycleExtensions = "2.2.0"
 lifecycle = "2.8.7"
-material = "1.12.0"
-pagingRuntimeKtx = "3.3.5"
+material = "1.13.0"
+minSdk = "28"
+pagingRuntimeKtx = "3.4.0"
 permissionx = "1.7.1"
 picasso = "2.71828"
 playServicesLocation = "21.3.0"
 playServicesMaps = "19.0.0"
 retrofit = "2.9.0"
-room = "2.6.1"
+room = "2.8.4"
 rxandroid = "3.0.0"
 rxjava = "3.0.6"
 secretsGradlePlugin = "2.0.1"
 skeletonlayout = "4.0.0"
+targetSdk = "36"
 workRuntimeKtx = "2.10.0"
 
 [libraries]
@@ -62,7 +68,7 @@ firebase-crashlytics-gradle = { module = "com.google.firebase:firebase-crashlyti
 
 
 google-services = { module = "com.google.gms:google-services", version.ref = "googleServices" }
-gradle = { module = "com.android.tools.build:gradle", version.ref = "gradle" }
+gradle = { module = "com.android.tools.build:gradle", version.ref = "agp" }
 hilt-android = { module = "com.google.dagger:hilt-android", version.ref = "hiltAndroid" }
 hilt-compiler = { module = "com.google.dagger:hilt-compiler", version.ref = "hiltAndroid" }
 
@@ -102,5 +108,6 @@ junit = { module = "junit:junit", version.ref = "junit" }
 
 [plugins]
 dagger-hilt = { id = "com.google.dagger.hilt.android", version.ref = "hiltAndroid" }
-kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlinGradlePlugin" }
+kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
+kotlin-ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
 

@@ -1,7 +1,7 @@
 plugins {
     id 'com.android.application'
     id 'kotlin-android'
-    id 'kotlin-kapt'
+    alias(libs.plugins.kotlin.ksp)
 //    id 'kotlin-android-extensions'
     id 'kotlin-parcelize'
     id 'com.google.gms.google-services'
@@ -11,14 +11,14 @@ plugins {
 }
 android {
     namespace "com.dsige.lectura.dominion"
-    compileSdk 35
+    compileSdk libs.versions.compileSdk.get().toInteger()
 
     defaultConfig {
         applicationId "com.dsige.lectura.dominion"
-        minSdkVersion 24
-        targetSdkVersion 35
-        versionCode 27
-        versionName "2.0.5"
+        minSdk libs.versions.minSdk.get().toInteger()
+        targetSdk libs.versions.targetSdk.get().toInteger()
+        versionCode 28
+        versionName "2.0.6"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
 
         buildConfigField "String", "BASE_URL", "\"http://dominion-peru.com/webApiDominionLecturasTest/api/\""
@@ -26,6 +26,7 @@ android {
     }
 
     buildFeatures {
+        buildConfig true
         dataBinding true
     }
 
@@ -37,7 +38,7 @@ android {
     }
 
     kotlinOptions {
-        jvmTarget = JavaVersion.VERSION_17.toString()
+        jvmTarget = libs.versions.jvmTarget.get()
     }
 
     compileOptions {
@@ -75,7 +76,7 @@ dependencies {
     implementation libs.room.paging
     implementation libs.androidx.paging.runtime.ktx
     implementation libs.play.services.location
-    kapt libs.room.compiler
+    ksp libs.room.compiler
 
     // LifeCycle
 
@@ -92,7 +93,7 @@ dependencies {
 
     // Hilt
     implementation libs.hilt.android
-    kapt libs.hilt.compiler
+    ksp libs.hilt.compiler
     // Rx Java and Retrofit
     implementation libs.rxandroid
     // Because RxAndroid releases are few and far between, it is recommended you also
