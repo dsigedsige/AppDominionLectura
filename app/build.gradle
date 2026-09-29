@@ -10,11 +10,11 @@ plugins {
     id 'com.google.dagger.hilt.android'
 }
 android {
-    namespace "com.dsige.lectura.dominion"
+    namespace "com.dsige.dominion.lectura"
     compileSdk libs.versions.compileSdk.get().toInteger()
 
     defaultConfig {
-        applicationId "com.dsige.lectura.dominion"
+        applicationId "com.dsige.dominion.lectura"
         minSdk libs.versions.minSdk.get().toInteger()
         targetSdk libs.versions.targetSdk.get().toInteger()
         versionCode 28
@@ -49,7 +49,7 @@ android {
     viewBinding {
         enabled true
     }
-    namespace 'com.dsige.lectura.dominion'
+    namespace 'com.dsige.dominion.lectura'
 
     applicationVariants.configureEach { variant ->
         variant.outputs.each { output ->
