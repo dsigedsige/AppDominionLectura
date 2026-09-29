@@ -10,12 +10,16 @@ import android.net.Uri
 import android.text.TextPaint
 import android.text.TextUtils
 import android.view.View
+import android.view.ViewGroup
 import android.view.inputmethod.InputMethodManager
 import android.widget.EditText
 import android.widget.TextView
 import android.widget.Toast
 import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.updateLayoutParams
 import androidx.exifinterface.media.ExifInterface
 import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.OneTimeWorkRequest
@@ -42,6 +46,22 @@ import java.util.concurrent.TimeUnit
 import kotlin.math.*
 
 object Util {
+
+    /**
+     * Aplica los window insets como márgenes a una vista (FAB, botones fijos, etc.)
+     * para compatibilidad con edge-to-edge.
+     */
+    fun applyWindowInsetsAsMargins(view: View) {
+        ViewCompat.setOnApplyWindowInsetsListener(view) { v, windowInsets ->
+            val insets = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars())
+            v.updateLayoutParams<ViewGroup.MarginLayoutParams> {
+                leftMargin = insets.left
+                bottomMargin = insets.bottom
+                rightMargin = insets.right
+            }
+            WindowInsetsCompat.CONSUMED
+        }
+    }
 
     const val KEY_UPDATE_ENABLE = "isUpdate"
     const val KEY_UPDATE_VERSION = "version"

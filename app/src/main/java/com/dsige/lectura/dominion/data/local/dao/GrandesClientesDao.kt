@@ -11,7 +11,7 @@ interface GrandesClientesDao {
     fun insertGrandesClientesListTask(c: List<GrandesClientes>)
 
     @Update
-    fun updateGrandesClientesTask(vararg c: GrandesClientes)
+    fun updateGrandesClientesTask(c: Array<GrandesClientes>)
 
     @Query("DELETE FROM GrandesClientes")
     fun deleteAll()

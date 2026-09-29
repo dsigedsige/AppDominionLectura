@@ -26,7 +26,9 @@ import com.dsige.lectura.dominion.data.local.entity.Registro
 import com.dsige.lectura.dominion.data.local.entity.SuministroLectura
 import com.dsige.lectura.dominion.databinding.ActivityFormLecturaBinding
 import com.dsige.lectura.dominion.helper.Constants.AVISOS
+import com.dsige.lectura.dominion.helper.Constants.GroupDetails
 import com.dsige.lectura.dominion.helper.Constants.LECTURA
+import com.dsige.lectura.dominion.helper.Constants.LECTURA_MANUAL
 import com.dsige.lectura.dominion.helper.Constants.LECTURA_OBSERVADAS
 import com.dsige.lectura.dominion.helper.Constants.RECUPEROS
 import com.dsige.lectura.dominion.helper.Constants.RELECTURA
@@ -196,8 +198,8 @@ class FormLecturaActivity : AppCompatActivity(), View.OnClickListener {
             }
 
             tipo = if (estado == LECTURA || estado == LECTURA_OBSERVADAS) LECTURA else estado
-            recuperada = if (estado == 10) 10 else 0
-            lecturaManual = if (estado == 7) 1 else 0
+            recuperada = if (estado == RECUPEROS) RECUPEROS else 0
+            lecturaManual = if (estado == LECTURA_MANUAL) 1 else 0
 
             suministroViewModel.user.observe(this@FormLecturaActivity) {
                 online = it.operario_EnvioEn_Linea
@@ -279,7 +281,7 @@ class FormLecturaActivity : AppCompatActivity(), View.OnClickListener {
                                 editTextDialogObservacion.setText(d.descripcion)
                                 grupoId = d.iD_DetalleGrupo
 
-                                if (d.iD_DetalleGrupo == 5) {
+                                if (d.iD_DetalleGrupo == GroupDetails.CAMBIO_MEDIDOR) {
                                     layoutMedidor.visibility = VISIBLE
                                     layoutLectura.visibility = VISIBLE
                                     layoutNroLectura.visibility = GONE
@@ -320,7 +322,7 @@ class FormLecturaActivity : AppCompatActivity(), View.OnClickListener {
                         })
                     recyclerView.adapter = detalleGrupoAdapter
                     val lecturaEstado =
-                        if (estado == 1 || estado == 7 || estado == 6 || estado == 9 || estado == 10) 1 else estado
+                        if (estado == LECTURA || estado == LECTURA_MANUAL || estado == LECTURA_OBSERVADAS || estado == TAPAS || estado == RECUPEROS) LECTURA else estado
 
                     suministroViewModel.getDetalleGrupoByLectura(lecturaEstado)
                         .observe(this@FormLecturaActivity) {
@@ -497,7 +499,7 @@ class FormLecturaActivity : AppCompatActivity(), View.OnClickListener {
                         grupoId = d.grupo_Incidencia_Codigo.toInt()
                         editTextDialogObservacion.setText(d.grupoIndicenciaCodigoNombre)
                         editTextMotivo.setText(d.motivoNombre)
-                        if (grupoId == 5) {
+                        if (grupoId == GroupDetails.CAMBIO_MEDIDOR) {
                             layoutMedidor.visibility = VISIBLE
                             layoutLectura.visibility = VISIBLE
                             layoutNroLectura.visibility = GONE
@@ -578,7 +580,7 @@ class FormLecturaActivity : AppCompatActivity(), View.OnClickListener {
                     r.pidePhoto = pidePhoto
                     r.pideLectura = pideLectura
 
-                    r.registro_Observacion = if (grupoId == 5) {
+                    r.registro_Observacion = if (grupoId == GroupDetails.CAMBIO_MEDIDOR) {
                         editTextMedidor.text.toString() + "/" + editTextLectura2.text.toString()
                     } else {
                         editTextObservacion.text.toString()
@@ -616,7 +618,7 @@ class FormLecturaActivity : AppCompatActivity(), View.OnClickListener {
 
                     when (estado) {
                         LECTURA, RECUPEROS -> validarLectura(lectura, 1)
-                        7 -> validarLectura(lectura, 0)
+                        LECTURA_MANUAL -> validarLectura(lectura, 0)
                         else -> saveRegistro("1", 2)
                     }
                 }

@@ -6,9 +6,29 @@ object Constants {
     const val CORTE = 3
     const val RECONEXION = 4
     const val LECTURA_OBSERVADAS = 6
+    const val LECTURA_MANUAL = 7
     const val TAPAS = 9
     const val RECUPEROS = 10
     const val AVISOS = 11
+
+    object PhotoLimits {
+        const val SINGLE = 1
+        const val TAPAS = 2
+        const val RELECTURA = 2
+        const val CORTE = 2
+        const val RECONEXION = 3
+        const val LECTURA_FACHADA = 2
+    }
+
+    object PhotoFlags {
+        const val FACHADA_ENABLED = 1
+        const val TIPO_ENTRADA_FACHADA = 1
+        const val PARENT_RECONEXION_FIRMA = 92
+    }
+
+    object GroupDetails {
+        const val CAMBIO_MEDIDOR = 5
+    }
 
     object Services {
         const val SERVICES_LECTURA = "Lectura"

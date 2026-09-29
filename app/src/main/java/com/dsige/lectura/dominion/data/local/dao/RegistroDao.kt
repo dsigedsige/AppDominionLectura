@@ -11,7 +11,7 @@ interface RegistroDao {
     fun insertRegistroTask(c: Registro)
 
     @Update
-    fun updateRegistroTask(vararg c: Registro)
+    fun updateRegistroTask(c: Array<Registro>)
 
     @Query("SELECT * FROM Registro WHERE estado= 1 ")
     fun getRegistroTask(): List<Registro>
