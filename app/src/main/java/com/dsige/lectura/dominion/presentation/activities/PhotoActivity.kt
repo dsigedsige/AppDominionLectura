@@ -35,6 +35,8 @@ import com.dsige.lectura.dominion.helper.Constants.CORTE
 import com.dsige.lectura.dominion.helper.Constants.GALLERY
 import com.dsige.lectura.dominion.helper.Constants.LECTURA
 import com.dsige.lectura.dominion.helper.Constants.PHOTO
+import com.dsige.lectura.dominion.helper.Constants.PhotoFlags
+import com.dsige.lectura.dominion.helper.Constants.PhotoLimits
 import com.dsige.lectura.dominion.helper.Constants.RECONEXION
 import com.dsige.lectura.dominion.helper.Constants.RECUPEROS
 import com.dsige.lectura.dominion.helper.Constants.RELECTURA
@@ -168,7 +170,7 @@ class PhotoActivity : AppCompatActivity(), View.OnClickListener {
         binding.buttonPhoto.visibility = View.INVISIBLE
         when (tipo) {
             LECTURA -> {
-                val maxAllowedPhotos = if (isPhotoFachada == 1) 2 else 1
+                val maxAllowedPhotos = if (isPhotoFachada == PhotoFlags.FACHADA_ENABLED) PhotoLimits.LECTURA_FACHADA else PhotoLimits.SINGLE
                 if (cantidad < maxAllowedPhotos) {
                     goCamera()
                 } else {
@@ -177,35 +179,42 @@ class PhotoActivity : AppCompatActivity(), View.OnClickListener {
             }
 
             RELECTURA -> {
-                if (cantidad < 2) {
+                if (cantidad < PhotoLimits.RELECTURA) {
                     when (type) {
                         PHOTO -> goCamera()
                         else -> openGallery()
                     }
                 } else {
-                    suministroViewModel.setAlert("Máximo 2 fotos")
+                    suministroViewModel.setAlert("Máximo ${PhotoLimits.RELECTURA} fotos")
                 }
             }
 
-            TAPAS, RECUPEROS, AVISOS -> {
-                if (cantidad < 1) {
+            TAPAS -> {
+                if (cantidad < PhotoLimits.TAPAS) {
                     goCamera()
                 } else
-                    suministroViewModel.setAlert("Maximo 1 foto")
+                    suministroViewModel.setAlert("Máximo ${PhotoLimits.TAPAS} fotos")
+            }
+
+            RECUPEROS, AVISOS -> {
+                if (cantidad < PhotoLimits.SINGLE) {
+                    goCamera()
+                } else
+                    suministroViewModel.setAlert("Máximo ${PhotoLimits.SINGLE} foto")
             }
 
             CORTE -> {
-                if (cantidad < 2) {
+                if (cantidad < PhotoLimits.CORTE) {
                     goCamera()
                 } else
-                    suministroViewModel.setAlert("Maximo 2 fotos")
+                    suministroViewModel.setAlert("Máximo ${PhotoLimits.CORTE} fotos")
             }
 
             RECONEXION -> {
-                if (cantidad < CORTE) {
+                if (cantidad < PhotoLimits.RECONEXION) {
                     goCamera()
                 } else
-                    suministroViewModel.setAlert("Maximo 3 fotos")
+                    suministroViewModel.setAlert("Máximo ${PhotoLimits.RECONEXION} fotos")
             }
         }
     }
@@ -213,7 +222,7 @@ class PhotoActivity : AppCompatActivity(), View.OnClickListener {
     private fun formValidate() {
         when (tipo) {
             LECTURA -> {
-                val maxAllowedPhotos = if (isPhotoFachada == 1) 2 else 1
+                val maxAllowedPhotos = if (isPhotoFachada == PhotoFlags.FACHADA_ENABLED) PhotoLimits.LECTURA_FACHADA else PhotoLimits.SINGLE
                 if (cantidad == maxAllowedPhotos) {
                     updateData(receive, tipo, true)
                 } else {
@@ -222,8 +231,7 @@ class PhotoActivity : AppCompatActivity(), View.OnClickListener {
             }
 
             RELECTURA -> {
-                val requiredPhotos = if (pidePhoto == "SI") 2 else 1
-
+                val requiredPhotos = if (pidePhoto == "SI") PhotoLimits.RELECTURA else PhotoLimits.SINGLE
                 if (cantidad == requiredPhotos) {
                     updateData(receive, tipo, true)
                 } else {
@@ -231,27 +239,34 @@ class PhotoActivity : AppCompatActivity(), View.OnClickListener {
                 }
             }
 
-            TAPAS, RECUPEROS, AVISOS -> {
-                if (cantidad == 1) {
+            TAPAS -> {
+                if (cantidad == PhotoLimits.TAPAS) {
                     updateData(receive, tipo, true)
                 } else
-                    suministroViewModel.setAlert("Se requiere 1 foto")
+                    suministroViewModel.setAlert("Se requieren ${PhotoLimits.TAPAS} fotos")
+            }
+
+            RECUPEROS, AVISOS -> {
+                if (cantidad == PhotoLimits.SINGLE) {
+                    updateData(receive, tipo, true)
+                } else
+                    suministroViewModel.setAlert("Se requiere ${PhotoLimits.SINGLE} foto")
             }
 
             CORTE -> {
-                if (cantidad == 2) {
+                if (cantidad == PhotoLimits.CORTE) {
                     if (online == 1) {
                         confirmSend()
                     } else {
                         updateData(receive, tipo, true)
                     }
                 } else
-                    suministroViewModel.setAlert("Se requiere 2 fotos")
+                    suministroViewModel.setAlert("Se requieren ${PhotoLimits.CORTE} fotos")
             }
 
             RECONEXION -> {
-                if (cantidad == 3) {
-                    if (parentId == 92) {
+                if (cantidad == PhotoLimits.RECONEXION) {
+                    if (parentId == PhotoFlags.PARENT_RECONEXION_FIRMA) {
                         if (online == 1) {
                             confirmSend()
                         } else {
@@ -261,7 +276,7 @@ class PhotoActivity : AppCompatActivity(), View.OnClickListener {
                         suministroViewModel.updateRegistro(receive, tipo, 2)
                     }
                 } else
-                    suministroViewModel.setAlert("Se requiere 3 fotos")
+                    suministroViewModel.setAlert("Se requieren ${PhotoLimits.RECONEXION} fotos")
             }
         }
     }
@@ -383,7 +398,7 @@ class PhotoActivity : AppCompatActivity(), View.OnClickListener {
                 parentId = it.parentId
                 isPhotoFachada = it.photoFachada
 
-                checkIsPhotoFachada(isPhotoFachada == 1 && amountFotoFachada == 0)
+                checkIsPhotoFachada(isPhotoFachada == PhotoFlags.FACHADA_ENABLED && amountFotoFachada == 0)
             }
         }
 
@@ -401,11 +416,11 @@ class PhotoActivity : AppCompatActivity(), View.OnClickListener {
         suministroViewModel.getPhotoAllBySuministro(id, tipo, 0).observe(this) {
             cantidad = it.size
 
-            amountFotoFachada = it.count { count -> count.tipoEntrada == 1 }
+            amountFotoFachada = it.count { count -> count.tipoEntrada == PhotoFlags.TIPO_ENTRADA_FACHADA }
 
-            checkIsPhotoFachada(isPhotoFachada == 1 && amountFotoFachada == 0)
+            checkIsPhotoFachada(isPhotoFachada == PhotoFlags.FACHADA_ENABLED && amountFotoFachada == 0)
 
-            if (tipo == RELECTURA && pidePhoto == "SI" && it.size == 1) {
+            if (tipo == RELECTURA && pidePhoto == "SI" && it.size == PhotoLimits.SINGLE) {
                 binding.btnGallery.visibility = VISIBLE
             } else {
                 binding.btnGallery.visibility = GONE
@@ -572,7 +587,7 @@ class PhotoActivity : AppCompatActivity(), View.OnClickListener {
         nameImg = when (tipo) {
             CORTE, RECONEXION -> Util.getFechaSuministro(suministro.toInt(), tipo, fechaAsignacion)
             else -> Util.getFechaSuministroNew(
-                if (isPhotoFachada == 1 && amountFotoFachada == 0) "F_$namePhoto" else namePhoto,
+                if (isPhotoFachada == PhotoFlags.FACHADA_ENABLED && amountFotoFachada == 0) "F_$namePhoto" else namePhoto,
                 lecturaId,
                 cantidad + 1
             )
@@ -739,7 +754,7 @@ class PhotoActivity : AppCompatActivity(), View.OnClickListener {
 
     private fun openGallery() {
         nameImg = Util.getFechaSuministroNew(
-            if (isPhotoFachada == 1 && amountFotoFachada == 0) "F_$namePhoto" else namePhoto,
+            if (isPhotoFachada == PhotoFlags.FACHADA_ENABLED && amountFotoFachada == 0) "F_$namePhoto" else namePhoto,
             lecturaId,
             cantidad + 1
         )
