@@ -21,7 +21,7 @@ android {
         versionName "2.0.6"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
 
-        buildConfigField "String", "BASE_URL", "\"http://dominion-peru.com/webApiDominionLecturasTest/api/\""
+        buildConfigField "String", "BASE_URL", "\"http://173.248.135.42/webApiDominionLecturas/api/\""
         buildConfigField "String", "MAPS_API_KEY", "\"AIzaSyC4SxeTBzDGbScC3OOPYON_-a2Em8DHIJA\""
     }
 
