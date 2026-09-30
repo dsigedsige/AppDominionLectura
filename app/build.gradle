@@ -17,8 +17,8 @@ android {
         applicationId "com.dsige.dominion.lectura"
         minSdk libs.versions.minSdk.get().toInteger()
         targetSdk libs.versions.targetSdk.get().toInteger()
-        versionCode 28
-        versionName "2.0.6"
+        versionCode 1
+        versionName "0.1.0"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
 
         buildConfigField "String", "BASE_URL", "\"http://173.248.135.42/webApiDominionLecturas/api/\""
