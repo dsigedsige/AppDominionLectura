@@ -1,6 +1,7 @@
 package com.dsige.dominion.lectura
 
 import android.app.Application
+import androidx.appcompat.app.AppCompatDelegate
 import androidx.work.Configuration
 import androidx.work.WorkManager
 import com.dsige.dominion.lectura.framework.workManager.WorkManagerFactory
@@ -12,6 +13,7 @@ class App : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_NO)
         configureWorkManager()
     }
 
