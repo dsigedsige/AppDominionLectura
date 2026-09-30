@@ -10,15 +10,15 @@ plugins {
     id 'com.google.dagger.hilt.android'
 }
 android {
-    namespace "com.dsige.lectura.dominion"
+    namespace "com.dsige.dominion.lectura"
     compileSdk libs.versions.compileSdk.get().toInteger()
 
     defaultConfig {
-        applicationId "com.dsige.lectura.dominion"
+        applicationId "com.dsige.dominion.lectura"
         minSdk libs.versions.minSdk.get().toInteger()
         targetSdk libs.versions.targetSdk.get().toInteger()
-        versionCode 28
-        versionName "2.0.6"
+        versionCode 1
+        versionName "0.1.0"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
 
         buildConfigField "String", "BASE_URL", "\"http://173.248.135.42/webApiDominionLecturas/api/\""
@@ -49,7 +49,7 @@ android {
     viewBinding {
         enabled true
     }
-    namespace 'com.dsige.lectura.dominion'
+    namespace 'com.dsige.dominion.lectura'
 
     applicationVariants.configureEach { variant ->
         variant.outputs.each { output ->

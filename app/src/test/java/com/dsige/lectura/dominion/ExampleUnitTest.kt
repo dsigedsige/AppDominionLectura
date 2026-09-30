@@ -1,4 +1,4 @@
-package com.dsige.lectura.dominion
+package com.dsige.dominion.lectura
 
 import org.junit.Test
 
