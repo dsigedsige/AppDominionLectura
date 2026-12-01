@@ -71,14 +71,20 @@ class PhotosWorkV2 @Inject constructor(
                 val (hash, tamano) = Util.calcularHashYTamano(file.absolutePath)
                 photo.hash = hash
                 photo.tamanoBytes = tamano
-            }.andThen(repository.updateFotoHashYTamano(photo.iD_Foto, photo.hash!!, photo.tamanoBytes))
+            }.andThen(Completable.defer {
+                // defer: photo.hash!! evaluado después de que fromAction lo asigna
+                repository.updateFotoHashYTamano(photo.iD_Foto, photo.hash!!, photo.tamanoBytes)
+            })
         } else {
             Completable.complete()
         }
 
         return prepararHash
             .andThen(repository.updateEstadoEnvio(photo.iD_Foto, EstadoEnvioFoto.ENVIANDO))
-            .andThen(repository.sendPhotoV2(buildMultipart(file, photo)))
+            .andThen(Observable.defer {
+                // defer: buildMultipart (y getOperarioIdTask) evaluados en hilo IO, después de prepararHash
+                repository.sendPhotoV2(buildMultipart(file, photo))
+            })
             .firstOrError()
             .flatMapCompletable { respuesta ->
                 if (respuesta.ok && respuesta.hash == photo.hash) {
