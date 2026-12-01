@@ -4,5 +4,6 @@ enum class EstadoEnvioFoto {
     PENDIENTE,
     ENVIANDO,
     CONFIRMADA,
-    ERROR
+    ERROR,
+    BLOQUEADA  // 409 NOMBRE_DUPLICADO — excluida de reintentos automáticos
 }

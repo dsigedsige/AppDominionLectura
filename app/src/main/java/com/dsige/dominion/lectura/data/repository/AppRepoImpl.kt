@@ -47,6 +47,9 @@ class AppRepoImpl(private val apiService: ApiService, private val dataBase: AppD
         }
     }
 
+    override fun getOperarioIdTask(): Int =
+        dataBase.usuarioDao().getUsuarioIdTask()
+
     override fun insertUsuario(u: Usuario): Completable {
         return Completable.fromAction {
             dataBase.usuarioDao().insertUsuarioTask(u)
@@ -841,6 +844,18 @@ class AppRepoImpl(private val apiService: ApiService, private val dataBase: AppD
     override fun updateFotoError(id: Int, error: String): Completable {
         return Completable.fromAction {
             dataBase.photoDao().updateError(id, error)
+        }
+    }
+
+    override fun updateFotoBloqueada(id: Int, error: String): Completable {
+        return Completable.fromAction {
+            dataBase.photoDao().updateBloqueada(id, error)
+        }
+    }
+
+    override fun updateFotoHashYTamano(id: Int, hash: String, tamano: Long): Completable {
+        return Completable.fromAction {
+            dataBase.photoDao().updateHashYTamano(id, hash, tamano)
         }
     }
 

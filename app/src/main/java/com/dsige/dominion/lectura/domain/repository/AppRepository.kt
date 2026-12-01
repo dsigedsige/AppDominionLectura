@@ -21,6 +21,7 @@ interface AppRepository {
     ): Observable<Usuario>
 
     fun getUsuarioId(): Observable<Int>
+    fun getOperarioIdTask(): Int
 
     fun insertUsuario(u: Usuario): Completable
     fun deleteSesion(): Completable
@@ -130,6 +131,8 @@ interface AppRepository {
     fun updateEstadoEnvio(id: Int, estado: EstadoEnvioFoto): Completable
     fun updateFotoConfirmada(id: Int, fecha: String): Completable
     fun updateFotoError(id: Int, error: String): Completable
+    fun updateFotoBloqueada(id: Int, error: String): Completable
+    fun updateFotoHashYTamano(id: Int, hash: String, tamano: Long): Completable
     fun countPhotosPendientesEnvio(): Single<Int>
     fun sendPhotoV2(body: RequestBody): Observable<RespuestaFoto>
 

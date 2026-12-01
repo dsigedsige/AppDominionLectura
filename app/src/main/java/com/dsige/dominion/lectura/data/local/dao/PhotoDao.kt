@@ -60,6 +60,12 @@ interface PhotoDao {
     @Query("UPDATE Photo SET estadoEnvio = 'ERROR', ultimoError = :error, intentos = intentos + 1 WHERE iD_Foto = :id")
     fun updateError(id: Int, error: String)
 
+    @Query("UPDATE Photo SET estadoEnvio = 'BLOQUEADA', ultimoError = :error, intentos = intentos + 1 WHERE iD_Foto = :id")
+    fun updateBloqueada(id: Int, error: String)
+
+    @Query("UPDATE Photo SET hash = :hash, tamanoBytes = :tamano WHERE iD_Foto = :id")
+    fun updateHashYTamano(id: Int, hash: String, tamano: Long)
+
     // Conciliación
     @Query("UPDATE Photo SET estadoEnvio = 'PENDIENTE' WHERE estadoEnvio = 'ENVIANDO'")
     fun resetEnviandoAPendiente()
