@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <androidx.appcompat.widget.LinearLayoutCompat xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="@dimen/nav_header_height"
     android:background="@drawable/side_nav_bar"
@@ -34,4 +35,20 @@
         android:layout_height="wrap_content"
         android:text="@string/nav_header_subtitle"
         android:textAppearance="@style/TextAppearance.Material3.BodyMedium" />
+
+    <androidx.appcompat.widget.AppCompatTextView
+        android:id="@+id/textViewPendientes"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:paddingStart="8dp"
+        android:paddingEnd="8dp"
+        android:paddingTop="2dp"
+        android:paddingBottom="2dp"
+        android:background="@drawable/bg_pendientes_badge"
+        android:textAppearance="@style/TextAppearance.Material3.LabelMedium"
+        android:textColor="@android:color/white"
+        android:visibility="gone"
+        tools:text="3 fotos pendientes"
+        tools:visibility="visible" />
 </androidx.appcompat.widget.LinearLayoutCompat>

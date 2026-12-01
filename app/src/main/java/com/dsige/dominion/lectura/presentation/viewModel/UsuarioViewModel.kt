@@ -29,6 +29,9 @@ class UsuarioViewModel @Inject constructor(private val roomRepository: AppReposi
     val user: LiveData<Usuario>
         get() = roomRepository.getUsuario()
 
+    val fotosPendientes: LiveData<Int>
+        get() = roomRepository.countPhotosPendientesLiveData()
+
     fun setError(s: String) {
         mensajeError.value = s
     }

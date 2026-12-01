@@ -21,8 +21,13 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updateLayoutParams
 import androidx.exifinterface.media.ExifInterface
+import androidx.work.BackoffPolicy
+import androidx.work.Constraints
 import androidx.work.ExistingPeriodicWorkPolicy
+import androidx.work.ExistingWorkPolicy
+import androidx.work.NetworkType
 import androidx.work.OneTimeWorkRequest
+import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import com.dsige.dominion.lectura.BuildConfig
@@ -32,6 +37,7 @@ import com.dsige.dominion.lectura.framework.workManager.BatteryWork
 import com.dsige.dominion.lectura.framework.workManager.GpsWork
 import com.dsige.dominion.lectura.framework.workManager.LecturaWork
 import com.dsige.dominion.lectura.framework.workManager.PhotosWork
+import com.dsige.dominion.lectura.framework.workManager.PhotosWorkV2
 import com.dsige.dominion.lectura.helper.Constants.LECTURA
 import com.dsige.dominion.lectura.helper.Constants.TAPAS
 import com.dsige.dominion.lectura.helper.Constants.RELECTURA
@@ -40,6 +46,7 @@ import com.google.android.material.snackbar.Snackbar
 import io.reactivex.rxjava3.core.Completable
 import io.reactivex.rxjava3.core.Observable
 import java.io.*
+import java.security.MessageDigest
 import java.text.SimpleDateFormat
 import java.util.*
 import java.util.concurrent.TimeUnit
@@ -114,6 +121,20 @@ object Util {
             }
         }
         return folder
+    }
+
+    fun calcularHashYTamano(filePath: String): Pair<String, Long> {
+        val file = File(filePath)
+        val digest = MessageDigest.getInstance("SHA-256")
+        file.inputStream().use { stream ->
+            val buffer = ByteArray(8192)
+            var read: Int
+            while (stream.read(buffer).also { read = it } != -1) {
+                digest.update(buffer, 0, read)
+            }
+        }
+        val hash = digest.digest().joinToString("") { "%02x".format(it) }
+        return Pair(hash, file.length())
     }
 
     fun generateImageAsync(context: Context, pathFile: String): Completable {
@@ -244,6 +265,8 @@ object Util {
                 )
             }
 
+            val (hash, tamano) = calcularHashYTamano(f.absolutePath)
+
             val photo = Photo()
             photo.iD_Suministro = receive
             photo.rutaFoto = "$nameImg.jpg"
@@ -254,6 +277,8 @@ object Util {
             photo.longitud = longitud
             photo.fecha = getFecha()
             photo.tipoEntrada = fachada
+            photo.hash = hash
+            photo.tamanoBytes = tamano
             it.onNext(photo)
             it.onComplete()
         }
@@ -276,6 +301,7 @@ object Util {
 //            .setConstraints(downloadConstraints)
             .build()
         WorkManager.getInstance(context).enqueue((downloadImageWork))
+        executePhotosWorkV2(context)
     }
 
     fun executeGpsWork(context: Context) {
@@ -316,6 +342,28 @@ object Util {
 
     fun closePhotosWork(context: Context) {
         WorkManager.getInstance(context).cancelAllWorkByTag("Photos-Work")
+    }
+
+    fun executePhotosWorkV2(context: Context) {
+        val constraints = Constraints.Builder()
+            .setRequiredNetworkType(NetworkType.CONNECTED)
+            .build()
+
+        val request = OneTimeWorkRequestBuilder<PhotosWorkV2>()
+            .setConstraints(constraints)
+            .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 30, TimeUnit.SECONDS)
+            .build()
+
+        WorkManager.getInstance(context)
+            .enqueueUniqueWork(
+                PhotosWorkV2.WORK_NAME,
+                ExistingWorkPolicy.KEEP,
+                request
+            )
+    }
+
+    fun closePhotosWorkV2(context: Context) {
+        WorkManager.getInstance(context).cancelUniqueWork(PhotosWorkV2.WORK_NAME)
     }
 
     fun executeBatteryWork(context: Context) {
@@ -541,7 +589,7 @@ object Util {
         try {
             out = FileOutputStream(filePath)
             //write the compressed bitmap at the destination specified by filename.
-            scaledBitmap.compress(Bitmap.CompressFormat.JPEG, 80, out)
+            scaledBitmap.compress(Bitmap.CompressFormat.JPEG, 75, out)
         } catch (e: FileNotFoundException) {
             e.printStackTrace()
         }
@@ -616,6 +664,8 @@ object Util {
                     )
                 }
 
+                val (hash, tamano) = calcularHashYTamano(f.absolutePath)
+
                 val photo = Photo()
                 photo.iD_Suministro = receive
                 photo.rutaFoto = "$nameImg.jpg"
@@ -626,6 +676,8 @@ object Util {
                 photo.longitud = longitud
                 photo.fecha = getFecha()
                 photo.tipoEntrada = fachada
+                photo.hash = hash
+                photo.tamanoBytes = tamano
                 it.onNext(photo)
                 it.onComplete()
                 return@create

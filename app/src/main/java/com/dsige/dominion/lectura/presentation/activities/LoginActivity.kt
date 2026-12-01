@@ -131,7 +131,7 @@ class LoginActivity : AppCompatActivity(), View.OnClickListener {
         usuarioViewModel.registerToken(this)
         Util.executeGpsWork(this)
         Util.executeBatteryWork(this)
-        Util.executePhotosWork(this)
+        Util.executePhotosWorkV2(this)
         startActivity(
             Intent(this, MainActivity::class.java)
                 .setFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)

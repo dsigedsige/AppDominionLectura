@@ -2,6 +2,8 @@ package com.dsige.dominion.lectura.data.remote.api
 
 import com.dsige.dominion.lectura.data.local.entity.Sync
 import com.dsige.dominion.lectura.data.local.entity.Usuario
+import com.dsige.dominion.lectura.data.remote.model.FotoRecibida
+import com.dsige.dominion.lectura.data.remote.model.RespuestaFoto
 import com.dsige.dominion.lectura.helper.Mensaje
 import io.reactivex.rxjava3.core.Observable
 import okhttp3.RequestBody
@@ -45,6 +47,16 @@ interface ApiService {
     @Headers("Cache-Control: no-cache")
     @POST("Migration/SaveFile")
     fun sendPhotos(@Body body: RequestBody): Observable<String>
+
+    @Headers("Cache-Control: no-cache")
+    @POST("Migration/SaveFileV2")
+    fun sendPhotoV2(@Body body: RequestBody): Observable<RespuestaFoto>
+
+    @Headers("Cache-Control: no-cache", "Content-Type: application/json")
+    @GET("Migration/FotosRecibidas")
+    fun getFotosRecibidas(
+        @Query("suministroId") suministroId: Int
+    ): Observable<List<FotoRecibida>>
 
     @Headers("Cache-Control: no-cache")
     @POST("Migration/SaveCliente")

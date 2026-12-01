@@ -3,9 +3,12 @@ package com.dsige.dominion.lectura.domain.repository
 import android.content.Context
 import androidx.lifecycle.LiveData
 import com.dsige.dominion.lectura.data.local.entity.*
+import com.dsige.dominion.lectura.data.remote.model.FotoRecibida
+import com.dsige.dominion.lectura.data.remote.model.RespuestaFoto
 import com.dsige.dominion.lectura.helper.Mensaje
 import io.reactivex.rxjava3.core.Completable
 import io.reactivex.rxjava3.core.Observable
+import io.reactivex.rxjava3.core.Single
 import okhttp3.RequestBody
 
 interface AppRepository {
@@ -119,5 +122,24 @@ interface AppRepository {
     fun getAllBackupPhotos(context: Context): Observable<ArrayList<String>>
     fun registerBlocked(id: Int): Completable
 
+    // UI: contador reactivo de fotos pendientes
+    fun countPhotosPendientesLiveData(): LiveData<Int>
 
+    // Fase 1: envío confiable
+    fun getPhotosPendientesEnvio(): Observable<List<Photo>>
+    fun updateEstadoEnvio(id: Int, estado: EstadoEnvioFoto): Completable
+    fun updateFotoConfirmada(id: Int, fecha: String): Completable
+    fun updateFotoError(id: Int, error: String): Completable
+    fun countPhotosPendientesEnvio(): Single<Int>
+    fun sendPhotoV2(body: RequestBody): Observable<RespuestaFoto>
+
+    // Conciliación (Tarea 6)
+    fun resetEnviandoAPendiente(): Completable
+    fun getSuministrosConFotosConfirmadas(): Observable<List<Int>>
+    fun getPhotosConfirmadasBySuministro(id: Int): Observable<List<Photo>>
+    fun getFotosRecibidasPorServidor(suministroId: Int): Observable<List<FotoRecibida>>
+    fun remarcarFotoComoPendiente(id: Int): Completable
+
+    // Limpieza (Tarea 8)
+    fun limpiarFotosConfirmadas(context: Context): Completable
 }

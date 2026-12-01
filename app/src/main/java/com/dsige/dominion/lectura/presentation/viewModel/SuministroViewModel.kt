@@ -385,41 +385,9 @@ class SuministroViewModel @Inject constructor(
     }
 
     fun sendFiles(id: Int, context: Context) {
-        val files = roomRepository.getPhotoTaskFile(id)
-        files.flatMap { observable ->
-            Observable.fromIterable(observable).flatMap { a ->
-                val b = MultipartBody.Builder()
-                b.setType(MultipartBody.FORM)
-                val file = File(Util.getFolder(context), a.rutaFoto)
-                if (file.exists()) {
-                    b.addFormDataPart(
-                        "files", file.name,
-                        RequestBody.create(
-                            MediaType.parse("multipart/form-data"), file
-                        )
-                    )
-                }
-                val body = b.build()
-                Observable.zip(
-                    Observable.just(a), roomRepository.sendPhotos(body)
-                ) { _, t ->
-                    t
-                }
-
-            }
-        }.subscribeOn(Schedulers.io())
-            .observeOn(AndroidSchedulers.mainThread())
-            .subscribe(object : Observer<String> {
-                override fun onSubscribe(d: Disposable) {}
-                override fun onComplete() {
-                    sendSuministro(id)
-                }
-
-                override fun onNext(t: String) {}
-                override fun onError(t: Throwable) {
-                    mensajeError.postValue(t.localizedMessage)
-                }
-            })
+        // Las fotos se envían de forma independiente por PhotosWorkV2.
+        Util.executePhotosWorkV2(context)
+        sendSuministro(id)
     }
 
     private fun sendSuministro(id: Int) {

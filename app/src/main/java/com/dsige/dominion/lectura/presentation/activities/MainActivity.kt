@@ -88,6 +88,19 @@ class MainActivity : AppCompatActivity(), NavigationView.OnNavigationItemSelecte
                 goLogin()
             }
         }
+
+        usuarioViewModel.fotosPendientes.observe(this) { count ->
+            val header = binding.navigationView.getHeaderView(0)
+            val headerBinding = NavHeaderMainBinding.bind(header)
+            if (count != null && count > 0) {
+                val label = if (count == 1) "1 foto pendiente de envío"
+                            else "$count fotos pendientes de envío"
+                headerBinding.textViewPendientes.text = label
+                headerBinding.textViewPendientes.visibility = android.view.View.VISIBLE
+            } else {
+                headerBinding.textViewPendientes.visibility = android.view.View.GONE
+            }
+        }
     }
 
     @Deprecated("Deprecated in Java")
@@ -118,7 +131,7 @@ class MainActivity : AppCompatActivity(), NavigationView.OnNavigationItemSelecte
                 Log.d("LOG", "Servicio GGPS")
                 Util.executeGpsWork(this)
                 Util.executeBatteryWork(this)
-                Util.executePhotosWork(this)
+                Util.executePhotosWorkV2(this)
             }
 
             "Cerrar Sesión" -> dialogFunction(
@@ -225,6 +238,7 @@ class MainActivity : AppCompatActivity(), NavigationView.OnNavigationItemSelecte
                         Util.closeGpsWork(this)
                         Util.closeBatteryWork(this)
                         Util.closePhotosWork(this)
+                        Util.closePhotosWorkV2(this)
                         load("Cerrando Session")
                         usuarioViewModel.logout()
                     }

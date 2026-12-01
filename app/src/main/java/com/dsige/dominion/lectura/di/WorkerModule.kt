@@ -5,6 +5,7 @@ import com.dsige.dominion.lectura.framework.workManager.BatteryWork
 import com.dsige.dominion.lectura.framework.workManager.GpsWork
 import com.dsige.dominion.lectura.framework.workManager.LecturaWork
 import com.dsige.dominion.lectura.framework.workManager.PhotosWork
+import com.dsige.dominion.lectura.framework.workManager.PhotosWorkV2
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
@@ -34,4 +35,9 @@ abstract class WorkerModule {
     @IntoMap
     @WorkerKey(PhotosWork::class)
     abstract fun bindPhotosWork(photosWork: PhotosWork.Factory): ChildWorkerFactory
+
+    @Binds
+    @IntoMap
+    @WorkerKey(PhotosWorkV2::class)
+    abstract fun bindPhotosWorkV2(photosWorkV2: PhotosWorkV2.Factory): ChildWorkerFactory
 }

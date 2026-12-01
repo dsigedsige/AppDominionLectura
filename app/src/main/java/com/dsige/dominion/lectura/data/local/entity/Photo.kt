@@ -20,5 +20,13 @@ open class Photo {
     var firm: Int = 0
     var tipoFirma: String = ""
     var fecha: String = ""
-    var tipoEntrada : Int = 0 //  fachada == 1
+    var tipoEntrada: Int = 0 //  fachada == 1
+
+    // Fase 1: campos para envío confiable
+    var estadoEnvio: EstadoEnvioFoto = EstadoEnvioFoto.PENDIENTE
+    var hash: String? = null          // SHA-256 calculado tras comprimir
+    var tamanoBytes: Long = 0
+    var intentos: Int = 0
+    var ultimoError: String? = null
+    var fechaConfirmacion: String? = null
 }

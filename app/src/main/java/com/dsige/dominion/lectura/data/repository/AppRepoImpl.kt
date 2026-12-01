@@ -5,6 +5,8 @@ import androidx.lifecycle.LiveData
 import com.dsige.dominion.lectura.data.local.AppDataBase
 import com.dsige.dominion.lectura.data.local.entity.*
 import com.dsige.dominion.lectura.data.remote.api.ApiService
+import com.dsige.dominion.lectura.data.remote.model.FotoRecibida
+import com.dsige.dominion.lectura.data.remote.model.RespuestaFoto
 import com.dsige.dominion.lectura.domain.repository.AppRepository
 import com.dsige.dominion.lectura.helper.Constants.AVISOS
 import com.dsige.dominion.lectura.helper.Constants.CORTE
@@ -18,6 +20,7 @@ import com.dsige.dominion.lectura.helper.noInternet
 import com.google.gson.Gson
 import io.reactivex.rxjava3.core.Completable
 import io.reactivex.rxjava3.core.Observable
+import io.reactivex.rxjava3.core.Single
 import okhttp3.MediaType
 import okhttp3.RequestBody
 import java.io.File
@@ -678,7 +681,8 @@ class AppRepoImpl(private val apiService: ApiService, private val dataBase: AppD
                 else -> dataBase.lecturaDao()
                     .updateActivoSuministroLectura(t.codigo, 0)
             }
-            dataBase.photoDao().updateEnablePhotos(t.codigo)
+            // Las fotos NO se desactivan aquí; se desactivarán en Tarea 8
+            // cuando PhotosWorkV2 reciba confirmación del servidor.
             dataBase.registroDao().updateRegistroActive(t.codigo, 0, Util.getFechaActual())
         }
     }
@@ -808,6 +812,85 @@ class AppRepoImpl(private val apiService: ApiService, private val dataBase: AppD
     override fun registerBlocked(id: Int): Completable {
         return Completable.fromAction {
             dataBase.lecturaDao().updateRegisterBlocked(id)
+        }
+    }
+
+    override fun countPhotosPendientesLiveData(): LiveData<Int> {
+        return dataBase.photoDao().countPendientesLiveData()
+    }
+
+    override fun getPhotosPendientesEnvio(): Observable<List<Photo>> {
+        return Observable.create {
+            it.onNext(dataBase.photoDao().getPhotosPendientesTask())
+            it.onComplete()
+        }
+    }
+
+    override fun updateEstadoEnvio(id: Int, estado: EstadoEnvioFoto): Completable {
+        return Completable.fromAction {
+            dataBase.photoDao().updateEstadoEnvio(id, estado.name)
+        }
+    }
+
+    override fun updateFotoConfirmada(id: Int, fecha: String): Completable {
+        return Completable.fromAction {
+            dataBase.photoDao().updateConfirmada(id, fecha)
+        }
+    }
+
+    override fun updateFotoError(id: Int, error: String): Completable {
+        return Completable.fromAction {
+            dataBase.photoDao().updateError(id, error)
+        }
+    }
+
+    override fun countPhotosPendientesEnvio(): Single<Int> {
+        return Single.create {
+            it.onSuccess(dataBase.photoDao().countPendientes())
+        }
+    }
+
+    override fun sendPhotoV2(body: RequestBody): Observable<RespuestaFoto> {
+        return apiService.sendPhotoV2(body)
+    }
+
+    override fun resetEnviandoAPendiente(): Completable {
+        return Completable.fromAction {
+            dataBase.photoDao().resetEnviandoAPendiente()
+        }
+    }
+
+    override fun getSuministrosConFotosConfirmadas(): Observable<List<Int>> {
+        return Observable.create {
+            it.onNext(dataBase.photoDao().getSuministrosConFotosConfirmadas())
+            it.onComplete()
+        }
+    }
+
+    override fun getPhotosConfirmadasBySuministro(id: Int): Observable<List<Photo>> {
+        return Observable.create {
+            it.onNext(dataBase.photoDao().getPhotosConfirmadasBySuministro(id))
+            it.onComplete()
+        }
+    }
+
+    override fun getFotosRecibidasPorServidor(suministroId: Int): Observable<List<FotoRecibida>> {
+        return apiService.getFotosRecibidas(suministroId)
+    }
+
+    override fun limpiarFotosConfirmadas(context: Context): Completable {
+        return Completable.fromAction {
+            val fotos = dataBase.photoDao().getPhotosConfirmadasTask()
+            fotos.forEach { foto ->
+                File(Util.getFolder(context), foto.rutaFoto).delete()
+                dataBase.photoDao().deactivarFoto(foto.iD_Foto)
+            }
+        }
+    }
+
+    override fun remarcarFotoComoPendiente(id: Int): Completable {
+        return Completable.fromAction {
+            dataBase.photoDao().remarcarComoPendiente(id)
         }
     }
 }

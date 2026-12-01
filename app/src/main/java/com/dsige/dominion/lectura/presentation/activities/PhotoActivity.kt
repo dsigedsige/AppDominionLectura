@@ -179,13 +179,13 @@ class PhotoActivity : AppCompatActivity(), View.OnClickListener {
             }
 
             RELECTURA -> {
-                if (cantidad < PhotoLimits.RELECTURA) {
+                if (cantidad < PhotoLimits.SINGLE) {
                     when (type) {
                         PHOTO -> goCamera()
                         else -> openGallery()
                     }
                 } else {
-                    suministroViewModel.setAlert("Máximo ${PhotoLimits.RELECTURA} fotos")
+                    suministroViewModel.setAlert("Máximo ${PhotoLimits.SINGLE} foto")
                 }
             }
 
@@ -231,11 +231,10 @@ class PhotoActivity : AppCompatActivity(), View.OnClickListener {
             }
 
             RELECTURA -> {
-                val requiredPhotos = if (pidePhoto == "SI") PhotoLimits.RELECTURA else PhotoLimits.SINGLE
-                if (cantidad == requiredPhotos) {
+                if (cantidad == PhotoLimits.SINGLE) {
                     updateData(receive, tipo, true)
                 } else {
-                    suministroViewModel.setAlert("Se requiere $requiredPhotos foto${if (requiredPhotos > 1) "s" else ""}")
+                    suministroViewModel.setAlert("Se requiere ${PhotoLimits.SINGLE} foto")
                 }
             }
 
@@ -634,6 +633,7 @@ class PhotoActivity : AppCompatActivity(), View.OnClickListener {
                     fachada = isPhotoFachada,
                     suministro = suministro
                 )
+                Util.executePhotosWorkV2(this@PhotoActivity)
             }
             binding.buttonPhoto.visibility = VISIBLE
         }
@@ -785,6 +785,7 @@ class PhotoActivity : AppCompatActivity(), View.OnClickListener {
                         suministro = suministro,
                         data = data
                     )
+                    Util.executePhotosWorkV2(this@PhotoActivity)
                 }
             }
         }

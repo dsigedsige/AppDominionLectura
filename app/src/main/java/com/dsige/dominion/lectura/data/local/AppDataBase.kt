@@ -2,6 +2,7 @@ package com.dsige.dominion.lectura.data.local
 
 import androidx.room.Database
 import androidx.room.RoomDatabase
+import androidx.room.TypeConverters
 import com.dsige.dominion.lectura.data.local.dao.*
 import com.dsige.dominion.lectura.data.local.entity.*
 
@@ -21,9 +22,10 @@ import com.dsige.dominion.lectura.data.local.entity.*
         GrandesClientes::class,
         Marca::class
     ],
-    version = 12, // version 1 en play store - Added tipoLectura field
+    version = 13,
     exportSchema = false
 )
+@TypeConverters(Converters::class)
 abstract class AppDataBase : RoomDatabase() {
 
     abstract fun usuarioDao(): UsuarioDao

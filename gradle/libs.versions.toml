@@ -55,6 +55,7 @@ androidx-exifinterface = { module = "androidx.exifinterface:exifinterface", vers
 androidx-legacy-support-v4 = { module = "androidx.legacy:legacy-support-v4", version.ref = "legacySupportV4" }
 androidx-paging-runtime-ktx = { module = "androidx.paging:paging-runtime-ktx", version.ref = "pagingRuntimeKtx" }
 androidx-work-runtime-ktx = { module = "androidx.work:work-runtime-ktx", version.ref = "workRuntimeKtx" }
+androidx-work-rxjava3 = { module = "androidx.work:work-rxjava3", version.ref = "workRuntimeKtx" }
 colocation = { module = "com.patloew.colocation:colocation", version.ref = "colocation" }
 
 

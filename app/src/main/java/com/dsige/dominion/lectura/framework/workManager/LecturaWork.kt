@@ -28,7 +28,8 @@ internal constructor(
 ) : Worker(context, workerParams) {
 
     override fun doWork(): Result {
-        sendFiles(context)
+        // Las fotos se envían de forma independiente por PhotosWorkV2.
+        sendSuministro()
         return Result.success()
     }
 
