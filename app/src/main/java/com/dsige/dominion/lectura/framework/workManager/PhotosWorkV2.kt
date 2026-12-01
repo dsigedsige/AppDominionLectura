@@ -30,6 +30,11 @@ class PhotosWorkV2 @Inject constructor(
     companion object {
         const val WORK_NAME = "Photos-Work-V2"
         private const val MAX_CONCURRENCIA = 2
+        private const val MAX_INTENTOS = 10
+        private val CODIGOS_BLOQUEABLES = setOf(
+            "EXTENSION_NO_PERMITIDA", "ARCHIVO_VACIO", "ARCHIVO_DEMASIADO_GRANDE",
+            "ARCHIVO_INVALIDO", "NOMBRE_DUPLICADO"
+        )
     }
 
     override fun createWork(): Single<Result> {
@@ -62,8 +67,14 @@ class PhotosWorkV2 @Inject constructor(
         val file = File(Util.getFolder(applicationContext), photo.rutaFoto)
 
         if (!file.exists()) {
-            return repository.updateFotoError(photo.iD_Foto, "Archivo no encontrado")
+            return repository.updateFotoBloqueada(photo.iD_Foto, "Archivo no encontrado")
                 .andThen(Observable.empty())
+        }
+
+        if (photo.intentos >= MAX_INTENTOS) {
+            return repository.updateFotoBloqueada(
+                photo.iD_Foto, "Límite de intentos alcanzado (${photo.intentos})"
+            ).andThen(Observable.empty())
         }
 
         val prepararHash: Completable = if (photo.hash.isNullOrEmpty()) {
@@ -119,18 +130,20 @@ class PhotosWorkV2 @Inject constructor(
     }
 
     private fun manejarErrorEnvio(fotoId: Int, e: Throwable): Completable {
-        if (e is HttpException && e.code() == 409) {
-            val codigo = try {
-                val body = e.response()?.errorBody()?.string() ?: ""
-                Gson().fromJson(body, RespuestaFoto::class.java).codigo
-            } catch (_: Exception) { null }
-
-            if (codigo == "NOMBRE_DUPLICADO") {
-                return repository.updateFotoBloqueada(fotoId, "409 NOMBRE_DUPLICADO")
+        if (e is HttpException) {
+            val codigo = parsearCodigo(e)
+            if (codigo != null && codigo in CODIGOS_BLOQUEABLES) {
+                return repository.updateFotoBloqueada(fotoId, "HTTP ${e.code()} $codigo")
             }
+            return repository.updateFotoError(fotoId, "HTTP ${e.code()}: ${e.message()}")
         }
         return repository.updateFotoError(fotoId, e.message ?: "Error desconocido")
     }
+
+    private fun parsearCodigo(e: HttpException): String? = try {
+        val body = e.response()?.errorBody()?.string() ?: ""
+        Gson().fromJson(body, RespuestaFoto::class.java).codigo
+    } catch (_: Exception) { null }
 
     // ---------------------------------------------------------------------------
     // Conciliación
